@@ -36,7 +36,7 @@ ErrorCode semaphoreUp(Semaphore semaphore)
 	uint32 length;
 
 	semaphore->value++;
-	consoleOut("semaphore up %d\n", semaphore->value);
+	printf("semaphore up %d\n", semaphore->value);
 	//mutexLock(semaphore->mutex, TimeoutInfinite);
 
 	// semaphore has been raised... check to see if someone wants it!
@@ -55,16 +55,16 @@ ErrorCode semaphoreUp(Semaphore semaphore)
 			// remove the task from the waiting state, and activate it
 			listRemove(semaphore->waitingTasks, (void*)task);
 			taskSetState(task, TaskStateAlive);
-			consoleOut("marked task active\n");
+			printf("marked task active\n");
 		}
 		else
 		{
-			consoleOut("No one waiting on this semaphore? %x\n", semaphore);
+			printf("No one waiting on this semaphore? %x\n", semaphore);
 		}
 	}
 	else
 	{
-		consoleOut("No waiting tasks\n");
+		printf("No waiting tasks\n");
 	}
 
 	//mutexUnlock(semaphore->mutex);
@@ -77,14 +77,14 @@ ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout)
 	ErrorCode err = ErrorNoError;
 	Task task;
 
-	consoleOut("semaphore down: ");
+	printf("semaphore down: ");
 
 	//mutexLock(semaphore->mutex, TimeoutInfinite);
 
 	if(semaphore->value)
 	{
 		semaphore->value--;
-		consoleOut("down %d\n", semaphore->value);
+		printf("down %d\n", semaphore->value);
 		//mutexUnlock(semaphore->mutex);
 	}
 	else
@@ -110,7 +110,7 @@ reswitch:
 		taskForceSwitch();
 
 		//mutexLock(semaphore->mutex, TimeoutInfinite);
-		consoleOut("Semaphore, back from switch\n");
+		printf("Semaphore, back from switch\n");
 
 		taskGetState(task, &state);
 		if(state != TaskStateWaiting)
@@ -122,15 +122,15 @@ reswitch:
 		{
 			case TaskStateTimedOut:
 				taskSetState(task, TaskStateAlive);
-				consoleOut("semaphore timed out\n");
+				printf("semaphore timed out\n");
 				err = ErrorTimedOut;
 				break;
 			case TaskStateAlive:
 				semaphore->value--;
-				consoleOut("down delayed %d\n", semaphore->value);
+				printf("down delayed %d\n", semaphore->value);
 				break;
 			default:
-				consoleOut("***************************unknown state %d!\n", state);
+				printf("***************************unknown state %d!\n", state);
 				goto reswitch;
 		}
 		//mutexUnlock(semaphore->mutex);

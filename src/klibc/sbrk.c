@@ -45,7 +45,7 @@ void *sbrk(signed int increment)
 
 	//console() << "sbrk(" << (long)increment << ");\n";
 
-	consoleOut("sbrk(0x%x)\n", increment);
+	printf("sbrk(0x%x)\n", increment);
 
 	if(increment > 0)
 	{
@@ -99,18 +99,18 @@ void *sbrk(signed int increment)
 					increment -= SB_PAGE_SIZE;
 				}
 			}
-			consoleOut("sbrk allocBase %x\n", allocBase);
+			printf("sbrk allocBase %x\n", allocBase);
 			return allocBase;
 		}
 		else
 		{
-			consoleOut("sbrk returning -2\n");
+			printf("sbrk returning -2\n");
 			return (void *)(-2);
 		}
 	}
 	else if(increment < 0)
 	{
-		consoleOut("+++ NEGATIVE SBRK... UNTESTED!\n");
+		printf("+++ NEGATIVE SBRK... UNTESTED!\n");
 		// lets make this more intuitive here... subtracting negatives confused
 		// people :)
 		increment = -increment;
@@ -150,11 +150,11 @@ void *sbrk(signed int increment)
 		}
 		else
 		{
-			consoleOut("sbrk returning -3\n");
+			printf("sbrk returning -3\n");
 			return (void *)(-3);
 		}
 	}
 
-	consoleOut("sbrk returning %x\n", currentBrk);
+	printf("sbrk returning %x\n", currentBrk);
 	return (void *)currentBrk;
 }

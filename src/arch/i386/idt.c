@@ -105,25 +105,25 @@ void stdHandler (short exceptionNum,
 
 	if(exceptionNum < 19)
 	{
-		consoleOut("%s Exception\n", exceptionNames[exceptionNum]);
+		printf("%s Exception\n", exceptionNames[exceptionNum]);
 	}
 
-	consoleOut("Exception num: 0x%2x\n", (long)exceptionNum);
-	consoleOut("   at address: 0x%2x:0x%8x\n", (long)cs, ip);
+	printf("Exception num: 0x%2x\n", (long)exceptionNum);
+	printf("   at address: 0x%2x:0x%8x\n", (long)cs, ip);
 
 	if (exceptionHasErrorCode[exceptionNum])
 	{
-		consoleOut ("   Error Code: 0x%x [ Index: 0x%x, Type:%d ]\n",
+		printf ("   Error Code: 0x%x [ Index: 0x%x, Type:%d ]\n",
 					error, error >> 3, error & 7);
 	}
-	consoleOut("Task Register: 0x%x\n", (long)taskReg);
-	consoleOut("       EFlags: 0x%8x\n\n", (long)eflags);
+	printf("Task Register: 0x%x\n", (long)taskReg);
+	printf("       EFlags: 0x%8x\n\n", (long)eflags);
 
-	consoleOut("ds: 0x%2x \teax: 0x%8x \tedi: 0x%8x\n", (long)ds, eax, edi);
-	consoleOut("es: 0x%2x \tebx: 0x%8x \tesi: 0x%8x\n", (long)es, ebx, esi);
-	consoleOut("fs: 0x%2x \tecx: 0x%8x \tebp: 0x%8x\n", (long)fs, ecx, ebp);
-	consoleOut("gs: 0x%2x \tedx: 0x%8x \tesp: 0x%8x\n", (long)gs, edx, esp);
-	consoleOut("ss: 0x%2x \n", (long)ss);
+	printf("ds: 0x%2x \teax: 0x%8x \tedi: 0x%8x\n", (long)ds, eax, edi);
+	printf("es: 0x%2x \tebx: 0x%8x \tesi: 0x%8x\n", (long)es, ebx, esi);
+	printf("fs: 0x%2x \tecx: 0x%8x \tebp: 0x%8x\n", (long)fs, ecx, ebp);
+	printf("gs: 0x%2x \tedx: 0x%8x \tesp: 0x%8x\n", (long)gs, edx, esp);
+	printf("ss: 0x%2x \n", (long)ss);
 
 	taskGetCurrent(&task);
 	taskPrintStackTrace(task);

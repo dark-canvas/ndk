@@ -23,5 +23,5 @@ ErrorCode testsMutexInit(TestGroup *group)
 
 static ErrorCode testsMutexOne(TestCase me)
 {
-	consoleOut("in test case one!\n");
+	printf("in test case one!\n");
 }

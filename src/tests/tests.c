@@ -33,14 +33,14 @@ ErrorCode testsInit(void)
 	TestGroup group;
 
 	// something in here causes a crash... not sure just yet...
-	consoleOut("Initializing test cases\n");
+	printf("Initializing test cases\n");
 
 	listCreate(&testGroups);
 	listIteratorCreate(&testGroupIterator, testGroups);
 
 	testsMutexInit(&group);
 	listAddBack(testGroups, group);
-	consoleOut("Addes mutex group %x\n", group);
+	printf("Addes mutex group %x\n", group);
 	//testsSemaphoreInit(&group); listAddBack(testGroups, group);
 
 	return ErrorNoError;
@@ -62,26 +62,26 @@ ErrorCode testsStart(void)
 	uint32 length;
 
    listGetLength(testGroups, &length);
-	consoleOut("There are %d test groups\n", length);
+	printf("There are %d test groups\n", length);
 
 	listIteratorReset(testGroupIterator);
 	while((ec = listIteratorGetNext(testGroupIterator, (void**)&testGroup)) == ErrorNoError)
 	{
-		consoleOut("executing test group %s\n", testGroup->name);
+		printf("executing test group %s\n", testGroup->name);
 		listIteratorCreate(&testCaseIterator, testGroup->testCases);
 
 		timerDelay(2000);
 
 		while(listIteratorGetNext(testCaseIterator, (void**)&testCase) == ErrorNoError)
 		{
-			consoleOut("  executing test case %s\n", testCase->name);
+			printf("  executing test case %s\n", testCase->name);
 			testCase->exec(testCase);
 			timerDelay(2000);
 		}
 
 		listIteratorDestroy(&testCaseIterator);
 	}
-	consoleOut("done testing %d %x\n", ec, testGroup);
+	printf("done testing %d %x\n", ec, testGroup);
 	return ErrorNoError;
 }
 

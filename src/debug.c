@@ -16,9 +16,9 @@ void debugEnter(char *func, char *pattern, ...) {
 
   arg++;
 
-  consoleOut("+ %s: [", func);
-  consoleOut(pattern, arg);
-  consoleOut("]\n");
+  printf("+ %s: [", func);
+  printf(pattern, arg);
+  printf("]\n");
 #endif
   return;
 }
@@ -29,14 +29,14 @@ void debugLeave(char *func, char *pattern, ...) {
 
   arg++;
 
-  consoleOut("- %s: [", func);
+  printf("- %s: [", func);
 
   if(pattern)
-    consoleOut(pattern, arg);
+    printf(pattern, arg);
   else
-    consoleOut("void");
+    printf("void");
 
-  consoleOut("]\n");
+  printf("]\n");
 #endif
   return;
 }

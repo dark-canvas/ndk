@@ -54,7 +54,7 @@ ErrorCode queuePeek(Queue q, Pointer *item)
 {
 	if(q->used == 0) return ErrorOutOfBounds;
 
-	consoleOut("start %x startIndex %d\n", q->start, q->startIndex);
+	printf("start %x startIndex %d\n", q->start, q->startIndex);
 
 	*item = (Pointer)q->start[q->startIndex];
 	return ErrorNoError;

@@ -64,14 +64,14 @@ void stackRemove(Stack *stack, long offset, long count) {
 
   // error out, if trying to remove more than is available
   if(count >= stack->pointer) {
-    consoleOut("stackRemove > stack->pointer\n");
+    printf("stackRemove > stack->pointer\n");
     return;
   }
 
   // if we're removing the top-most item, just adjust the stack pointer,
   // no memcpy's needed
   if(offset == stack->pointer-1) {
-    consoleOut("stackRemove, stack->pointer == 1\n");
+    printf("stackRemove, stack->pointer == 1\n");
     stack->pointer -= count;
     return;
   }
@@ -91,7 +91,7 @@ void stackRemove(Stack *stack, long offset, long count) {
   // adjust the counter
   stack->pointer -= count;
 
-  //consoleOut("Copying, dst (0x%8x), src (0x%8x), tot (%d)\n", dst, src, tot);
+  //printf("Copying, dst (0x%8x), src (0x%8x), tot (%d)\n", dst, src, tot);
   // and perform the copy
   memcpy(dst, src, tot);
 
@@ -102,7 +102,7 @@ void stackDisplay(Stack *stack) {
   long i;
 
   for(i = 0; i < stack->pointer; i++) {
-    consoleOut("%3d: 0x%8x\n", i, stackPeek(stack, i));
+    printf("%3d: 0x%8x\n", i, stackPeek(stack, i));
   }
 }
 

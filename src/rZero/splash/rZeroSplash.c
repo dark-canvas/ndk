@@ -80,14 +80,14 @@ void splashScreen(void *arg) {
   /*
   if(mutexLock(test, 2000) == ErrorTimedOut)
   {
-    consoleOut("Timed out\n");
+    printf("Timed out\n");
   }
   */
 
-  //consoleOut("Value is %d\n", value);
+  //printf("Value is %d\n", value);
   //return;
   openWindow();
-  //consoleOut("Value is %d\n", value);
+  //printf("Value is %d\n", value);
   preCalculate();
   loadImage();
   doPlasma();
@@ -150,6 +150,8 @@ void openWindow(void) {
   // skip past two lines
   textScreen += 320;
 #endif
+
+  consoleLockScrollWindow(19, 25);
 
   return;
 }
@@ -311,14 +313,15 @@ void doPlasma(void) {
 
 	if(messageQueuePeek(splashQueue, (Pointer*)&value) == ErrorNoError)
 	{
-		//consoleOut("Peek from queue %d\n", value);
+		//printf("Peek from queue %d\n", value);
 		messageQueueReceive(splashQueue, TimeoutInfinite, (Pointer*)&value);
-		//consoleOut("Reading from queue %d\n", value);
+		//printf("Reading from queue %d\n", value);
 		loadStatus = value;
+		loadPercent = value;
 	}
 	else
 	{
-		//consoleOut("Nothing in queue\n");
+		//printf("Nothing in queue\n");
 	}
 
     /* setup some nice colours, different every frame
@@ -373,9 +376,9 @@ void doPlasma(void) {
 
     /* display loading status */
     if(loadPercent >= 100)
-      textScreen[2560 + 74 * 2] = '1';
+      textScreen[2400 + 74 * 2] = '1';
     //else textScreen[] = ' ';
-    textScreen[2400 + 75 * 2] = loadPercent / 10 + '0';
+    textScreen[2400 + 75 * 2] = (loadPercent / 10) % 10 + '0';
     textScreen[2400 + 76 * 2] = loadPercent % 10 + '0';
     textScreen[2400 + 77 * 2] = '%';
 

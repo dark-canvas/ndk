@@ -35,7 +35,7 @@ ErrorCode mutexLock(Mutex mutex, Timeout timeout) {
 	Task task;
 	ErrorCode err = ErrorNoError;
 
-	//consoleOut("Locking mutex %x\n", mutex);
+	//printf("Locking mutex %x\n", mutex);
 
 	taskGetCurrent(&task);
 	if(mutex->locked == True)
@@ -79,7 +79,7 @@ ErrorCode mutexUnlock(Mutex mutex) {
 	Task task;
 	uint32 length;
 
-	//consoleOut("Unlocking mutex %x\n", mutex);
+	//printf("Unlocking mutex %x\n", mutex);
 	taskGetCurrent(&task);
 	if(mutex->owner == task)
 	{
@@ -102,7 +102,7 @@ ErrorCode mutexUnlock(Mutex mutex) {
 			}
 			else
 			{
-				consoleOut("No one waiting on this mutex? %x\n", mutex);
+				printf("No one waiting on this mutex? %x\n", mutex);
 				mutex->owner = NULL;
 				mutex->locked = False;
 			}

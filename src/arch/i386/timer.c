@@ -74,7 +74,7 @@ void newTimerHandler(void);
 
 
 ErrorCode timerInit(void) {
-  consoleOut("timerInit: ");
+  printf("timerInit: ");
 
   mainTimer.freq = 0;
   mutexCreate(&mainTimer.timerMutex, MutexTypeRecursive);
@@ -85,10 +85,10 @@ ErrorCode timerInit(void) {
   createGate(&IDT, 0x20, (long)int20h_wrapper, SEL_P0_CODE, D_TRAP);
   timerSetFreq(200);
   picEnableIRQ(0);
-  consoleOut("pass\n");
-  consoleOut("enabling ints: ");
+  printf("pass\n");
+  printf("enabling ints: ");
   asm("sti");
-  consoleOut("pass\n");
+  printf("pass\n");
 
   return ErrorNoError;
 }
@@ -134,9 +134,9 @@ ErrorCode timerCreate(Timer *t, uint32 usec, TimerFunction func, void *data) {
 	timer->msTillCallback = usec;
 	timer->callback = func;
 
-	consoleOut("Add to list %x\n", timer);
+	printf("Add to list %x\n", timer);
 	listAddFront(timers, (void*)timer);
-	consoleOut("Add to list 2\n");
+	printf("Add to list 2\n");
 
 	*t = timer;
 	return ErrorNoError;
@@ -212,11 +212,11 @@ void timerScheduler(void) {
   /*
   desc = (char *)arrayElementAt(&GDT, currentTask->selector / 8);
   desc+=5;
-  if(*desc & 2) consoleOut("BUSY!\n");
-  else consoleOut("N/B\n");
+  if(*desc & 2) printf("BUSY!\n");
+  else printf("N/B\n");
    *\/
 
-  //consoleOut("jmp to %x\n", currentTask->selector);
+  //printf("jmp to %x\n", currentTask->selector);
   // this is just a test... regarding my taskGate!!!
      asm("movl $0xffffffff, %%eax\n"
         "addl $0x1, %%eax\n"
@@ -233,7 +233,7 @@ void newTimerHandler(void) {
 	Timer timer;
 	//int x = 0;
 
-	//consoleOut("new timer handler\n");
+	//printf("new timer handler\n");
 	//if(mutexLock(mainTimer.timerMutex, TimeoutForever)) {
 		// this is removed, for now, as timerHandler takes care of this
 		// for the time being... they were actually being updated twice!
@@ -247,16 +247,16 @@ void newTimerHandler(void) {
 		ms = 1000 / mainTimer.freq;
 		listIteratorReset(li);
 		while(listIteratorGetNext(li, (void**)&timer) == ErrorNoError) {
-			//consoleOut("tmr - %x!\n", timer);
+			//printf("tmr - %x!\n", timer);
 			if(timer->active == True) {
-				//consoleOut("tmr + %x!\n", timer);
+				//printf("tmr + %x!\n", timer);
 				if(timer->msTillCallback <= ms) {
 					// send timer to queue (or pipe), which the callback thread
 					// is waiting on, and executes the callback (outside of the
 					// thead space of this actual timer interrupt!)
 					//MessageQueueSend(timerQueue, timer, TimeoutForever);
 					//MessagePipeSend(timerPipe, timer, TimeoutForever);
-					//consoleOut("timer callback for %8x\n", timer);
+					//printf("timer callback for %8x\n", timer);
 					timer->callback(NULL);	// TODO: this shouldn't be a direct callback,
 					// use the queue or pipe above... prob'ly queue.  Also, what do
 					// we pass as the argument?  Need a way to set this!!!

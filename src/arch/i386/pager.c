@@ -70,18 +70,18 @@ ErrorCode pagerInit(void) {
     pTable->pageAddr[i] = (i * 4096) | PAGE_PRESENT
                                      | PAGE_READ_WRITE
                                      | PAGE_P3_ACCESS;
-    //consoleOut("pTable[%d] = 0x%8x\n", i, pTable->pageAddr[i]);
+    //printf("pTable[%d] = 0x%8x\n", i, pTable->pageAddr[i]);
   }
 
   // load CR3 with the address of our page directory
-  consoleOut("setting CR3: (0x%8x)\n", sysPageDir);
+  printf("setting CR3: (0x%8x)\n", sysPageDir);
   setCR3( ((getCR3() & 0xfff) | (long)sysPageDir) );
-  consoleOut("CR3: 0x%x\n", getCR3() );
+  printf("CR3: 0x%x\n", getCR3() );
 
   // and enable the paging bit in CR0
-  consoleOut("setting CR0: (0x%8x)\n", getCR0() | CR0_PAGING_ENABLE);
+  printf("setting CR0: (0x%8x)\n", getCR0() | CR0_PAGING_ENABLE);
   setCR0( (getCR0() | CR0_PAGING_ENABLE) );
-  consoleOut("CR0: 0x%x\n", getCR0() );
+  printf("CR0: 0x%x\n", getCR0() );
 
   pagerCreatePageStack();
 
@@ -89,8 +89,8 @@ ErrorCode pagerInit(void) {
   memoryGetKernelSize(&ksize);
   memoryGetModulesBase(&mbase);
   memoryGetModulesSize(&msize);
-  consoleOut("kernel base %x size %d\n", (long)kbase, (long)ksize);
-  consoleOut("moduels base %x size %d\n", (long)mbase, (long)msize);
+  printf("kernel base %x size %d\n", (long)kbase, (long)ksize);
+  printf("moduels base %x size %d\n", (long)mbase, (long)msize);
 
   // allocate the first MB (all of conventional memory and also
   // allocate the space used by the kernel and modules
@@ -118,7 +118,7 @@ ErrorCode pagerGetPageSize(uint32 *page)
 ErrorCode pagerGetNewPhysical(PhysicalAddress *addr)
 {
 	if(pageStack.avail.pointer == 0) {
-		consoleOut("Not enough physical memory!\n");
+		printf("Not enough physical memory!\n");
 		return ErrorOutOfMemory;
 	}
 
@@ -136,13 +136,13 @@ ErrorCode pagerGetNewPhysical(PhysicalAddress *addr)
 ErrorCode pagerGetNewLinear(LinearAddress *addr)
 {
 	PhysicalAddress pAddr;
-	consoleOut("pagerGetNewLinear()\n");
+	printf("pagerGetNewLinear()\n");
 
 	// TODO: cleanup!  pagerMapPage is an old API as well..
 	if(pagerGetNewPhysical(&pAddr) == ErrorNoError) {
-		consoleOut("Got physical %x\n", pAddr);
+		printf("Got physical %x\n", pAddr);
 		*addr = (LinearAddress)pagerMapPage((uint32)pAddr);
-		consoleOut("Got linear %x\n", *addr);
+		printf("Got linear %x\n", *addr);
 		return ErrorNoError;
 	}
 	else return ErrorNotAvailable;
@@ -155,13 +155,13 @@ ErrorCode pagerMapPhysicalToLinear(PhysicalAddress physicalAddr, LinearAddress l
 	long  allocPageOffset = ((long)linearAddr / 4096);
 	long  pointer;
 
-	consoleOut("pagerMapPhysicalToLinear %x -> %x\n", (long)physicalAddr, (long)linearAddr);
+	printf("pagerMapPhysicalToLinear %x -> %x\n", (long)physicalAddr, (long)linearAddr);
 	pointer = allocPageOffset;
 
 	// make sure to create a page table if it doesn't exist!!!
 	if(pointer % 1024 == 0 && pagerTableExists(pointer / 1024) == False)
 	{
-		consoleOut("pagerMapPhysicalToLinear -> create new table\n");
+		printf("pagerMapPhysicalToLinear -> create new table\n");
 		pagerCreateTable(pointer / 1024);
 	}
 
@@ -194,7 +194,7 @@ void pagerCreatePageStack(void) {
   int i;
   long lastPageOfStack;
 
-  consoleOut("Usable memory: [Lower: %dkb, Upper %dkb]\n",
+  printf("Usable memory: [Lower: %dkb, Upper %dkb]\n",
                              multibootInfo->mem_lower,
                              multibootInfo->mem_upper);
 
@@ -216,16 +216,16 @@ void pagerCreatePageStack(void) {
 
   // make sure it's at least dword aligned (rounding up!)
   addr += 4 - (addr & 3);
-  consoleOut("addr: 0x%8x\n", addr);
+  printf("addr: 0x%8x\n", addr);
 
   /* The following calculations gave me much grief when
    * initially developing this code.  I had replaced addr
    * with dmaStack.base, or appStack.base when calculating
    * the used base pointer... although the two are exactly
-   * equivalent (consoleOut confirms), the calculation came
+   * equivalent (printf confirms), the calculation came
    * out wrong!  Just a word of warning...
    */
-  consoleOut("Creating page stack at: 0x%8x\n", addr);
+  printf("Creating page stack at: 0x%8x\n", addr);
   pageStack.total           = totalPages;
   pageStack.avail.flags     = STACK_EXPAND_DOWN;
   pageStack.avail.pointer   = 0; //dmaStack.total - 1;
@@ -257,20 +257,20 @@ void pagerCreateTable(unsigned long tableNum) {
   long *pageTable;
   long  i;
 
-  consoleOut("pager: creating new table #%d\n", tableNum);
+  printf("pager: creating new table #%d\n", tableNum);
   // get a page from the kernel
   //pageTable = (long *)memoryAllocUnmappedPage();
   pagerGetNewPhysical((PhysicalAddress*)&pageTable);
-  consoleOut("received page 0x%8x\n", pageTable);
+  printf("received page 0x%8x\n", pageTable);
 
-  consoleOut("Adding to directory\n");
+  printf("Adding to directory\n");
   // and assign it to our page directory (must do before we write to it)
   pageDirectory[tableNum] = (long)pageTable  | PAGE_PRESENT
                                              | PAGE_READ_WRITE
                                              | PAGE_P3_ACCESS;;
 
   // zero it out
-  consoleOut("And clearing\n");
+  printf("And clearing\n");
   for(i = 0; i < 1024; i++) pages[tableNum*1024+i] = 0;//pageTable[i] = 0;
 }
 
@@ -303,14 +303,14 @@ void *pagerLinToPhys(void *linearAddr) {
   linAddr -= bottom4k;
 
   // debugging info...
-  consoleOut("page aligned linAddr: 0x%8x\n", linAddr);
+  printf("page aligned linAddr: 0x%8x\n", linAddr);
 
   // calculate which page table to look into
   pageTableNum   = (unsigned long)linAddr / (4096*1024);
-  //consoleOut("table %d, index %d\n", pageTableNum, pageTableIndex);
+  //printf("table %d, index %d\n", pageTableNum, pageTableIndex);
   // Check if this page table exists!
   if(!pagerTableExists(pageTableNum)) {
-    consoleOut("Page table doesn't exist for linear address 0x%8x\n", linAddr);
+    printf("Page table doesn't exist for linear address 0x%8x\n", linAddr);
     return 0;
   }
 

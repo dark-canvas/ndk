@@ -58,7 +58,7 @@ ErrorCode messageQueueCreate(MessageQueue *msgq, uint32 size)
 	}
 	mq->size = size;
 
-	consoleOut("Using queue of %x\n", mq->queue);
+	printf("Using queue of %x\n", mq->queue);
 	
 	semaphoreCreate(&(mq->sem), SemaphoreTypeFIFO, 0);
 	mutexCreate(&(mq->mutex), MutexTypeFIFO);
@@ -82,7 +82,7 @@ ErrorCode messageQueueSend(MessageQueue mq, Pointer message)
 	}
 	else
 	{
-		consoleOut("Error sending message!\n");
+		printf("Error sending message!\n");
 	}
 
 	//mutexUnlock(mq->mutex);
@@ -107,7 +107,7 @@ ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message)
 {
 	ErrorCode ec;
 
-	consoleOut("messageQueueReceive\n");
+	printf("messageQueueReceive\n");
 	//mutexLock(mq->mutex, TimeoutInfinite);
 
 	ec = semaphoreDown(mq->sem, to);
@@ -117,7 +117,7 @@ ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message)
 	}
 	else
 	{
-		consoleOut("error receiving message\n");
+		printf("error receiving message\n");
 	}
 
 	//mutexUnlock(mq->mutex);

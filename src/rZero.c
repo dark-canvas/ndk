@@ -25,6 +25,7 @@
 #include <malloc.h>
 #include <messageQueue.h>
 #include <mutex.h>
+#include <klibc/printf.h>
 
 #define CHECK_FLAG(flags,bit)   ((flags) & (1 << (bit)))
 
@@ -39,7 +40,8 @@
 // TODO: alphabetize
 rZeroSymbolInfo rZeroExports[] = {
   { "consoleClear"   , (long)consoleClear   , 0 },
-  { "consoleOut"     , (long)printf         , 0 },
+  { "consoleLockScrollWindow", (long)consoleLockScrollWindow, 0 },
+  { "printf"     , (long)printf         , 0 },
   { "inportb"        , (long)inportb        , 0 },
   { "memcpy"         , (long)memcpy         , 0 },
 //  { "memoryAllocPage", (long)memoryAllocPage, 0 },
@@ -92,15 +94,15 @@ void rZeroInit(void) {
 
   /* Do we have ring zero modules? */
   if( !CHECK_FLAG(multibootInfo->flags, 3)) {
-    consoleOut("No rZero Modules Found!!!\n");
-    consoleOut("The following modules:\n");
-    consoleOut("  scheduler.r0\n");
-    consoleOut("  progress.r0\n");
-    consoleOut("are required by ndk!\n");
+    printf("No rZero Modules Found!!!\n");
+    printf("The following modules:\n");
+    printf("  scheduler.r0\n");
+    printf("  progress.r0\n");
+    printf("are required by ndk!\n");
     //exit(1);
   }
 
-  consoleOut("Total rZero Modules: %d, Starting at: 0x%8x\n",
+  printf("Total rZero Modules: %d, Starting at: 0x%8x\n",
         (int)multibootInfo->mods_count,
 	(int)multibootInfo->mods_addr);
 
@@ -121,7 +123,7 @@ void rZeroInit(void) {
 
 /* Clear any linking references the previous module
  * may have left (ie, allow for more than one
- * module to use consoleOut, for example)
+ * module to use printf, for example)
  */
 void rZeroClearSegments(void) {
   int i = 0;
@@ -139,7 +141,7 @@ int rZeroFindSymbol(char *symbol, rZeroSymbolInfo *symInfo) {
   // NOTE: could also use a bsearch, if symbol names are alphabetical...
   while(strcmp(symbol, symInfo[i].symbolName) != 0) {
     if(symInfo[i].symbolName == 0) {
-      consoleOut("Could not find symbol: %s\n", symbol);
+      printf("Could not find symbol: %s\n", symbol);
       return -1;
     }
     i++;
@@ -166,11 +168,11 @@ int rZeroFindSegment(short segment, rZeroSymbolInfo *symInfo) {
 void rZeroParse(rZeroObj *obj) {
   // Does the module have the rdoff signature?
   if(strncmp(obj->mem, "RDOFF", 5)) {
-    consoleOut("rZero module (%s) not in RDOFF format\n", obj->name);
+    printf("rZero module (%s) not in RDOFF format\n", obj->name);
     return;
   } else {
     obj->version = obj->mem[5] - '0';
-    consoleOut("RDOFF Version %d.0\n", obj->version);
+    printf("RDOFF Version %d.0\n", obj->version);
   }
   // skip past the signature
   obj->pos = 6;
@@ -179,7 +181,7 @@ void rZeroParse(rZeroObj *obj) {
   // However, everything else does!?
   if(obj->version > 1) {
     obj->length = readLong(obj);
-    consoleOut("Object content size: %d bytes\n", (int)obj->length);
+    printf("Object content size: %d bytes\n", (int)obj->length);
   }
 
   // find the length of the header and record it
@@ -196,7 +198,7 @@ void rZeroParse(rZeroObj *obj) {
   obj->pos = obj->headerOffset;
 
   // and parse it!
-  consoleOut("Header (%d bytes):\n", obj->headerLength);
+  printf("Header (%d bytes):\n", obj->headerLength);
   rZeroParseHeader(obj);
 
   return;
@@ -238,12 +240,12 @@ void rZeroParseHeader(rZeroObj *obj) {
 
     case 1:		/* relocation record */
     case 6:		/* segment relocation */
-      consoleOut("relocation (%d) :", type);
+      printf("relocation (%d) :", type);
       segment    = readByte(obj);
       offset     = readLong(obj);
       length     = readByte(obj);
       refSegment = readShort(obj);
-      consoleOut("seg: %x, offs %x, len %x, refSeg %x\n", segment, offset, length, refSegment);
+      printf("seg: %x, offs %x, len %x, refSeg %x\n", segment, offset, length, refSegment);
 
       // if the referenced segment is less than three, we're
       // working with either the text, code or bss segment
@@ -256,10 +258,10 @@ void rZeroParseHeader(rZeroObj *obj) {
 	// rdoff _after_ it's used (here), this code will break.  _Shouldn't_
 	// ever happen, though...
 	symbolIndex = rZeroFindSegment(refSegment, rZeroExports);
-	//consoleOut("rs: %d, symbolIndex: %d\n", rs, symbolIndex);
+	//printf("rs: %d, symbolIndex: %d\n", rs, symbolIndex);
 	// record the location of this segment
 	relocation = rZeroExports[symbolIndex].symbolLocation;
-	//consoleOut("symbol location %x, actual %x\n", rel, consoleOut);
+	//printf("symbol location %x, actual %x\n", rel, printf);
       }
 
       isRelative = ((segment & 64) == 64);
@@ -277,15 +279,15 @@ void rZeroParseHeader(rZeroObj *obj) {
       else if(segment == 1) segReloc = (char *)obj->mem + obj->segment[1].offset;
       else {
         // ??? BSS relocation ever needed?
-        consoleOut("relocation not needed here!\n");
+        printf("relocation not needed here!\n");
         continue;
       }
 
       // debugging info...
-      consoleOut("obj->mem: %x, obj->mem + seg[0].off %x\n",
+      printf("obj->mem: %x, obj->mem + seg[0].off %x\n",
              obj->mem,
 	     obj->mem + obj->segment[ segment  ].offset);
-      consoleOut("patching area: %x + %x with %x\n", (long)segReloc,
+      printf("patching area: %x + %x with %x\n", (long)segReloc,
                                                  (long)offset,
 						 (long)relocation);
 
@@ -298,29 +300,29 @@ void rZeroParseHeader(rZeroObj *obj) {
 	  *(short *)(segReloc + offset) += (short)relocation;
 	  break;
 	case 4:
-            //consoleOut("current mem: %x\n", *(long *)(seg + o));
+            //printf("current mem: %x\n", *(long *)(seg + o));
 	    *(long *)(segReloc + offset) += (long)relocation;
 	  break;
 	default:
-	  consoleOut("unknown relocation size!\n");
+	  printf("unknown relocation size!\n");
 	  break;
       }
 
-      //consoleOut("  %s: location (%04x:%08x), length %d, "
+      //printf("  %s: location (%04x:%08x), length %d, "
       //     "referred seg %04x\n", t == 1 ? "relocation" : "seg relocation",
       //     (int)s, o,(int)l, rs);
       // perform some error checks...
       if(obj->version >= 2 && recordLength != 8)
-        consoleOut("warning: reclen != 8\n");
+        printf("warning: reclen != 8\n");
       if(obj->version == 1)
         headerLength -= 9;
       if(obj->version == 1 && type == 6)
-        consoleOut("warning: seg relocation not supported in RDOFF1\n");
+        printf("warning: seg relocation not supported in RDOFF1\n");
       break;
 
     case 2:             /* import record */
     case 7:		/* import far symbol */
-      consoleOut("import: ");
+      printf("import: ");
       // get the referenced segment
       refSegment  = readShort(obj);
       labelLength = 0;
@@ -335,26 +337,26 @@ void rZeroParseHeader(rZeroObj *obj) {
 	for (;labelLength < recordLength - 2; labelLength++)
 	  buf[labelLength] = readByte(obj);
       }
-      consoleOut("%s\n", buf);
+      printf("%s\n", buf);
 
-      //consoleOut("  %simport: segment %04x = %s\n",t == 7 ? "far " : "",
+      //printf("  %simport: segment %04x = %s\n",t == 7 ? "far " : "",
       //     rs,buf);
       // update our length (ie, skip over this record)
       if (obj->version == 1) headerLength -= labelLength + 3;
 
       // error checking...
       if (obj->version == 1 && type == 7)
-        consoleOut ("    warning: far import not supported in RDOFF1\n");
+        printf ("    warning: far import not supported in RDOFF1\n");
 
 
       // find the exported symbol, and assign it the segment number
       symbolIndex = rZeroFindSymbol(buf, rZeroExports);
-      if(symbolIndex == -1) consoleOut("Cannot find!\n");
+      if(symbolIndex == -1) printf("Cannot find!\n");
       rZeroExports[symbolIndex].segmentNum = refSegment;
       break;
 
     case 3:             /* export record */
-      consoleOut("export: ");
+      printf("export: ");
       flags       = readByte(obj);
       segment     = readByte(obj);
       offset      = readLong(obj);
@@ -369,16 +371,16 @@ void rZeroParseHeader(rZeroObj *obj) {
         for (; labelLength < recordLength - 6; labelLength++)
           buf[labelLength] = readByte(obj);
       }
-      consoleOut("%s\n", buf);
+      printf("%s\n", buf);
 
       /* what type of export?
       if (flags & SYM_GLOBAL)
-        consoleOut("  export");
+        printf("  export");
       else
-        consoleOut("  global");
-      if (flags & SYM_FUNCTION) consoleOut(" proc");
-      if (flags & SYM_DATA) consoleOut(" data");
-      consoleOut(": (%04x:%08x) = %s\n",(int)s,o,buf);
+        printf("  global");
+      if (flags & SYM_FUNCTION) printf(" proc");
+      if (flags & SYM_DATA) printf(" data");
+      printf(": (%04x:%08x) = %s\n",(int)s,o,buf);
       */
       // adjust the length for rdoff1 objects
       if (obj->version == 1) headerLength -= labelLength + 6;
@@ -388,7 +390,7 @@ void rZeroParseHeader(rZeroObj *obj) {
       if(symbolIndex != -1)
         rZeroImports[symbolIndex].symbolLocation =
           (long)obj->mem + obj->segment[segment].offset + offset;
-      else consoleOut("couldn't export\n");
+      else printf("couldn't export\n");
 
       break;
 
@@ -408,8 +410,8 @@ void rZeroParseHeader(rZeroObj *obj) {
 
       // simply print which module/dll is required (this should never
       // happen with an rZero module)
-      if (type == 4) consoleOut("  requires dll: %s\n", buf);
-      else consoleOut("  requires module: %s\n", buf);
+      if (type == 4) printf("  requires dll: %s\n", buf);
+      else printf("  requires module: %s\n", buf);
 
       // adjust the length for rdoff1
       if (obj->version == 1) headerLength -= labelLength + 1;
@@ -418,24 +420,24 @@ void rZeroParseHeader(rZeroObj *obj) {
       labelLength = readLong(obj);
 
       // do nothing for bss yet, just print it...
-      consoleOut("  bss reservation: %8x bytes\n", labelLength);
+      printf("  bss reservation: %8x bytes\n", labelLength);
 
       // adjust length for rdoff1 and check for errors
       if (obj->version == 1)  headerLength -= 5;
       if (obj->version > 1 && recordLength != 4)
-        consoleOut("    warning: reclen != 4\n");
+        printf("    warning: reclen != 4\n");
       break;
 
     case 9:		/* MultiBoot header record */
-      consoleOut("  MultiBoot header included!\n");
-      consoleOut("  Currently unsupported in rZero modules.\nSkipping over\n");
+      printf("  MultiBoot header included!\n");
+      printf("  Currently unsupported in rZero modules.\nSkipping over\n");
       // no need to adjust rdoff1 length, MB Headers only exist in rdoff2
       break;
     default:
       // print out the details of an unknown type...
-      consoleOut("  unrecognised record (type %d", (int)type);
+      printf("  unrecognised record (type %d", (int)type);
       if (obj->version > 1) {
-        consoleOut(", length %d)\n",(int)recordLength);
+        printf(", length %d)\n",(int)recordLength);
         obj->pos += recordLength;
       }
 
@@ -472,9 +474,9 @@ void rZeroParseSegments(rZeroObj *obj) {
   }
 
   // and print out a summary...
-  consoleOut("%d segments:\n", obj->numSegments);
+  printf("%d segments:\n", obj->numSegments);
   for(i = 0; i < obj->numSegments; i++) {
-    consoleOut("Type %d, Number %d, Reserved %d, Length %d, Offset %d\n",
+    printf("Type %d, Number %d, Reserved %d, Length %d, Offset %d\n",
       obj->segment[i].type,
       obj->segment[i].number,
       obj->segment[i].reserved,

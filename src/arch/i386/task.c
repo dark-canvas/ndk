@@ -175,7 +175,7 @@ ErrorCode taskInit(void)
 	mainTss.eip = 0;
 	mainTss.cr3 = getCR3();
 
-	consoleOut("adding main task\n");
+	printf("adding main task\n");
 	mainTask.type = TaskTypeOS;
 	mainTask.state = TaskStateAlive;
 	mainTask.priority = 0;
@@ -183,19 +183,19 @@ ErrorCode taskInit(void)
 	mainTask.p0Stack = (Pointer)0xabcdabcd;
 	mainTask.p3Stack = (Pointer)0xdeeffeed;
 	taskAdd(&mainTask, &mainTss);
-	//consoleOut("Task Main: 0x%x\n", task[0].selector);
+	//printf("Task Main: 0x%x\n", task[0].selector);
 
-	//consoleOut("CR3: 0x%x\n", getCR3());
+	//printf("CR3: 0x%x\n", getCR3());
 
-	//consoleOut("Loading TR\n");
+	//printf("Loading TR\n");
 	loadTaskReg(mainTask.selector);
 
 	// every 10ms, or 100 times per second
 	// 5ms == 200 times per second
 	timerCreate(&taskTimer, 10, taskScheduler, NULL);
-	consoleOut("Got timer %x for task scheduler\n", taskTimer);
+	printf("Got timer %x for task scheduler\n", taskTimer);
 	timerSetRepeat(taskTimer, True);
-	consoleOut("Start timer\n");
+	printf("Start timer\n");
 	timerStart(taskTimer);
 
 	return ErrorNoError;
@@ -323,7 +323,7 @@ ErrorCode taskSetTimeout(Task task, Timeout to)
 
 ErrorCode taskForceSwitch(void)
 {
-	consoleOut("Forcing task switch!\n");
+	printf("Forcing task switch!\n");
 
 	// calling int 0x20 to force a switch isn't good... will not force a switch,
 	// per se, it will force the timer code to be rerun... this will only force a
@@ -360,18 +360,18 @@ ErrorCode taskPrintStackTrace(Task task)
 	// or should offset == stackPtr - stackBase > 0 ? 1 : 0
 	taskGetStackPointer(task, &stackPtr);
 
-	consoleOut("Stacktrace %x %x %d:\n", stackBase, stackPtr, stackSize);
+	printf("Stacktrace %x %x %d:\n", stackBase, stackPtr, stackSize);
 	if(stackSize > 5) stackSize = 5;	// limit ourselves for now
 	for(i = 0; i < stackSize; i++)
 	{
-		//consoleOut("0x%8x  ", stackBase + stackOffset + (i * stackDirection);
-		consoleOut("0x%8x  ", *(stackPtr + (i * stackDirection)));
+		//printf("0x%8x  ", stackBase + stackOffset + (i * stackDirection);
+		printf("0x%8x  ", *(stackPtr + (i * stackDirection)));
 		if((i % 16) == 0 && i != 0)
 		{
-			consoleOut("\n");
+			printf("\n");
 			continue;
 		}
-		if((i % 4) == 0) consoleOut("  ");
+		if((i % 4) == 0) printf("  ");
 	}
 
 	return ErrorNoError;
@@ -519,16 +519,16 @@ static void taskAdd(Task task, TSS *tss)
 {
 	Task llTask;
 
-	consoleOut("adding task %x ", task);
+	printf("adding task %x ", task);
 
 	task->tss = (long)tss;
 	taskCreateSelector(task);
 
-	consoleOut("with selector %x\n", task->selector);
+	printf("with selector %x\n", task->selector);
 
 	if(firstTask == NULL)
 	{
-		consoleOut("firstTask is null\n");
+		printf("firstTask is null\n");
 		firstTask = (Task)task;
 		currentTask = (Task)task;
 		return;
@@ -642,11 +642,11 @@ static void taskCommonEntry(void)
 	taskGetEntry(task, &entry);
 	taskGetArgument(task, &arg);
 
-	consoleOut("taskCommonEntry: %8x\n", task);
+	printf("taskCommonEntry: %8x\n", task);
 
 	entry(arg);
 
-	consoleOut("taskCommonEntry: %8x done\n", task);
+	printf("taskCommonEntry: %8x done\n", task);
 
 	taskDelete(&task);
 
@@ -666,13 +666,13 @@ static void taskScheduler(void *arg) {
 	// use a shitty mutex here 'switching'... can't use a real
 	// mutex, as it will cause task switches, which is what this
 	// function takes care of! :)
-	//consoleOut("ts %d\n", x++);
+	//printf("ts %d\n", x++);
 	//asm("cli");
 	if(switching)
 	{
-		consoleOut("==================================ns===============================\n");
-		consoleOut("==================================ns===============================\n");
-		consoleOut("==================================ns===============================\n");
+		printf("==================================ns===============================\n");
+		printf("==================================ns===============================\n");
+		printf("==================================ns===============================\n");
 		//asm("sti");
 		return;
 	}
@@ -684,7 +684,7 @@ static void taskScheduler(void *arg) {
 		taskGetNext(firstTask) == NULL)
 	{
 		switching = 0;
-		consoleOut("************************************** Not enough tasks to switch\n");
+		printf("************************************** Not enough tasks to switch\n");
 		return;
 	}
 
@@ -695,7 +695,7 @@ static void taskScheduler(void *arg) {
 	}
 
 	/* standard round robin scheduler */
-	//consoleOut("jmp from %x\n", currentTask->selector);
+	//printf("jmp from %x\n", currentTask->selector);
 	do
 	{
 	getNextTask:
@@ -714,7 +714,7 @@ static void taskScheduler(void *arg) {
 
 			if(timerTicks >= currentTask->timeout)
 			{
-				consoleOut("************************Bringing waiting task to life %d %d\n", timerTicks, currentTask->timeout);
+				printf("************************Bringing waiting task to life %d %d\n", timerTicks, currentTask->timeout);
 				currentTask->state = TaskStateTimedOut;
 			}
 			else
@@ -731,7 +731,7 @@ static void taskScheduler(void *arg) {
 
 	// TODO: make this an assert!
 	if((currentTask->state != TaskStateAlive) &&
-		(currentTask->state != TaskStateTimedOut)) consoleOut("Switching to non-active task!\n");
+		(currentTask->state != TaskStateTimedOut)) printf("Switching to non-active task!\n");
 	// this is just a test... regarding my taskGate!!!
 	/*
 		asm("movl $0xffffffff, %%eax\n"

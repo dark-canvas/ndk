@@ -69,7 +69,7 @@ int bssCheck;
 void testTimerFunc(void *arg);
 
 void testTimerFunc(void *arg) {
-	consoleOut("Test Timer Function\n");
+	printf("Test Timer Function\n");
 }
 
 void idleEntry(void *arg);
@@ -112,15 +112,15 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   }
 
   /*
-  consoleOut("Allocating a physical page!\n");
+  printf("Allocating a physical page!\n");
   physAddr = (long)memoryAllocUnmappedPage();
-  consoleOut("physical address: 0x%8x\n", physAddr);
+  printf("physical address: 0x%8x\n", physAddr);
   physAddr = (long)memoryAllocUnmappedPage();
-  consoleOut("physical address: 0x%8x\n", physAddr);
+  printf("physical address: 0x%8x\n", physAddr);
   physAddr = (long)memoryAllocUnmappedPage();
-  consoleOut("physical address: 0x%8x\n", physAddr);
+  printf("physical address: 0x%8x\n", physAddr);
   physAddr = (long)memoryAllocUnmappedPage();
-  consoleOut("physical address: 0x%8x\n", physAddr);
+  printf("physical address: 0x%8x\n", physAddr);
   memoryStackSpecs(&appStack);
   */
 
@@ -129,50 +129,50 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   for(i = 0; i < 5; i++) {
     linearAddr = (long)memoryAllocPage();
     //linearAddr = 0x80000000;
-    consoleOut("linear addr: 0x%8x\n", linearAddr);
+    printf("linear addr: 0x%8x\n", linearAddr);
 
     physAddr = (long)pagerLinToPhys((void *)(linearAddr + 4));
-    consoleOut("from pagerLinToPhys: 0x%8x\n", physAddr);
+    printf("from pagerLinToPhys: 0x%8x\n", physAddr);
   }
   */
 
-  //consoleOut("Writting to page!\n");
+  //printf("Writting to page!\n");
   //*(long *)linearAddr = 0xffffff;
 
-  //consoleOut("Allocating another page!\n");
+  //printf("Allocating another page!\n");
   //linearAddr = (long)memoryAllocPage();
-  //consoleOut("linear addr: 0x%8x\n", linearAddr);
+  //printf("linear addr: 0x%8x\n", linearAddr);
 
   //stackDisplay(&appStack.used);
 
-  //consoleOut("Deallocating first page!\n");
+  //printf("Deallocating first page!\n");
   //memoryFreePage((void *)0x80000000);
   //memoryFreePage(linearAddr);
 
   //stackDisplay(&appStack.used);
 
   // will cause a page fault :)
-  //consoleOut("Trying to write to page again!\n");
+  //printf("Trying to write to page again!\n");
   //*(long *)linearAddr = 0xffffffff;
 
   /*
-  consoleOut("Allocating another page!\n");
+  printf("Allocating another page!\n");
   linearAddr = (long)memoryAllocPage();
-  consoleOut("linear addr:   0x%8x\n", linearAddr);
+  printf("linear addr:   0x%8x\n", linearAddr);
   physAddr = (long)pagerLinToPhys((void *)linearAddr);
-  consoleOut("physical addr: 0x%8x\n", physAddr);
+  printf("physical addr: 0x%8x\n", physAddr);
   */
 
   //memoryFreePage(0x80000000);
 
   /*
   for(i = 0; i < 4095; i++)
-    consoleOut("0x%x ", pages[i]);
+    printf("0x%x ", pages[i]);
   */
 
   //linearAddr = memoryAllocatePages(1);
-  //consoleOut("Newly allocate space: 0x%8x\n", linearAddr);
-  //consoleOut("bssCheck: 0x%x\n", &bssCheck);
+  //printf("Newly allocate space: 0x%8x\n", linearAddr);
+  //printf("bssCheck: 0x%x\n", &bssCheck);
 
   // enable alignment flag for kernel
   /*
@@ -187,9 +187,9 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   );
   */
 
-  //consoleOut("main: %x\n", rZeroImports[0].symbolLocation);
-  //consoleOut("splashScreen: %x\n", rZeroImports[4].symbolLocation);
-  //consoleOut("rZero...\n");
+  //printf("main: %x\n", rZeroImports[0].symbolLocation);
+  //printf("splashScreen: %x\n", rZeroImports[4].symbolLocation);
+  //printf("rZero...\n");
   // NOTE: these are hardcoded, and should be changed!!!
   rZeroFunction = (void (*)(void*))rZeroImports[4].symbolLocation;
   rZeroSetProgress = (void (*)(long))rZeroImports[3].symbolLocation;
@@ -200,15 +200,15 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   for(i = 0; i < 0x11; i++) {
     eip  = rmIDT[i*2];
     cs = rmIDT[i*2+1];
-    consoleOut("%x, %x:%x\n", i, (long)(cs & 0x0000ffff), (long)(eip & 0x0000ffff));
+    printf("%x, %x:%x\n", i, (long)(cs & 0x0000ffff), (long)(eip & 0x0000ffff));
   }
   */
-  //consoleOut("0x%x\n", vm86IntHandler);
-  //consoleOut("0x%x\n", &iretInstruction);
+  //printf("0x%x\n", vm86IntHandler);
+  //printf("0x%x\n", &iretInstruction);
   //vm86Test();
   //rZeroFunction();
   //for(;;) {
-  //consoleOut("%d\n", timerGetTicks());
+  //printf("%d\n", timerGetTicks());
   //}
 
   /* Exception handler tests... :)
@@ -238,11 +238,11 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   tss[0].eip = 0;
   tss[0].cr3 = getCR3();
   taskCreate(&task[0], &tss[0]);
-  //consoleOut("Task Main: 0x%x\n", task[0].selector);
+  //printf("Task Main: 0x%x\n", task[0].selector);
 
-  //consoleOut("CR3: 0x%x\n", getCR3());
+  //printf("CR3: 0x%x\n", getCR3());
 
-  //consoleOut("Loading TR\n");
+  //printf("Loading TR\n");
   loadTaskReg(task[0].selector);
   */
 
@@ -260,27 +260,27 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   createGate(&IDT, 128, 0, task[3].selector/8, D_TASK);
   */
 
-  //consoleOut("Creating task #1\n");
+  //printf("Creating task #1\n");
   //taskFillTSS(&tss[1], (long)jobOne, (long)p0_stack[1] + TASK_STACK_SIZE,
   //                                   (long)p3_stack[1] + TASK_STACK_SIZE);
   //taskCreate(&task[1], &tss[1]);
 
-  //consoleOut("Malloc test\n");
-  //consoleOut("Got address: 0x%x\n", (long)malloc(10));
+  //printf("Malloc test\n");
+  //printf("Got address: 0x%x\n", (long)malloc(10));
 
   //taskNew((void *)jobOne, NULL, 0);
-  //consoleOut("Task 1: 0x%x\n", task[1].selector);
+  //printf("Task 1: 0x%x\n", task[1].selector);
 
 
-  //consoleOut("Creating task #2\n");
+  //printf("Creating task #2\n");
   //taskFillTSS(&tss[2], (long)jobTwo, (long)p0_stack[2] + TASK_STACK_SIZE,
   //                                   (long)p3_stack[2] + TASK_STACK_SIZE);
   //taskCreate(&task[2], &tss[2]);
 
-  //consoleOut("Task 2: 0x%x\n", task[2].selector);
+  //printf("Task 2: 0x%x\n", task[2].selector);
 
   // make a call gate
-  //consoleOut("Creating task gate\n");
+  //printf("Creating task gate\n");
   /*
   taskFillTSS(&tss[3], (long)temp, (long)p0_stack[3] + TASK_STACK_SIZE,
                                      (long)p3_stack[3] + TASK_STACK_SIZE);
@@ -290,7 +290,7 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   //rZeroSetProgress(128);
 
   /*
-  consoleOut("0x%8x\n", rZeroSetProgress);
+  printf("0x%8x\n", rZeroSetProgress);
   asm volatile (
     "pushl $128\n"
     "call *%%eax\n"
@@ -322,7 +322,7 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 				 4096,
 				 255); // lowest priority
 
-	consoleOut("Message queue is %x\n", splashQueue);
+	printf("Message queue is %x\n", splashQueue);
 
 	taskCreate(&splashTask,
 				  *rZeroFunction,
@@ -336,15 +336,15 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 	for(i = 0; i <= 100; i+=10)
 	{
 		timerDelay(1000);
-		consoleOut("Sending message to queue of %d\n", i);
+		printf("Sending message to queue of %d\n", i);
 		messageQueueSend(splashQueue, (Pointer)i);
 	}
 
 	/*
 	// task waits to unlock mutex
-	consoleOut("Delay for 4s\n");
+	printf("Delay for 4s\n");
 	timerDelay(4000);
-	consoleOut("Done delay\n");
+	printf("Done delay\n");
 	mutexUnlock(testMutex);
 	*/
 
@@ -355,14 +355,14 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 
 	if(testsInit() == ErrorNotAvailable)
 	{
-		consoleOut("Testing N/A\n");
+		printf("Testing N/A\n");
 	}
-	else consoleOut("Testing available\n");
+	else printf("Testing available\n");
 	testsStart();
 	*/
 
 
-  //consoleOut("load thingy 3\n");
+  //printf("load thingy 3\n");
   //timerDelay(5000);
   //rZeroSetProgress(180);
 
@@ -373,27 +373,27 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   /* timer test */
   /*
 	timerCreate(&testTimer, 5000, testTimerFunc, NULL);
-	consoleOut("Got timer %x\n", testTimer);
+	printf("Got timer %x\n", testTimer);
 	timerSetRepeat(testTimer, True);
-	consoleOut("Start timer\n");
+	printf("Start timer\n");
 	timerStart(testTimer);
 	*/
 
   /*
-  consoleOut("Video loop\n");
+  printf("Video loop\n");
 
-  consoleOut("Malloc test\n");
-  consoleOut("Got address: 0x%x\n", (long)malloc(10));
+  printf("Malloc test\n");
+  printf("Got address: 0x%x\n", (long)malloc(10));
 
-  consoleOut("Malloc test\n");
-  consoleOut("Got address: 0x%x\n", (long)malloc(10));
+  printf("Malloc test\n");
+  printf("Got address: 0x%x\n", (long)malloc(10));
 
   memoryGetKernelBase(&kbase);
   memoryGetKernelSize(&ksize);
   memoryGetModulesBase(&mbase);
   memoryGetModulesSize(&msize);
-  consoleOut("kernel base 0x%x size %d\n", (long)kbase, (long)ksize);
-  consoleOut("moduels base 0x%x size %d\n", (long)mbase, (long)msize);
+  printf("kernel base 0x%x size %d\n", (long)kbase, (long)ksize);
+  printf("moduels base 0x%x size %d\n", (long)mbase, (long)msize);
   */
 
   //loopFour:
@@ -415,7 +415,7 @@ void idleEntry(void *arg) {
 		// tight inner loops aren't good for idle threads... this
 		// should really do something... that's a TODO! :)
 		i++;
-		if((i % 10000) == 0) i/=2;//consoleOut("idle %d\n", i);
+		if((i % 10000) == 0) i/=2;//printf("idle %d\n", i);
 		asm("hlt");
 	}
 }
@@ -425,12 +425,12 @@ void idleEntry(void *arg) {
 void jobOne(void) {
   // Should NOT execute, because of IOPL!
   //asm("cli");
-  //consoleOut("Task Gate Link: 0x%x, EFlags: 0x%x", tss[3].link, tss[3].eflags);
+  //printf("Task Gate Link: 0x%x, EFlags: 0x%x", tss[3].link, tss[3].eflags);
   //if(tss[3].eflags & 16384)
-  //  consoleOut("NT\n");
-  //else consoleOut("\n");
+  //  printf("NT\n");
+  //else printf("\n");
 
-  consoleOut("Task one\n");
+  printf("Task one\n");
   //asm("int $128\n");
   loopOne:
     //VIDINC (*videoOne)++;
@@ -446,23 +446,23 @@ void jobOne(void) {
 }
 
 void jobTwo(void) {
-  //consoleOut("Task Gate Link: 0x%x, EFlags: 0x%x", tss[3].link, tss[3].eflags);
+  //printf("Task Gate Link: 0x%x, EFlags: 0x%x", tss[3].link, tss[3].eflags);
   /*
     asm(
     //"pushl %0\n"
     "pushl %1\n"
     "pushl %0\n"
-    "call consoleOut\n"
+    "call printf\n"
     "addl $8, %%esp\n"
     :
     : "g" (regPrint), "g" (tss[3].eflags)
   );
   if(tss[3].eflags & 16384)
-    consoleOut("NT\n");
-  else consoleOut("\n");
+    printf("NT\n");
+  else printf("\n");
 
   */
-  //consoleOut("task 1 eflags: 0x%x .\n", tss[1].eflags);
+  //printf("task 1 eflags: 0x%x .\n", tss[1].eflags);
   loopTwo:
     // VIDINC (*videoTwo)++;
     //asm("int $128\n");
@@ -499,13 +499,13 @@ asm(
 void jobGateTask(void) {
   //int i;
   //for(i = 0; i < 1000; i++)
-  //consoleOut("->Task Gate Link: 0x%x, EFlags: 0x%x\n", tss[3].link, tss[3].eflags);
+  //printf("->Task Gate Link: 0x%x, EFlags: 0x%x\n", tss[3].link, tss[3].eflags);
 
   asm(
     //"pushl %0\n"
     "pushf\n"
     "pushl %0\n"
-    "call consoleOut\n"
+    "call printf\n"
     "addl $8, %%esp\n"
     :
     : "g" (regPrint)

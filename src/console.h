@@ -18,15 +18,23 @@
 #define __ndk_console_h__
 
 #include <errorCodes.h>
+#include <types.h>
+
+typedef enum _ConsoleColourFormat
+{
+	ConsoleColour_TFgIBgI_844,
+	ConsoleColour_TBgIFgI_844,
+} ConsoleColourFormat;
 
 ErrorCode consoleClear(void);
+ErrorCode consolePutChar(int c);
+ErrorCode consoleGetFormat(ConsoleColourFormat *format);
+ErrorCode consoleGetFrameBuffer(Pointer *buffer);
+ErrorCode consoleGetSize(uint32 *rows, uint32 *cols);
 
-/* pointer to valid printf function TODO: hide the pointer!*/
-extern void (*consoleOut)(const char *format, ...);
-
-static void itoa (char *buf, int base, int d, signed int length);
-static void putchar (int c);
-void printf (const char *format, ...);
+// TODO:
+ErrorCode consoleLockScrollWindowRect(uint32 row1, uint32 col1, uint32 row2, uint32 col2);
+ErrorCode consoleLockScrollWindow(uint32 row1, uint32 row2);
 
 #endif
 
