@@ -161,6 +161,7 @@ void closeWindow(void) {
    * my PETAL graphics library... in time it should deallocate 
    * the plasma images
    */
+  consoleLockScrollWindow(1, 25);
   return;
 }
 

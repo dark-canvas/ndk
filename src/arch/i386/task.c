@@ -162,6 +162,9 @@ static void taskAdd(Task task, TSS *tss);
 
 static Timer taskTimer;
 
+// declared in start.asm!
+extern uint32 systemStack;
+
 // public functions...
 ErrorCode taskInit(void)
 {
@@ -180,7 +183,8 @@ ErrorCode taskInit(void)
 	mainTask.state = TaskStateAlive;
 	mainTask.priority = 0;
 	mainTask.timeout = 0;
-	mainTask.p0Stack = (Pointer)0xabcdabcd;
+	mainTask.stackSize = 0x1000;
+	mainTask.p0Stack = (Pointer)&systemStack;
 	mainTask.p3Stack = (Pointer)0xdeeffeed;
 	taskAdd(&mainTask, &mainTss);
 	//printf("Task Main: 0x%x\n", task[0].selector);
@@ -355,23 +359,23 @@ ErrorCode taskPrintStackTrace(Task task)
 	// returns +1 or -1 for the direction the stack expands... since we'll be going backwards,
 	// we want to negate it
 	taskGetStackDirection(&stackDirection);
-	stackDirection = -stackDirection;
+	//stackDirection = -stackDirection;
 	taskGetStackBase(task, &stackBase);
 	// or should offset == stackPtr - stackBase > 0 ? 1 : 0
 	taskGetStackPointer(task, &stackPtr);
 
-	printf("Stacktrace %x %x %d:\n", stackBase, stackPtr, stackSize);
-	if(stackSize > 5) stackSize = 5;	// limit ourselves for now
+	printf("Stacktrace %x %x %d %d:\n", stackBase, stackPtr, stackSize, stackDirection);
+	if(stackSize > 128) stackSize = 128;	// limit ourselves for now
 	for(i = 0; i < stackSize; i++)
 	{
 		//printf("0x%8x  ", stackBase + stackOffset + (i * stackDirection);
-		printf("0x%8x  ", *(stackPtr + (i * stackDirection)));
-		if((i % 16) == 0 && i != 0)
+		printf("%8x  ", *(stackPtr + (i * stackDirection)));
+		if((i+1 % 8) == 0 && i != 0)
 		{
 			printf("\n");
 			continue;
 		}
-		if((i % 4) == 0) printf("  ");
+		if((i+1 % 4) == 0 && i != 0) printf(" ");
 	}
 
 	return ErrorNoError;
@@ -393,7 +397,7 @@ ErrorCode taskGetStackPointer(Task task, Pointer *ptr)
 			{
 				// if we're in an OS task, and it's the current one, we'll
 				// grab the stack pointer from the current stack pointer
-				*ptr = (Pointer)&task;	// TODO: fix/calc this!
+				*ptr = (Pointer)((uint32)&task - 8);	// TODO: fix/calc this!
 			}
 			else
 			{

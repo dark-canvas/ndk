@@ -18,6 +18,7 @@ ErrorCode systemAssert(uint32 lineNumber, uint8 *filename)
 
 	// divide by zero exception
 	y /= x;
+	
 	return ErrorNoError;
 }
 

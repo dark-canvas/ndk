@@ -19,13 +19,14 @@
 #include "gdt.h"
 #include "task.h"
 #include "vm86.h"
+#include "mutex.h"
 #include "rZero.h"
 #include "pager.h"
 #include "pmode.h"
 #include "memory.h"
+#include "system.h"
 #include "console.h"
 #include "descgate.h"
-#include "mutex.h"
 #include "messageQueue.h"
 #include <stddef.h>
 
@@ -73,6 +74,19 @@ void testTimerFunc(void *arg) {
 }
 
 void idleEntry(void *arg);
+
+void stackTraceTest(void);
+void stackTest2(void);
+
+void stackTraceTest(void)
+{
+	stackTest2();
+}
+
+void stackTest2(void)
+{
+	systemAssert(__LINE__, __FILE__);
+}
 
 void ndkStart(unsigned long magic, unsigned long addr) {
   /* div by zero test! */
@@ -363,8 +377,10 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 
 
   //printf("load thingy 3\n");
-  //timerDelay(5000);
+  timerDelay(5000);
   //rZeroSetProgress(180);
+
+  stackTraceTest();
 
   // pause this thread for 5s
   //timerDelay(5000);

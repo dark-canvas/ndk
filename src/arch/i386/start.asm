@@ -34,6 +34,7 @@ extern mb_main
 
 global  start
 global _start
+global systemStack
 
 entry:
     jmp start
@@ -100,7 +101,7 @@ _start:
     mov     dx, 0x18        ; 0x18 - kernel stack segment
     mov     ss, dx
 
-    mov    esp, (stack + STACK_SIZE)
+    mov    esp, (systemStack + STACK_SIZE)
 
     ; push the multiboot info structure, and magic
     push ebx
@@ -201,6 +202,6 @@ my_gdt:
 
 section .bss
     align 4, db 0
-    common stack 0x4000
+    common systemStack 0x4000
     resb 0x4000
 
