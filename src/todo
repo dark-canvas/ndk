@@ -44,6 +44,7 @@ Finish mutex implementation such that tasks waiting on mutexes cause a task swit
 Divide task list into 'Ready' and 'Waiting' lists
 Ensure consistent APIs... *Destroy() for *Delete()?  I think probably Destroy.
 Make consoleOut a regular function, not a function pointer.  Make portable... printf should use consolePuts()
+Make timer use 64-bit long integers to track timerTicks
 
 /* the new API, and coding style:
  *   indent 3 spaces (tab?)
