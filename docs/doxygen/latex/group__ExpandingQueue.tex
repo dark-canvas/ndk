@@ -1,0 +1,68 @@
+\section{expanding\-Queue.h: Abstract queue class}
+\label{group__ExpandingQueue}\index{expandingQueue.h: Abstract queue class@{expandingQueue.h: Abstract queue class}}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-Expanding\-Queue $\ast$ {\bf Expanding\-Queue}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Create} ({\bf Expanding\-Queue} $\ast$q, {\bf uint32} size)
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Add} ({\bf Expanding\-Queue} q, {\bf Pointer} item)
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Get} ({\bf Expanding\-Queue} q, {\bf Pointer} $\ast$item)
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Get\-Size} ({\bf Expanding\-Queue} q, {\bf uint32} $\ast$size)
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Get\-Remaining} ({\bf Expanding\-Queue} q, {\bf uint32} $\ast$rem)
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Destroy} ({\bf Expanding\-Queue} $\ast$q)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ 160$\ast$ This file defines a interface for working with simple queues 160 
+
+\subsection{Typedef Documentation}
+\index{ExpandingQueue@{Expanding\-Queue}!ExpandingQueue@{ExpandingQueue}}
+\index{ExpandingQueue@{ExpandingQueue}!ExpandingQueue@{Expanding\-Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct \_\-Expanding\-Queue$\ast$ {\bf Expanding\-Queue}}\label{group__ExpandingQueue_a0}
+
+
+
+
+Definition at line 20 of file expanding\-Queue.h.
+
+\subsection{Function Documentation}
+\index{ExpandingQueue@{Expanding\-Queue}!expandingQueueAdd@{expandingQueueAdd}}
+\index{expandingQueueAdd@{expandingQueueAdd}!ExpandingQueue@{Expanding\-Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} expanding\-Queue\-Add ({\bf Expanding\-Queue} {\em q}, {\bf Pointer} {\em item})}\label{group__ExpandingQueue_a2}
+
+
+\index{ExpandingQueue@{Expanding\-Queue}!expandingQueueCreate@{expandingQueueCreate}}
+\index{expandingQueueCreate@{expandingQueueCreate}!ExpandingQueue@{Expanding\-Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} expanding\-Queue\-Create ({\bf Expanding\-Queue} $\ast$ {\em q}, {\bf uint32} {\em size})}\label{group__ExpandingQueue_a1}
+
+
+\index{ExpandingQueue@{Expanding\-Queue}!expandingQueueDestroy@{expandingQueueDestroy}}
+\index{expandingQueueDestroy@{expandingQueueDestroy}!ExpandingQueue@{Expanding\-Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} expanding\-Queue\-Destroy ({\bf Expanding\-Queue} $\ast$ {\em q})}\label{group__ExpandingQueue_a6}
+
+
+\index{ExpandingQueue@{Expanding\-Queue}!expandingQueueGet@{expandingQueueGet}}
+\index{expandingQueueGet@{expandingQueueGet}!ExpandingQueue@{Expanding\-Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} expanding\-Queue\-Get ({\bf Expanding\-Queue} {\em q}, {\bf Pointer} $\ast$ {\em item})}\label{group__ExpandingQueue_a3}
+
+
+\index{ExpandingQueue@{Expanding\-Queue}!expandingQueueGetRemaining@{expandingQueueGetRemaining}}
+\index{expandingQueueGetRemaining@{expandingQueueGetRemaining}!ExpandingQueue@{Expanding\-Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} expanding\-Queue\-Get\-Remaining ({\bf Expanding\-Queue} {\em q}, {\bf uint32} $\ast$ {\em rem})}\label{group__ExpandingQueue_a5}
+
+
+\index{ExpandingQueue@{Expanding\-Queue}!expandingQueueGetSize@{expandingQueueGetSize}}
+\index{expandingQueueGetSize@{expandingQueueGetSize}!ExpandingQueue@{Expanding\-Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} expanding\-Queue\-Get\-Size ({\bf Expanding\-Queue} {\em q}, {\bf uint32} $\ast$ {\em size})}\label{group__ExpandingQueue_a4}
+
+

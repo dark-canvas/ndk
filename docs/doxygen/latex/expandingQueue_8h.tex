@@ -1,0 +1,24 @@
+\section{expanding\-Queue.h File Reference}
+\label{expandingQueue_8h}\index{expandingQueue.h@{expandingQueue.h}}
+{\tt \#include $<$error\-Codes.h$>$}\par
+{\tt \#include $<$types.h$>$}\par
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-Expanding\-Queue $\ast$ {\bf Expanding\-Queue}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Create} ({\bf Expanding\-Queue} $\ast$q, {\bf uint32} size)
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Add} ({\bf Expanding\-Queue} q, {\bf Pointer} item)
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Get} ({\bf Expanding\-Queue} q, {\bf Pointer} $\ast$item)
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Get\-Size} ({\bf Expanding\-Queue} q, {\bf uint32} $\ast$size)
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Get\-Remaining} ({\bf Expanding\-Queue} q, {\bf uint32} $\ast$rem)
+\item 
+{\bf Error\-Code} {\bf expanding\-Queue\-Destroy} ({\bf Expanding\-Queue} $\ast$q)
+\end{CompactItemize}

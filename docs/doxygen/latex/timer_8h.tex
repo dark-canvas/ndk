@@ -1,0 +1,32 @@
+\section{timer.h File Reference}
+\label{timer_8h}\index{timer.h@{timer.h}}
+{\tt \#include $<$types.h$>$}\par
+{\tt \#include $<$error\-Codes.h$>$}\par
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef void($\ast$ {\bf Timer\-Function} )(void $\ast$data)
+\item 
+typedef \_\-Timer $\ast$ {\bf Timer}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf timer\-Set\-Freq} (short freq)
+\item 
+{\bf Error\-Code} {\bf timer\-Get\-Ticks} ({\bf uint32} $\ast$ticks)
+\item 
+{\bf Error\-Code} {\bf timer\-Delay} ({\bf uint32} usec)
+\item 
+{\bf Error\-Code} {\bf timer\-Create} ({\bf Timer} $\ast$t, {\bf uint32} usec, {\bf Timer\-Function} func, void $\ast$data)
+\item 
+{\bf Error\-Code} {\bf timer\-Start} ({\bf Timer} t)
+\item 
+{\bf Error\-Code} {\bf timer\-Stop} ({\bf Timer} t)
+\item 
+{\bf Error\-Code} {\bf timer\-Set\-Timeout} ({\bf Timer} t, {\bf uint32} usec)
+\item 
+{\bf Error\-Code} {\bf timer\-Set\-Repeat} ({\bf Timer} t, {\bf Boolean} repeat)
+\item 
+{\bf Error\-Code} {\bf timer\-Destroy} ({\bf Timer} $\ast$t)
+\end{CompactItemize}

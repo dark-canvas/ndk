@@ -1,0 +1,300 @@
+\section{rdoff.h: RDOFF(2) object files}
+\label{group__rdoff}\index{rdoff.h: RDOFF(2) object files@{rdoff.h: RDOFF(2) object files}}
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf BSSRec}
+\item 
+struct {\bf DLLRec}
+\item 
+struct {\bf Export\-Rec}
+\item 
+struct {\bf Generic\-Rec}
+\item 
+struct {\bf Import\-Rec}
+\item 
+struct {\bf memorybuffer}
+\item 
+struct {\bf Mod\-Rec}
+\item 
+struct {\bf rdf\_\-headerbuf}
+\item 
+struct {\bf RDFFile\-Info}
+\item 
+union {\bf RDFHeader\-Rec}
+\item 
+struct {\bf Reloc\-Rec}
+\item 
+struct {\bf Segment\-Header\-Rec}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf \_\-RDOFF\_\-H}\ \char`\"{}RDOFF2 support routines v0.3\char`\"{}
+\item 
+\#define {\bf RDF\_\-MAXSEGS}\ 64
+\item 
+\#define {\bf SYM\_\-DATA}\ 0x01
+\item 
+\#define {\bf SYM\_\-FUNCTION}\ 0x02
+\item 
+\#define {\bf SYM\_\-GLOBAL}\ 0x04
+\item 
+\#define {\bf BUF\_\-BLOCK\_\-LEN}\ 4088
+\item 
+\#define {\bf RDOFF\_\-CODE}\ 0
+\item 
+\#define {\bf RDOFF\_\-DATA}\ 1
+\item 
+\#define {\bf RDOFF\_\-HEADER}\ -1
+\item 
+\#define {\bf RDOFF\_\-RELATIVEMASK}\ 64
+\item 
+\#define {\bf RDOFF\_\-SEGMENTMASK}\ 63
+\end{CompactItemize}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef unsigned char {\bf byte}
+\item 
+typedef {\bf RDFHeader\-Rec} {\bf rdfheaderrec}
+\item 
+typedef {\bf RDFFile\-Info} {\bf rdffile}
+\item 
+typedef {\bf memorybuffer} {\bf memorybuffer}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+char $\ast$ {\bf strdup} (const char $\ast$)
+\item 
+{\bf uint16} {\bf translateshort} ({\bf uint16} in)
+\item 
+long {\bf translatelong} (long in)
+\item 
+int {\bf rdfopen} ({\bf rdffile} $\ast$f, const char $\ast$name)
+\item 
+int {\bf rdfclose} ({\bf rdffile} $\ast$f)
+\item 
+int {\bf rdffindsegment} ({\bf rdffile} $\ast$f, int segno)
+\item 
+int {\bf rdfloadseg} ({\bf rdffile} $\ast$f, int segment, void $\ast$buffer)
+\item 
+{\bf rdfheaderrec} $\ast$ {\bf rdfgetheaderrec} ({\bf rdffile} $\ast$f)
+\item 
+void {\bf rdfheaderrewind} ({\bf rdffile} $\ast$f)
+\item 
+void {\bf rdfperror} (const char $\ast$app, const char $\ast$name)
+\item 
+{\bf rdf\_\-headerbuf} $\ast$ {\bf rdfnewheader} (void)
+\item 
+int {\bf rdfaddheader} ({\bf rdf\_\-headerbuf} $\ast$h, {\bf rdfheaderrec} $\ast$r)
+\item 
+int {\bf rdfaddsegment} ({\bf rdf\_\-headerbuf} $\ast$h, long seglength)
+\item 
+void {\bf rdfdoneheader} ({\bf rdf\_\-headerbuf} $\ast$h)
+\item 
+int {\bf membuflength} ({\bf memorybuffer} $\ast$b)
+\end{CompactItemize}
+\subsection*{Variables}
+\begin{CompactItemize}
+\item 
+int {\bf rdf\_\-errno}
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ 160$\ast$ This file defines an interface for working with RDOFF(2) object files and their symbol tables. The vast majority of this was borrowed from the nasm distribution. 160 
+
+\subsection{Define Documentation}
+\index{rdoff@{rdoff}!_RDOFF_H@{\_\-RDOFF\_\-H}}
+\index{_RDOFF_H@{\_\-RDOFF\_\-H}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define \_\-RDOFF\_\-H\ \char`\"{}RDOFF2 support routines v0.3\char`\"{}}\label{group__rdoff_a20}
+
+
+
+
+Definition at line 33 of file rdoff.h.\index{rdoff@{rdoff}!BUF_BLOCK_LEN@{BUF\_\-BLOCK\_\-LEN}}
+\index{BUF_BLOCK_LEN@{BUF\_\-BLOCK\_\-LEN}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define BUF\_\-BLOCK\_\-LEN\ 4088}\label{group__rdoff_a25}
+
+
+
+
+Definition at line 174 of file rdoff.h.\index{rdoff@{rdoff}!RDF_MAXSEGS@{RDF\_\-MAXSEGS}}
+\index{RDF_MAXSEGS@{RDF\_\-MAXSEGS}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define RDF\_\-MAXSEGS\ 64}\label{group__rdoff_a21}
+
+
+
+
+Definition at line 43 of file rdoff.h.\index{rdoff@{rdoff}!RDOFF_CODE@{RDOFF\_\-CODE}}
+\index{RDOFF_CODE@{RDOFF\_\-CODE}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define RDOFF\_\-CODE\ 0}\label{group__rdoff_a26}
+
+
+
+
+Definition at line 189 of file rdoff.h.\index{rdoff@{rdoff}!RDOFF_DATA@{RDOFF\_\-DATA}}
+\index{RDOFF_DATA@{RDOFF\_\-DATA}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define RDOFF\_\-DATA\ 1}\label{group__rdoff_a27}
+
+
+
+
+Definition at line 190 of file rdoff.h.\index{rdoff@{rdoff}!RDOFF_HEADER@{RDOFF\_\-HEADER}}
+\index{RDOFF_HEADER@{RDOFF\_\-HEADER}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define RDOFF\_\-HEADER\ -1}\label{group__rdoff_a28}
+
+
+
+
+Definition at line 191 of file rdoff.h.\index{rdoff@{rdoff}!RDOFF_RELATIVEMASK@{RDOFF\_\-RELATIVEMASK}}
+\index{RDOFF_RELATIVEMASK@{RDOFF\_\-RELATIVEMASK}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define RDOFF\_\-RELATIVEMASK\ 64}\label{group__rdoff_a29}
+
+
+
+
+Definition at line 193 of file rdoff.h.\index{rdoff@{rdoff}!RDOFF_SEGMENTMASK@{RDOFF\_\-SEGMENTMASK}}
+\index{RDOFF_SEGMENTMASK@{RDOFF\_\-SEGMENTMASK}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define RDOFF\_\-SEGMENTMASK\ 63}\label{group__rdoff_a30}
+
+
+
+
+Definition at line 195 of file rdoff.h.\index{rdoff@{rdoff}!SYM_DATA@{SYM\_\-DATA}}
+\index{SYM_DATA@{SYM\_\-DATA}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define SYM\_\-DATA\ 0x01}\label{group__rdoff_a22}
+
+
+
+
+Definition at line 97 of file rdoff.h.\index{rdoff@{rdoff}!SYM_FUNCTION@{SYM\_\-FUNCTION}}
+\index{SYM_FUNCTION@{SYM\_\-FUNCTION}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define SYM\_\-FUNCTION\ 0x02}\label{group__rdoff_a23}
+
+
+
+
+Definition at line 98 of file rdoff.h.\index{rdoff@{rdoff}!SYM_GLOBAL@{SYM\_\-GLOBAL}}
+\index{SYM_GLOBAL@{SYM\_\-GLOBAL}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define SYM\_\-GLOBAL\ 0x04}\label{group__rdoff_a24}
+
+
+
+
+Definition at line 99 of file rdoff.h.
+
+\subsection{Typedef Documentation}
+\index{rdoff@{rdoff}!byte@{byte}}
+\index{byte@{byte}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef unsigned char {\bf byte}}\label{group__rdoff_a0}
+
+
+
+
+Definition at line 41 of file rdoff.h.\index{rdoff@{rdoff}!memorybuffer@{memorybuffer}}
+\index{memorybuffer@{memorybuffer}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct {\bf memorybuffer}  {\bf memorybuffer}}\label{group__rdoff_a3}
+
+
+\index{rdoff@{rdoff}!rdffile@{rdffile}}
+\index{rdffile@{rdffile}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct {\bf RDFFile\-Info}  {\bf rdffile}}\label{group__rdoff_a2}
+
+
+\index{rdoff@{rdoff}!rdfheaderrec@{rdfheaderrec}}
+\index{rdfheaderrec@{rdfheaderrec}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef union {\bf RDFHeader\-Rec}  {\bf rdfheaderrec}}\label{group__rdoff_a1}
+
+
+
+
+\subsection{Function Documentation}
+\index{rdoff@{rdoff}!membuflength@{membuflength}}
+\index{membuflength@{membuflength}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int membuflength ({\bf memorybuffer} $\ast$ {\em b})}\label{group__rdoff_a19}
+
+
+\index{rdoff@{rdoff}!rdfaddheader@{rdfaddheader}}
+\index{rdfaddheader@{rdfaddheader}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int rdfaddheader ({\bf rdf\_\-headerbuf} $\ast$ {\em h}, {\bf rdfheaderrec} $\ast$ {\em r})}\label{group__rdoff_a16}
+
+
+\index{rdoff@{rdoff}!rdfaddsegment@{rdfaddsegment}}
+\index{rdfaddsegment@{rdfaddsegment}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int rdfaddsegment ({\bf rdf\_\-headerbuf} $\ast$ {\em h}, long {\em seglength})}\label{group__rdoff_a17}
+
+
+\index{rdoff@{rdoff}!rdfclose@{rdfclose}}
+\index{rdfclose@{rdfclose}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int rdfclose ({\bf rdffile} $\ast$ {\em f})}\label{group__rdoff_a9}
+
+
+\index{rdoff@{rdoff}!rdfdoneheader@{rdfdoneheader}}
+\index{rdfdoneheader@{rdfdoneheader}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void rdfdoneheader ({\bf rdf\_\-headerbuf} $\ast$ {\em h})}\label{group__rdoff_a18}
+
+
+\index{rdoff@{rdoff}!rdffindsegment@{rdffindsegment}}
+\index{rdffindsegment@{rdffindsegment}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int rdffindsegment ({\bf rdffile} $\ast$ {\em f}, int {\em segno})}\label{group__rdoff_a10}
+
+
+\index{rdoff@{rdoff}!rdfgetheaderrec@{rdfgetheaderrec}}
+\index{rdfgetheaderrec@{rdfgetheaderrec}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf rdfheaderrec}$\ast$ rdfgetheaderrec ({\bf rdffile} $\ast$ {\em f})}\label{group__rdoff_a12}
+
+
+\index{rdoff@{rdoff}!rdfheaderrewind@{rdfheaderrewind}}
+\index{rdfheaderrewind@{rdfheaderrewind}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void rdfheaderrewind ({\bf rdffile} $\ast$ {\em f})}\label{group__rdoff_a13}
+
+
+\index{rdoff@{rdoff}!rdfloadseg@{rdfloadseg}}
+\index{rdfloadseg@{rdfloadseg}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int rdfloadseg ({\bf rdffile} $\ast$ {\em f}, int {\em segment}, void $\ast$ {\em buffer})}\label{group__rdoff_a11}
+
+
+\index{rdoff@{rdoff}!rdfnewheader@{rdfnewheader}}
+\index{rdfnewheader@{rdfnewheader}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf rdf\_\-headerbuf}$\ast$ rdfnewheader (void)}\label{group__rdoff_a15}
+
+
+\index{rdoff@{rdoff}!rdfopen@{rdfopen}}
+\index{rdfopen@{rdfopen}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int rdfopen ({\bf rdffile} $\ast$ {\em f}, const char $\ast$ {\em name})}\label{group__rdoff_a8}
+
+
+\index{rdoff@{rdoff}!rdfperror@{rdfperror}}
+\index{rdfperror@{rdfperror}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void rdfperror (const char $\ast$ {\em app}, const char $\ast$ {\em name})}\label{group__rdoff_a14}
+
+
+\index{rdoff@{rdoff}!strdup@{strdup}}
+\index{strdup@{strdup}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}char$\ast$ strdup (const char $\ast$)}\label{group__rdoff_a5}
+
+
+\index{rdoff@{rdoff}!translatelong@{translatelong}}
+\index{translatelong@{translatelong}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}long translatelong (long {\em in})}\label{group__rdoff_a7}
+
+
+\index{rdoff@{rdoff}!translateshort@{translateshort}}
+\index{translateshort@{translateshort}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf uint16} translateshort ({\bf uint16} {\em in})}\label{group__rdoff_a6}
+
+
+
+
+\subsection{Variable Documentation}
+\index{rdoff@{rdoff}!rdf_errno@{rdf\_\-errno}}
+\index{rdf_errno@{rdf\_\-errno}!rdoff@{rdoff}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int {\bf rdf\_\-errno}}\label{group__rdoff_a4}
+
+
+
+
+Definition at line 197 of file rdoff.h.

@@ -1,0 +1,182 @@
+\section{task.h: Task/Process operations}
+\label{group__Task}\index{task.h: Task/Process operations@{task.h: Task/Process operations}}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef enum {\bf \_\-Task\-Type} {\bf Task\-Type}
+\item 
+typedef enum {\bf \_\-Task\-State} {\bf Task\-State}
+\item 
+typedef \_\-Task $\ast$ {\bf Task}
+\end{CompactItemize}
+\subsection*{Enumerations}
+\begin{CompactItemize}
+\item 
+enum {\bf \_\-Task\-Type} \{ {\bf Task\-Type\-OS} =  0, 
+{\bf Task\-Type\-User}
+ \}
+\item 
+enum {\bf \_\-Task\-State} \{ {\bf Task\-State\-Dead}, 
+{\bf Task\-State\-Alive}, 
+{\bf Task\-State\-Waiting}
+ \}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf task\-Create} ({\bf Task} $\ast$task, void($\ast$entry)(void $\ast$), void $\ast$argument, {\bf Task\-Type} type, {\bf uint32} stack\-Size, {\bf uint8} priority)
+\item 
+{\bf Error\-Code} {\bf task\-Delete} ({\bf Task} $\ast$task)
+\item 
+{\bf Error\-Code} {\bf task\-Get\-Current} ({\bf Task} $\ast$task)
+\item 
+{\bf Error\-Code} {\bf task\-Get\-State} ({\bf Task} task, {\bf Task\-State} $\ast$state)
+\item 
+{\bf Error\-Code} {\bf task\-First} ({\bf Task} $\ast$task)
+\item 
+{\bf Error\-Code} {\bf task\-Next} ({\bf Task} current, {\bf Task} $\ast$next)
+\item 
+{\bf Error\-Code} {\bf task\-Delay} ({\bf uint32} ms)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ 160$\ast$ This file defines the portable interface to the platforms timer hardware. 160 
+
+\subsection{Typedef Documentation}
+\index{Task@{Task}!Task@{Task}}
+\index{Task@{Task}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct \_\-Task$\ast$ {\bf Task}}\label{group__Task_a2}
+
+
+
+
+Definition at line 45 of file task.h.\index{Task@{Task}!TaskState@{TaskState}}
+\index{TaskState@{TaskState}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef enum {\bf \_\-Task\-State}  {\bf Task\-State}}\label{group__Task_a1}
+
+
+\index{Task@{Task}!TaskType@{TaskType}}
+\index{TaskType@{TaskType}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef enum {\bf \_\-Task\-Type}  {\bf Task\-Type}}\label{group__Task_a0}
+
+
+
+
+\subsection{Enumeration Type Documentation}
+\index{Task@{Task}!_TaskState@{\_\-TaskState}}
+\index{_TaskState@{\_\-TaskState}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}enum {\bf \_\-Task\-State}}\label{group__Task_a11}
+
+
+\begin{Desc}
+\item[Enumeration values: ]\par
+\begin{description}
+\index{TaskStateDead@{TaskStateDead}!Task@{Task}}\index{Task@{Task}!TaskStateDead@{TaskStateDead}}\item[{\em 
+{\em Task\-State\-Dead}\label{group__Task_a11a5}
+}]\index{TaskStateAlive@{TaskStateAlive}!Task@{Task}}\index{Task@{Task}!TaskStateAlive@{TaskStateAlive}}\item[{\em 
+{\em Task\-State\-Alive}\label{group__Task_a11a6}
+}]\index{TaskStateWaiting@{TaskStateWaiting}!Task@{Task}}\index{Task@{Task}!TaskStateWaiting@{TaskStateWaiting}}\item[{\em 
+{\em Task\-State\-Waiting}\label{group__Task_a11a7}
+}]\end{description}
+\end{Desc}
+
+
+
+Definition at line 38 of file task.h.\index{Task@{Task}!_TaskType@{\_\-TaskType}}
+\index{_TaskType@{\_\-TaskType}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}enum {\bf \_\-Task\-Type}}\label{group__Task_a10}
+
+
+\begin{Desc}
+\item[Enumeration values: ]\par
+\begin{description}
+\index{TaskTypeOS@{TaskTypeOS}!Task@{Task}}\index{Task@{Task}!TaskTypeOS@{TaskTypeOS}}\item[{\em 
+{\em Task\-Type\-OS}\label{group__Task_a10a3}
+}]\index{TaskTypeUser@{TaskTypeUser}!Task@{Task}}\index{Task@{Task}!TaskTypeUser@{TaskTypeUser}}\item[{\em 
+{\em Task\-Type\-User}\label{group__Task_a10a4}
+}]\end{description}
+\end{Desc}
+
+
+
+Definition at line 32 of file task.h.
+
+\subsection{Function Documentation}
+\index{Task@{Task}!taskCreate@{taskCreate}}
+\index{taskCreate@{taskCreate}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} task\-Create ({\bf Task} $\ast$ {\em task}, void($\ast$ {\em entry})(void $\ast$), void $\ast$ {\em argument}, {\bf Task\-Type} {\em type}, {\bf uint32} {\em stack\-Size}, {\bf uint8} {\em priority})}\label{group__Task_a3}
+
+
+Create a new task/process
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em task}]The handle for the newly created task \item[{\em entry}]The entry point of this new process \item[{\em type}]The type of process to create \item[{\em priority}]The priority of this task \end{description}
+\end{Desc}
+\index{Task@{Task}!taskDelay@{taskDelay}}
+\index{taskDelay@{taskDelay}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} task\-Delay ({\bf uint32} {\em ms})}\label{group__Task_a9}
+
+
+Delay the currently active task a set number of milliseconds
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em ms}]The number of milliseconds to delay \end{description}
+\end{Desc}
+\index{Task@{Task}!taskDelete@{taskDelete}}
+\index{taskDelete@{taskDelete}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} task\-Delete ({\bf Task} $\ast$ {\em task})}\label{group__Task_a4}
+
+
+Delete a task, pre-empting it if currently running
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em task}]The handle for the task to delete \end{description}
+\end{Desc}
+\index{Task@{Task}!taskFirst@{taskFirst}}
+\index{taskFirst@{taskFirst}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} task\-First ({\bf Task} $\ast$ {\em task})}\label{group__Task_a7}
+
+
+Returns the task structure of the first active task created
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em task}]The first active task structure \end{description}
+\end{Desc}
+\index{Task@{Task}!taskGetCurrent@{taskGetCurrent}}
+\index{taskGetCurrent@{taskGetCurrent}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} task\-Get\-Current ({\bf Task} $\ast$ {\em task})}\label{group__Task_a5}
+
+
+Returns the task structure of the currently executing task
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em task}]The task structure of the currently active task \end{description}
+\end{Desc}
+\index{Task@{Task}!taskGetState@{taskGetState}}
+\index{taskGetState@{taskGetState}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} task\-Get\-State ({\bf Task} {\em task}, {\bf Task\-State} $\ast$ {\em state})}\label{group__Task_a6}
+
+
+\index{Task@{Task}!taskNext@{taskNext}}
+\index{taskNext@{taskNext}!Task@{Task}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} task\-Next ({\bf Task} {\em current}, {\bf Task} $\ast$ {\em next})}\label{group__Task_a8}
+
+
+Returns the next task structure after the task structure pointed to by 'this'.
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em this}]The task structure to start from \item[{\em next}]The task structure after this is returned in 'next' \end{description}
+\end{Desc}

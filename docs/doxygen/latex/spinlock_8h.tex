@@ -1,0 +1,18 @@
+\section{spinlock.h File Reference}
+\label{spinlock_8h}\index{spinlock.h@{spinlock.h}}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-Spinlock $\ast$ {\bf Spinlock}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf spinlock\-Create} ({\bf Spinlock} $\ast$spin)
+\item 
+{\bf Error\-Code} {\bf spinlock\-Delete} ({\bf Spinlock} $\ast$spin)
+\item 
+{\bf Error\-Code} {\bf spinlock\-Lock} ({\bf Spinlock} spin, {\bf Timeout} timeout)
+\item 
+{\bf Error\-Code} {\bf spinlock\-Unlock} ({\bf Spinlock} spin)
+\end{CompactItemize}

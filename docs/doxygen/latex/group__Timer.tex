@@ -1,0 +1,161 @@
+\section{timer.h: Timer operations}
+\label{group__Timer}\index{timer.h: Timer operations@{timer.h: Timer operations}}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef void($\ast$ {\bf Timer\-Function} )(void $\ast$data)
+\item 
+typedef \_\-Timer $\ast$ {\bf Timer}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf timer\-Set\-Freq} (short freq)
+\item 
+{\bf Error\-Code} {\bf timer\-Get\-Ticks} ({\bf uint32} $\ast$ticks)
+\item 
+{\bf Error\-Code} {\bf timer\-Delay} ({\bf uint32} usec)
+\item 
+{\bf Error\-Code} {\bf timer\-Create} ({\bf Timer} $\ast$t, {\bf uint32} usec, {\bf Timer\-Function} func, void $\ast$data)
+\item 
+{\bf Error\-Code} {\bf timer\-Start} ({\bf Timer} t)
+\item 
+{\bf Error\-Code} {\bf timer\-Stop} ({\bf Timer} t)
+\item 
+{\bf Error\-Code} {\bf timer\-Set\-Timeout} ({\bf Timer} t, {\bf uint32} usec)
+\item 
+{\bf Error\-Code} {\bf timer\-Set\-Repeat} ({\bf Timer} t, {\bf Boolean} repeat)
+\item 
+{\bf Error\-Code} {\bf timer\-Destroy} ({\bf Timer} $\ast$t)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ 160$\ast$ This file defines the portable interface to the platforms timer hardware. 160 
+
+\subsection{Typedef Documentation}
+\index{Timer@{Timer}!Timer@{Timer}}
+\index{Timer@{Timer}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct \_\-Timer$\ast$ {\bf Timer}}\label{group__Timer_a1}
+
+
+
+
+Definition at line 24 of file timer.h.\index{Timer@{Timer}!TimerFunction@{TimerFunction}}
+\index{TimerFunction@{TimerFunction}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef void($\ast$ {\bf Timer\-Function})(void $\ast$data)}\label{group__Timer_a0}
+
+
+
+
+Definition at line 23 of file timer.h.
+
+\subsection{Function Documentation}
+\index{Timer@{Timer}!timerCreate@{timerCreate}}
+\index{timerCreate@{timerCreate}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} timer\-Create ({\bf Timer} $\ast$ {\em t}, {\bf uint32} {\em usec}, {\bf Timer\-Function} {\em func}, void $\ast$ {\em data})}\label{group__Timer_a5}
+
+
+repeat True for repetitive timer Create a new timer object
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em t}]The timer handle for this timer \item[{\em usec}]How often to call the callback function \item[{\em func}]The actual callback function \item[{\em data}]A parameter to pass to the callback function \end{description}
+\end{Desc}
+\index{Timer@{Timer}!timerDelay@{timerDelay}}
+\index{timerDelay@{timerDelay}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} timer\-Delay ({\bf uint32} {\em usec})}\label{group__Timer_a4}
+
+
+Delay for a period of x $\ast$ (1/1000th of a second) This is a fairly accurate blocking delay, but with a tight inner loop. Where accuracy is not a concern, task\-Delay would be a better option as it will perform a voluntary task switch instead of polling, as this does.
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em freq}]The frequency, in x/s \end{description}
+\end{Desc}
+\index{Timer@{Timer}!timerDestroy@{timerDestroy}}
+\index{timerDestroy@{timerDestroy}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} timer\-Destroy ({\bf Timer} $\ast$ {\em t})}\label{group__Timer_a10}
+
+
+Destroy a timer
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em t}]The timer to destroy \end{description}
+\end{Desc}
+\index{Timer@{Timer}!timerGetTicks@{timerGetTicks}}
+\index{timerGetTicks@{timerGetTicks}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} timer\-Get\-Ticks ({\bf uint32} $\ast$ {\em ticks})}\label{group__Timer_a3}
+
+
+Get the number of ticks since ndk started
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em ticks}]Pointer to integer to fill with ticks \end{description}
+\end{Desc}
+\index{Timer@{Timer}!timerSetFreq@{timerSetFreq}}
+\index{timerSetFreq@{timerSetFreq}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} timer\-Set\-Freq (short {\em freq})}\label{group__Timer_a2}
+
+
+Set the timer base frequency
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em freq}]The frequency, in x/s \end{description}
+\end{Desc}
+\index{Timer@{Timer}!timerSetRepeat@{timerSetRepeat}}
+\index{timerSetRepeat@{timerSetRepeat}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} timer\-Set\-Repeat ({\bf Timer} {\em t}, {\bf Boolean} {\em repeat})}\label{group__Timer_a9}
+
+
+Set whether this is a repetitive timer, or a one time timer
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em repeat}]True for repetitive timer \end{description}
+\end{Desc}
+\index{Timer@{Timer}!timerSetTimeout@{timerSetTimeout}}
+\index{timerSetTimeout@{timerSetTimeout}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} timer\-Set\-Timeout ({\bf Timer} {\em t}, {\bf uint32} {\em usec})}\label{group__Timer_a8}
+
+
+Set's the timer's timeout (or time between each callback)
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em usec}]The number of (1/1000th) of a second to wait before calling the callback again \end{description}
+\end{Desc}
+\index{Timer@{Timer}!timerStart@{timerStart}}
+\index{timerStart@{timerStart}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} timer\-Start ({\bf Timer} {\em t})}\label{group__Timer_a6}
+
+
+Start a timer object
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em t}]The timer to start \end{description}
+\end{Desc}
+\index{Timer@{Timer}!timerStop@{timerStop}}
+\index{timerStop@{timerStop}!Timer@{Timer}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} timer\-Stop ({\bf Timer} {\em t})}\label{group__Timer_a7}
+
+
+Stop a timer object
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em t}]The timer to stop \end{description}
+\end{Desc}

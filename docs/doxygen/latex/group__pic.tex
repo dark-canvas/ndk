@@ -1,0 +1,137 @@
+\section{pic.h: Interrupt Controller functions}
+\label{group__pic}\index{pic.h: Interrupt Controller functions@{pic.h: Interrupt Controller functions}}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf M\_\-PIC}\ 0x20
+\item 
+\#define {\bf M\_\-IMR}\ 0x21
+\item 
+\#define {\bf S\_\-PIC}\ 0x\-A0
+\item 
+\#define {\bf S\_\-IMR}\ 0x\-A1
+\item 
+\#define {\bf EOI}\ 0x20
+\item 
+\#define {\bf ICW1}\ 0x11
+\item 
+\#define {\bf ICW4}\ 0x01
+\item 
+\#define {\bf M\_\-VEC}\ 32
+\item 
+\#define {\bf S\_\-VEC}\ 40
+\item 
+\#define {\bf OCW3\_\-IRR}\ 0x0A
+\item 
+\#define {\bf OCW3\_\-ISR}\ 0x0B
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf pic\-Init} (void)
+\item 
+void {\bf pic\-Enable\-IRQ} (unsigned short irq\-Num)
+\item 
+void {\bf pic\-Disable\-IRQ} (unsigned short irq\-Num)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ Contains code for interfacing with the programmable interrupt controller 160 
+
+\subsection{Define Documentation}
+\index{pic@{pic}!EOI@{EOI}}
+\index{EOI@{EOI}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define EOI\ 0x20}\label{group__pic_a7}
+
+
+
+
+Definition at line 31 of file pic.h.\index{pic@{pic}!ICW1@{ICW1}}
+\index{ICW1@{ICW1}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define ICW1\ 0x11}\label{group__pic_a8}
+
+
+
+
+Definition at line 33 of file pic.h.\index{pic@{pic}!ICW4@{ICW4}}
+\index{ICW4@{ICW4}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define ICW4\ 0x01}\label{group__pic_a9}
+
+
+
+
+Definition at line 36 of file pic.h.\index{pic@{pic}!M_IMR@{M\_\-IMR}}
+\index{M_IMR@{M\_\-IMR}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-IMR\ 0x21}\label{group__pic_a4}
+
+
+
+
+Definition at line 27 of file pic.h.\index{pic@{pic}!M_PIC@{M\_\-PIC}}
+\index{M_PIC@{M\_\-PIC}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-PIC\ 0x20}\label{group__pic_a3}
+
+
+
+
+Definition at line 26 of file pic.h.\index{pic@{pic}!M_VEC@{M\_\-VEC}}
+\index{M_VEC@{M\_\-VEC}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-VEC\ 32}\label{group__pic_a10}
+
+
+
+
+Definition at line 38 of file pic.h.\index{pic@{pic}!OCW3_IRR@{OCW3\_\-IRR}}
+\index{OCW3_IRR@{OCW3\_\-IRR}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define OCW3\_\-IRR\ 0x0A}\label{group__pic_a12}
+
+
+
+
+Definition at line 41 of file pic.h.\index{pic@{pic}!OCW3_ISR@{OCW3\_\-ISR}}
+\index{OCW3_ISR@{OCW3\_\-ISR}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define OCW3\_\-ISR\ 0x0B}\label{group__pic_a13}
+
+
+
+
+Definition at line 42 of file pic.h.\index{pic@{pic}!S_IMR@{S\_\-IMR}}
+\index{S_IMR@{S\_\-IMR}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define S\_\-IMR\ 0x\-A1}\label{group__pic_a6}
+
+
+
+
+Definition at line 29 of file pic.h.\index{pic@{pic}!S_PIC@{S\_\-PIC}}
+\index{S_PIC@{S\_\-PIC}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define S\_\-PIC\ 0x\-A0}\label{group__pic_a5}
+
+
+
+
+Definition at line 28 of file pic.h.\index{pic@{pic}!S_VEC@{S\_\-VEC}}
+\index{S_VEC@{S\_\-VEC}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define S\_\-VEC\ 40}\label{group__pic_a11}
+
+
+
+
+Definition at line 39 of file pic.h.
+
+\subsection{Function Documentation}
+\index{pic@{pic}!picDisableIRQ@{picDisableIRQ}}
+\index{picDisableIRQ@{picDisableIRQ}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void pic\-Disable\-IRQ (unsigned short {\em irq\-Num})}\label{group__pic_a2}
+
+
+\index{pic@{pic}!picEnableIRQ@{picEnableIRQ}}
+\index{picEnableIRQ@{picEnableIRQ}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void pic\-Enable\-IRQ (unsigned short {\em irq\-Num})}\label{group__pic_a1}
+
+
+\index{pic@{pic}!picInit@{picInit}}
+\index{picInit@{picInit}!pic@{pic}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void pic\-Init (void)}\label{group__pic_a0}
+
+

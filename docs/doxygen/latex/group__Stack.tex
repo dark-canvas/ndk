@@ -1,0 +1,89 @@
+\section{stack.h: Abstract stack class}
+\label{group__Stack}\index{stack.h: Abstract stack class@{stack.h: Abstract stack class}}
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf Stack}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf STACK\_\-EXPAND\_\-UP}\ (1)
+\item 
+\#define {\bf STACK\_\-EXPAND\_\-DOWN}\ (0)
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf stack\-Push} ({\bf Stack} $\ast$stack, long data)
+\item 
+long {\bf stack\-Pop} ({\bf Stack} $\ast$stack)
+\item 
+long {\bf stack\-Peek} ({\bf Stack} $\ast$stack, long offset)
+\item 
+void {\bf stack\-Poke} ({\bf Stack} $\ast$stack, long offset, long data)
+\item 
+void {\bf stack\-Remove} ({\bf Stack} $\ast$stack, long offset, long count)
+\item 
+void {\bf stack\-Insert} ({\bf Stack} $\ast$stack, long offset, long $\ast$data, long count)
+\item 
+void {\bf stack\-Display} ({\bf Stack} $\ast$stack)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ 160$\ast$ This file defines a interface for working with abstract stacks 160 
+
+\subsection{Define Documentation}
+\index{Stack@{Stack}!STACK_EXPAND_DOWN@{STACK\_\-EXPAND\_\-DOWN}}
+\index{STACK_EXPAND_DOWN@{STACK\_\-EXPAND\_\-DOWN}!Stack@{Stack}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define STACK\_\-EXPAND\_\-DOWN\ (0)}\label{group__Stack_a8}
+
+
+
+
+Definition at line 29 of file stack.h.\index{Stack@{Stack}!STACK_EXPAND_UP@{STACK\_\-EXPAND\_\-UP}}
+\index{STACK_EXPAND_UP@{STACK\_\-EXPAND\_\-UP}!Stack@{Stack}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define STACK\_\-EXPAND\_\-UP\ (1)}\label{group__Stack_a7}
+
+
+
+
+Definition at line 28 of file stack.h.
+
+\subsection{Function Documentation}
+\index{Stack@{Stack}!stackDisplay@{stackDisplay}}
+\index{stackDisplay@{stackDisplay}!Stack@{Stack}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void stack\-Display ({\bf Stack} $\ast$ {\em stack})}\label{group__Stack_a6}
+
+
+\index{Stack@{Stack}!stackInsert@{stackInsert}}
+\index{stackInsert@{stackInsert}!Stack@{Stack}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void stack\-Insert ({\bf Stack} $\ast$ {\em stack}, long {\em offset}, long $\ast$ {\em data}, long {\em count})}\label{group__Stack_a5}
+
+
+\index{Stack@{Stack}!stackPeek@{stackPeek}}
+\index{stackPeek@{stackPeek}!Stack@{Stack}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}long stack\-Peek ({\bf Stack} $\ast$ {\em stack}, long {\em offset})}\label{group__Stack_a2}
+
+
+\index{Stack@{Stack}!stackPoke@{stackPoke}}
+\index{stackPoke@{stackPoke}!Stack@{Stack}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void stack\-Poke ({\bf Stack} $\ast$ {\em stack}, long {\em offset}, long {\em data})}\label{group__Stack_a3}
+
+
+\index{Stack@{Stack}!stackPop@{stackPop}}
+\index{stackPop@{stackPop}!Stack@{Stack}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}long stack\-Pop ({\bf Stack} $\ast$ {\em stack})}\label{group__Stack_a1}
+
+
+\index{Stack@{Stack}!stackPush@{stackPush}}
+\index{stackPush@{stackPush}!Stack@{Stack}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void stack\-Push ({\bf Stack} $\ast$ {\em stack}, long {\em data})}\label{group__Stack_a0}
+
+
+\index{Stack@{Stack}!stackRemove@{stackRemove}}
+\index{stackRemove@{stackRemove}!Stack@{Stack}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void stack\-Remove ({\bf Stack} $\ast$ {\em stack}, long {\em offset}, long {\em count})}\label{group__Stack_a4}
+
+

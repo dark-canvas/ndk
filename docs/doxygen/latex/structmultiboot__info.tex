@@ -1,0 +1,123 @@
+\section{multiboot\_\-info Struct Reference}
+\label{structmultiboot__info}\index{multiboot_info@{multiboot\_\-info}}
+{\tt \#include $<$multiboot.h$>$}
+
+\subsection*{Data Fields}
+\begin{CompactItemize}
+\item 
+unsigned long {\bf flags}
+\item 
+unsigned long {\bf mem\_\-lower}
+\item 
+unsigned long {\bf mem\_\-upper}
+\item 
+unsigned long {\bf boot\_\-device}
+\item 
+unsigned long {\bf cmdline}
+\item 
+unsigned long {\bf mods\_\-count}
+\item 
+unsigned long {\bf mods\_\-addr}
+\item 
+\begin{tabbing}
+xx\=xx\=xx\=xx\=xx\=xx\=xx\=xx\=xx\=\kill
+union \{\\
+\>aout\_symbol\_table\_t {\bf aout\_sym}\\
+\>elf\_section\_header\_table\_t {\bf elf\_sec}\\
+\} {\bf u}\\
+
+\end{tabbing}\item 
+unsigned long {\bf mmap\_\-length}
+\item 
+unsigned long {\bf mmap\_\-addr}
+\end{CompactItemize}
+
+
+\subsection{Field Documentation}
+\index{multiboot_info@{multiboot\_\-info}!aout_sym@{aout\_\-sym}}
+\index{aout_sym@{aout\_\-sym}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}aout\_\-symbol\_\-table\_\-t {\bf multiboot\_\-info::aout\_\-sym}}\label{structmultiboot__info_o7}
+
+
+
+
+Definition at line 118 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!boot_device@{boot\_\-device}}
+\index{boot_device@{boot\_\-device}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}unsigned long {\bf multiboot\_\-info::boot\_\-device}}\label{structmultiboot__info_o3}
+
+
+
+
+Definition at line 112 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!cmdline@{cmdline}}
+\index{cmdline@{cmdline}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}unsigned long {\bf multiboot\_\-info::cmdline}}\label{structmultiboot__info_o4}
+
+
+
+
+Definition at line 113 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!elf_sec@{elf\_\-sec}}
+\index{elf_sec@{elf\_\-sec}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}elf\_\-section\_\-header\_\-table\_\-t {\bf multiboot\_\-info::elf\_\-sec}}\label{structmultiboot__info_o8}
+
+
+
+
+Definition at line 119 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!flags@{flags}}
+\index{flags@{flags}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}unsigned long {\bf multiboot\_\-info::flags}}\label{structmultiboot__info_o0}
+
+
+
+
+Definition at line 109 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!mem_lower@{mem\_\-lower}}
+\index{mem_lower@{mem\_\-lower}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}unsigned long {\bf multiboot\_\-info::mem\_\-lower}}\label{structmultiboot__info_o1}
+
+
+
+
+Definition at line 110 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!mem_upper@{mem\_\-upper}}
+\index{mem_upper@{mem\_\-upper}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}unsigned long {\bf multiboot\_\-info::mem\_\-upper}}\label{structmultiboot__info_o2}
+
+
+
+
+Definition at line 111 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!mmap_addr@{mmap\_\-addr}}
+\index{mmap_addr@{mmap\_\-addr}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}unsigned long {\bf multiboot\_\-info::mmap\_\-addr}}\label{structmultiboot__info_o11}
+
+
+
+
+Definition at line 122 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!mmap_length@{mmap\_\-length}}
+\index{mmap_length@{mmap\_\-length}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}unsigned long {\bf multiboot\_\-info::mmap\_\-length}}\label{structmultiboot__info_o10}
+
+
+
+
+Definition at line 121 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!mods_addr@{mods\_\-addr}}
+\index{mods_addr@{mods\_\-addr}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}unsigned long {\bf multiboot\_\-info::mods\_\-addr}}\label{structmultiboot__info_o6}
+
+
+
+
+Definition at line 115 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!mods_count@{mods\_\-count}}
+\index{mods_count@{mods\_\-count}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}unsigned long {\bf multiboot\_\-info::mods\_\-count}}\label{structmultiboot__info_o5}
+
+
+
+
+Definition at line 114 of file multiboot.h.\index{multiboot_info@{multiboot\_\-info}!u@{u}}
+\index{u@{u}!multiboot_info@{multiboot\_\-info}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}union \{ ... \}   {\bf multiboot\_\-info::u}}\label{structmultiboot__info_o9}
+
+
+
+
+The documentation for this struct was generated from the following file:\begin{CompactItemize}
+\item 
+{\bf multiboot.h}\end{CompactItemize}

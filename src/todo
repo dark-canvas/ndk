@@ -1,0 +1,48 @@
+// --
+CLEAN UP!!!
+All these new APIs, code changes, and style changes have made portions of this
+code VERY ugly!!!  FIX IT!
+// --
+new tasking interface:
+  taskFork(void (*func)(void *args), void *args, long flags);
+
+  taskForkAndNotify(void (*func)(void *args),
+                    void *args, long flags,
+                   (void)(*notify)(void));
+// --
+Decide on licensing
+  BSD Style?
+  Sell full source code?
+// --
+Add standard header file comments:
+/* ndk - [ file.c ]
+ *
+ * Comment on what source code does, and
+ * secondary contributors to the code, and
+ * thoughts for future expansion.
+ *
+ * Please see:
+ *   /doc/file.kwd
+ *
+ * (c)2002 dcipher / neuraldk
+ *           www.neuraldk.org
+ */
+
+Ensure kernel, and objects are properly allocated -- prob'ly done... recheck
+Decide on entire coding style (in particular, tabs, or no tabs?)
+Finish new memory and tasking interface - semi done
+Add mmap, etc for faster malloc > 1mb
+Finish/Update doxygen docs (separate ndk platform independant from dependant portions in docs)
+Ensure malloc is used instead of direct pager access (Task.c should already be done)
+Ensure free() is working properly (probably doesn't right now... and can't free kernel ;))
+
+/* the new API, and coding style:
+ *   indent 3 spaces (tab?)
+ *   types are capitalized (or camelback?)
+ *   functions are camelback notation
+ *   use handles similar to LPI
+ *   allow timeouts whenever possible
+ *   create AND destroy should pass a pointer to a pointer, so
+ *    that they can set the handle to invalid for the programmer, so
+ *    as to avoid functions using an invalid handle!
+ */

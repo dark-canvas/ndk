@@ -1,0 +1,181 @@
+/* ndk - [ list.h ]
+ *
+ * Routines for maintaining a list of items
+ *
+ * (c)2004 dcipher / neuraldk
+ *           www.neuraldk.org
+ */
+
+#include "list.h"
+#include <stddef.h>
+
+struct _ListNode {
+	struct _ListNode *prev, *next;
+	void *data;
+};
+
+typedef struct _ListNode *ListNode;
+
+struct _List {
+	ListNode head;
+	ListNode tail;
+	uint32 totalItems;
+};
+
+struct _ListIterator {
+	List list;
+	ListNode current;
+};
+
+ErrorCode listCreate(List *list) {
+	List ret;
+
+	ret = (List)malloc(sizeof(struct _List));
+	ret->head = NULL;
+	ret->tail = NULL;
+	ret->totalItems = 0;
+
+	*list = ret;
+	return ErrorNoError;
+}
+
+ErrorCode listDelete(List *list) {
+	free(*list);
+	*list = NULL;
+
+	return ErrorNoError;
+}
+
+ErrorCode listAddFront(List list, void *data) {
+	ListNode node;
+
+	node = (ListNode)malloc(sizeof(struct _ListNode));
+	node->prev = NULL;
+	node->next = list->head;
+	node->data = data;
+
+	list->head = node;
+	list->totalItems++;
+
+	return ErrorNoError;
+}
+
+ErrorCode listAddBack(List list, void *data) {
+	ListNode node;
+
+	node = (ListNode)malloc(sizeof(struct _ListNode));
+	node->prev = list->tail;
+	node->next = NULL;
+	node->data = data;
+
+	list->tail = node;
+	list->totalItems++;
+
+	return ErrorNoError;
+}
+
+ErrorCode listRemove(List list, void *data) {
+	ListNode node = list->head;
+
+	while(node != NULL) {
+		if(node->data == data) {
+			if(node->prev)
+				node->prev->next = node->next;
+			if(node->next)
+				node->next->prev = node->prev;
+
+			free(node);
+			list->totalItems--;
+			break;
+		}
+		node = node->next;
+	}
+
+	if(node == NULL)
+		return ErrorNotFound;
+	else
+		return ErrorNoError;
+}
+
+ErrorCode listGetLength(List list, uint32 *length) {
+	*length = list->totalItems;
+
+	return ErrorNoError;
+}
+
+ErrorCode listGetFirst(List list, void **data) {
+	if(list->head) {
+		*data = list->head->data;
+		return ErrorNoError;
+	}
+	else
+		return ErrorNotFound;
+}
+
+ErrorCode listGetLast(List list, void **data) {
+	if(list->tail) {
+		*data = list->tail->data;
+		return ErrorNoError;
+	}
+	else
+		return ErrorNotFound;
+}
+
+ErrorCode listIteratorCreate(ListIterator *li, List list) {
+	ListIterator listIt;
+
+	listIt = (ListIterator)malloc(sizeof(struct _ListIterator));
+	listIt->list = list;
+	listIt->current = NULL;
+
+	*li = listIt;
+
+	return ErrorNoError;
+}
+
+ErrorCode listIteratorReset(ListIterator li) {
+	li->current = NULL;
+}
+
+ErrorCode listIteratorGetNext(ListIterator li, void **data) {
+	if(li->current == NULL) {
+		if(li->list->head == NULL)
+			return ErrorNotFound;
+		else
+			li->current = li->list->head;
+	} else {
+		li->current = li->current->next;
+	}
+
+	if(li->current) {
+		*data = li->current->data;
+		return ErrorNoError;
+	}
+	else
+		return ErrorNotFound;
+}
+
+ErrorCode listIteratorGetPrevious(ListIterator li, void **data) {
+	if(li->current == NULL) {
+		if(li->list->tail == NULL)
+			return ErrorNotFound;
+		else
+			li->current = li->list->tail;
+	} else {
+		li->current = li->current->prev;
+	}
+
+	if(li->current) {
+		*data = li->current->data;
+		return ErrorNoError;
+	}
+	else
+		return ErrorNotFound;
+}
+
+ErrorCode listIteratorDestroy(ListIterator *li) {
+	free(*li);
+	*li = NULL;
+
+	return ErrorNoError;
+}

@@ -1,0 +1,32 @@
+\section{stack.h File Reference}
+\label{stack_8h}\index{stack.h@{stack.h}}
+{\tt \#include \char`\"{}console.h\char`\"{}}\par
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf Stack}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf STACK\_\-EXPAND\_\-UP}\ (1)
+\item 
+\#define {\bf STACK\_\-EXPAND\_\-DOWN}\ (0)
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf stack\-Push} ({\bf Stack} $\ast$stack, long data)
+\item 
+long {\bf stack\-Pop} ({\bf Stack} $\ast$stack)
+\item 
+long {\bf stack\-Peek} ({\bf Stack} $\ast$stack, long offset)
+\item 
+void {\bf stack\-Poke} ({\bf Stack} $\ast$stack, long offset, long data)
+\item 
+void {\bf stack\-Remove} ({\bf Stack} $\ast$stack, long offset, long count)
+\item 
+void {\bf stack\-Insert} ({\bf Stack} $\ast$stack, long offset, long $\ast$data, long count)
+\item 
+void {\bf stack\-Display} ({\bf Stack} $\ast$stack)
+\end{CompactItemize}

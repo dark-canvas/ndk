@@ -1,0 +1,65 @@
+\section{pager.h File Reference}
+\label{pager_8h}\index{pager.h@{pager.h}}
+{\tt \#include \char`\"{}console.h\char`\"{}}\par
+{\tt \#include \char`\"{}error\-Codes.h\char`\"{}}\par
+{\tt \#include \char`\"{}types.h\char`\"{}}\par
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf Page\-Directory}
+\item 
+struct {\bf Page\-Table}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf CR0\_\-PAGING\_\-ENABLE}\ (0x80000000)
+\item 
+\#define {\bf PAGE\_\-PRESENT}\ (1)
+\item 
+\#define {\bf PAGE\_\-READ\_\-WRITE}\ (2)
+\item 
+\#define {\bf PAGE\_\-P3\_\-ACCESS}\ (4)
+\item 
+\#define {\bf PAGE\_\-WRITE\_\-THROUGH}\ (8)
+\item 
+\#define {\bf PAGE\_\-CACHE\_\-DISABLE}\ (16)
+\item 
+\#define {\bf PAGE\_\-ACCESSED}\ (32)
+\item 
+\#define {\bf PAGE\_\-SIZE\_\-4MB}\ (128)
+\item 
+\#define {\bf PAGE\_\-DIRTY}\ (64)
+\item 
+\#define {\bf PAGE\_\-SIZE}\ (4096)
+\item 
+\#define {\bf ALLOC\_\-OFFSET}\ (524288)
+\item 
+\#define {\bf MULTI\_\-PAGE\_\-ENTRY}\ (1)
+\item 
+\#define {\bf TOP\_\-OF\_\-DMA\_\-STACK}\ (4$\ast$1024$\ast$1024)
+\end{CompactItemize}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef void $\ast$ {\bf Physical\-Address}
+\item 
+typedef void $\ast$ {\bf Linear\-Address}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf pager\-Init} (void)
+\item 
+{\bf Error\-Code} {\bf pager\-Get\-Page\-Size} ({\bf uint32} $\ast$page)
+\item 
+{\bf Error\-Code} {\bf pager\-Get\-New\-Physical} ({\bf Physical\-Address} $\ast$addr)
+\item 
+{\bf Error\-Code} {\bf pager\-Get\-New\-Linear} ({\bf Linear\-Address} $\ast$addr)
+\item 
+{\bf Error\-Code} {\bf pager\-Map\-Physical\-To\-Linear} ({\bf Physical\-Address} phys, {\bf Linear\-Address} lin)
+\item 
+{\bf Error\-Code} {\bf pager\-Get\-Physical} ({\bf Linear\-Address} lin, {\bf Physical\-Address} $\ast$addr)
+\item 
+{\bf Error\-Code} {\bf pager\-Get\-Linear} ({\bf Physical\-Address} phys, {\bf Linear\-Address} $\ast$addr)
+\end{CompactItemize}

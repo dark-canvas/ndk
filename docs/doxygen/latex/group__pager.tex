@@ -1,0 +1,214 @@
+\section{pager.h: Intel pager functions}
+\label{group__pager}\index{pager.h: Intel pager functions@{pager.h: Intel pager functions}}
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf Page\-Directory}
+\item 
+struct {\bf Page\-Table}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf CR0\_\-PAGING\_\-ENABLE}\ (0x80000000)
+\item 
+\#define {\bf PAGE\_\-PRESENT}\ (1)
+\item 
+\#define {\bf PAGE\_\-READ\_\-WRITE}\ (2)
+\item 
+\#define {\bf PAGE\_\-P3\_\-ACCESS}\ (4)
+\item 
+\#define {\bf PAGE\_\-WRITE\_\-THROUGH}\ (8)
+\item 
+\#define {\bf PAGE\_\-CACHE\_\-DISABLE}\ (16)
+\item 
+\#define {\bf PAGE\_\-ACCESSED}\ (32)
+\item 
+\#define {\bf PAGE\_\-SIZE\_\-4MB}\ (128)
+\item 
+\#define {\bf PAGE\_\-DIRTY}\ (64)
+\item 
+\#define {\bf PAGE\_\-SIZE}\ (4096)
+\item 
+\#define {\bf ALLOC\_\-OFFSET}\ (524288)
+\item 
+\#define {\bf MULTI\_\-PAGE\_\-ENTRY}\ (1)
+\item 
+\#define {\bf TOP\_\-OF\_\-DMA\_\-STACK}\ (4$\ast$1024$\ast$1024)
+\end{CompactItemize}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef void $\ast$ {\bf Physical\-Address}
+\item 
+typedef void $\ast$ {\bf Linear\-Address}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf pager\-Init} (void)
+\item 
+{\bf Error\-Code} {\bf pager\-Get\-Page\-Size} ({\bf uint32} $\ast$page)
+\item 
+{\bf Error\-Code} {\bf pager\-Get\-New\-Physical} ({\bf Physical\-Address} $\ast$addr)
+\item 
+{\bf Error\-Code} {\bf pager\-Get\-New\-Linear} ({\bf Linear\-Address} $\ast$addr)
+\item 
+{\bf Error\-Code} {\bf pager\-Map\-Physical\-To\-Linear} ({\bf Physical\-Address} phys, {\bf Linear\-Address} lin)
+\item 
+{\bf Error\-Code} {\bf pager\-Get\-Physical} ({\bf Linear\-Address} lin, {\bf Physical\-Address} $\ast$addr)
+\item 
+{\bf Error\-Code} {\bf pager\-Get\-Linear} ({\bf Physical\-Address} phys, {\bf Linear\-Address} $\ast$addr)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ Contains functions for working with the pager 160 
+
+\subsection{Define Documentation}
+\index{pager@{pager}!ALLOC_OFFSET@{ALLOC\_\-OFFSET}}
+\index{ALLOC_OFFSET@{ALLOC\_\-OFFSET}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define ALLOC\_\-OFFSET\ (524288)}\label{group__pager_a19}
+
+
+
+
+Definition at line 44 of file pager.h.\index{pager@{pager}!CR0_PAGING_ENABLE@{CR0\_\-PAGING\_\-ENABLE}}
+\index{CR0_PAGING_ENABLE@{CR0\_\-PAGING\_\-ENABLE}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define CR0\_\-PAGING\_\-ENABLE\ (0x80000000)}\label{group__pager_a9}
+
+
+
+
+Definition at line 24 of file pager.h.\index{pager@{pager}!MULTI_PAGE_ENTRY@{MULTI\_\-PAGE\_\-ENTRY}}
+\index{MULTI_PAGE_ENTRY@{MULTI\_\-PAGE\_\-ENTRY}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define MULTI\_\-PAGE\_\-ENTRY\ (1)}\label{group__pager_a20}
+
+
+
+
+Definition at line 46 of file pager.h.\index{pager@{pager}!PAGE_ACCESSED@{PAGE\_\-ACCESSED}}
+\index{PAGE_ACCESSED@{PAGE\_\-ACCESSED}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define PAGE\_\-ACCESSED\ (32)}\label{group__pager_a15}
+
+
+
+
+Definition at line 32 of file pager.h.\index{pager@{pager}!PAGE_CACHE_DISABLE@{PAGE\_\-CACHE\_\-DISABLE}}
+\index{PAGE_CACHE_DISABLE@{PAGE\_\-CACHE\_\-DISABLE}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define PAGE\_\-CACHE\_\-DISABLE\ (16)}\label{group__pager_a14}
+
+
+
+
+Definition at line 31 of file pager.h.\index{pager@{pager}!PAGE_DIRTY@{PAGE\_\-DIRTY}}
+\index{PAGE_DIRTY@{PAGE\_\-DIRTY}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define PAGE\_\-DIRTY\ (64)}\label{group__pager_a17}
+
+
+
+
+Definition at line 38 of file pager.h.\index{pager@{pager}!PAGE_P3_ACCESS@{PAGE\_\-P3\_\-ACCESS}}
+\index{PAGE_P3_ACCESS@{PAGE\_\-P3\_\-ACCESS}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define PAGE\_\-P3\_\-ACCESS\ (4)}\label{group__pager_a12}
+
+
+
+
+Definition at line 29 of file pager.h.\index{pager@{pager}!PAGE_PRESENT@{PAGE\_\-PRESENT}}
+\index{PAGE_PRESENT@{PAGE\_\-PRESENT}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define PAGE\_\-PRESENT\ (1)}\label{group__pager_a10}
+
+
+
+
+Definition at line 27 of file pager.h.\index{pager@{pager}!PAGE_READ_WRITE@{PAGE\_\-READ\_\-WRITE}}
+\index{PAGE_READ_WRITE@{PAGE\_\-READ\_\-WRITE}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define PAGE\_\-READ\_\-WRITE\ (2)}\label{group__pager_a11}
+
+
+
+
+Definition at line 28 of file pager.h.\index{pager@{pager}!PAGE_SIZE@{PAGE\_\-SIZE}}
+\index{PAGE_SIZE@{PAGE\_\-SIZE}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define PAGE\_\-SIZE\ (4096)}\label{group__pager_a18}
+
+
+
+
+Definition at line 41 of file pager.h.\index{pager@{pager}!PAGE_SIZE_4MB@{PAGE\_\-SIZE\_\-4MB}}
+\index{PAGE_SIZE_4MB@{PAGE\_\-SIZE\_\-4MB}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define PAGE\_\-SIZE\_\-4MB\ (128)}\label{group__pager_a16}
+
+
+
+
+Definition at line 35 of file pager.h.\index{pager@{pager}!PAGE_WRITE_THROUGH@{PAGE\_\-WRITE\_\-THROUGH}}
+\index{PAGE_WRITE_THROUGH@{PAGE\_\-WRITE\_\-THROUGH}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define PAGE\_\-WRITE\_\-THROUGH\ (8)}\label{group__pager_a13}
+
+
+
+
+Definition at line 30 of file pager.h.\index{pager@{pager}!TOP_OF_DMA_STACK@{TOP\_\-OF\_\-DMA\_\-STACK}}
+\index{TOP_OF_DMA_STACK@{TOP\_\-OF\_\-DMA\_\-STACK}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define TOP\_\-OF\_\-DMA\_\-STACK\ (4$\ast$1024$\ast$1024)}\label{group__pager_a21}
+
+
+
+
+Definition at line 47 of file pager.h.
+
+\subsection{Typedef Documentation}
+\index{pager@{pager}!LinearAddress@{LinearAddress}}
+\index{LinearAddress@{LinearAddress}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef void$\ast$ {\bf Linear\-Address}}\label{group__pager_a1}
+
+
+
+
+Definition at line 58 of file pager.h.\index{pager@{pager}!PhysicalAddress@{PhysicalAddress}}
+\index{PhysicalAddress@{PhysicalAddress}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef void$\ast$ {\bf Physical\-Address}}\label{group__pager_a0}
+
+
+
+
+Definition at line 57 of file pager.h.
+
+\subsection{Function Documentation}
+\index{pager@{pager}!pagerGetLinear@{pagerGetLinear}}
+\index{pagerGetLinear@{pagerGetLinear}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} pager\-Get\-Linear ({\bf Physical\-Address} {\em phys}, {\bf Linear\-Address} $\ast$ {\em addr})}\label{group__pager_a8}
+
+
+\index{pager@{pager}!pagerGetNewLinear@{pagerGetNewLinear}}
+\index{pagerGetNewLinear@{pagerGetNewLinear}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} pager\-Get\-New\-Linear ({\bf Linear\-Address} $\ast$ {\em addr})}\label{group__pager_a5}
+
+
+\index{pager@{pager}!pagerGetNewPhysical@{pagerGetNewPhysical}}
+\index{pagerGetNewPhysical@{pagerGetNewPhysical}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} pager\-Get\-New\-Physical ({\bf Physical\-Address} $\ast$ {\em addr})}\label{group__pager_a4}
+
+
+\index{pager@{pager}!pagerGetPageSize@{pagerGetPageSize}}
+\index{pagerGetPageSize@{pagerGetPageSize}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} pager\-Get\-Page\-Size ({\bf uint32} $\ast$ {\em page})}\label{group__pager_a3}
+
+
+\index{pager@{pager}!pagerGetPhysical@{pagerGetPhysical}}
+\index{pagerGetPhysical@{pagerGetPhysical}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} pager\-Get\-Physical ({\bf Linear\-Address} {\em lin}, {\bf Physical\-Address} $\ast$ {\em addr})}\label{group__pager_a7}
+
+
+\index{pager@{pager}!pagerInit@{pagerInit}}
+\index{pagerInit@{pagerInit}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} pager\-Init (void)}\label{group__pager_a2}
+
+
+\index{pager@{pager}!pagerMapPhysicalToLinear@{pagerMapPhysicalToLinear}}
+\index{pagerMapPhysicalToLinear@{pagerMapPhysicalToLinear}!pager@{pager}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} pager\-Map\-Physical\-To\-Linear ({\bf Physical\-Address} {\em phys}, {\bf Linear\-Address} {\em lin})}\label{group__pager_a6}
+
+

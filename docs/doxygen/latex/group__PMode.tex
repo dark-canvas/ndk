@@ -1,0 +1,188 @@
+\section{pmode.h: Protected Mode Operations}
+\label{group__PMode}\index{pmode.h: Protected Mode Operations@{pmode.h: Protected Mode Operations}}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf SEL\_\-P0\_\-DATA}\ (0x08)
+\item 
+\#define {\bf SEL\_\-P0\_\-CODE}\ (0x10)
+\item 
+\#define {\bf SEL\_\-P0\_\-STACK}\ (0x18)
+\item 
+\#define {\bf SEL\_\-P3\_\-DATA}\ (0x20)
+\item 
+\#define {\bf SEL\_\-P3\_\-CODE}\ (0x28)
+\item 
+\#define {\bf SEL\_\-P3\_\-STACK}\ (0x30)
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf jump\-To\-TSS} (short sel)
+\item 
+void {\bf load\-Task\-Reg} (short sel)
+\item 
+void {\bf invalidate\-Page} (long phys\-Addr)
+\item 
+void {\bf set\-CR0} (long CR0)
+\item 
+void {\bf set\-CR2} (long CR2)
+\item 
+void {\bf set\-CR3} (long CR3)
+\item 
+long {\bf get\-CR0} (void)
+\item 
+long {\bf get\-CR2} (void)
+\item 
+long {\bf get\-CR3} (void)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ 160$\ast$ This file defines data types and functions that are necessary for interation in protected mode. These functions are implemented in assembly language by pmode.asm 160 
+
+\subsection{Define Documentation}
+\index{PMode@{PMode}!SEL_P0_CODE@{SEL\_\-P0\_\-CODE}}
+\index{SEL_P0_CODE@{SEL\_\-P0\_\-CODE}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define SEL\_\-P0\_\-CODE\ (0x10)}\label{group__PMode_a10}
+
+
+privelege level 0 (kernel) code selector 
+
+Definition at line 20 of file pmode.h.\index{PMode@{PMode}!SEL_P0_DATA@{SEL\_\-P0\_\-DATA}}
+\index{SEL_P0_DATA@{SEL\_\-P0\_\-DATA}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define SEL\_\-P0\_\-DATA\ (0x08)}\label{group__PMode_a9}
+
+
+privelege level 0 (kernel) data selector 
+
+Definition at line 18 of file pmode.h.\index{PMode@{PMode}!SEL_P0_STACK@{SEL\_\-P0\_\-STACK}}
+\index{SEL_P0_STACK@{SEL\_\-P0\_\-STACK}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define SEL\_\-P0\_\-STACK\ (0x18)}\label{group__PMode_a11}
+
+
+privelege level 0 (kernel) stack selector 
+
+Definition at line 22 of file pmode.h.\index{PMode@{PMode}!SEL_P3_CODE@{SEL\_\-P3\_\-CODE}}
+\index{SEL_P3_CODE@{SEL\_\-P3\_\-CODE}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define SEL\_\-P3\_\-CODE\ (0x28)}\label{group__PMode_a13}
+
+
+privelege level 3 (apps) code selector 
+
+Definition at line 27 of file pmode.h.\index{PMode@{PMode}!SEL_P3_DATA@{SEL\_\-P3\_\-DATA}}
+\index{SEL_P3_DATA@{SEL\_\-P3\_\-DATA}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define SEL\_\-P3\_\-DATA\ (0x20)}\label{group__PMode_a12}
+
+
+privelege level 3 (apps) data selector 
+
+Definition at line 25 of file pmode.h.\index{PMode@{PMode}!SEL_P3_STACK@{SEL\_\-P3\_\-STACK}}
+\index{SEL_P3_STACK@{SEL\_\-P3\_\-STACK}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define SEL\_\-P3\_\-STACK\ (0x30)}\label{group__PMode_a14}
+
+
+privelege level 3 (apps) stack selector 
+
+Definition at line 29 of file pmode.h.
+
+\subsection{Function Documentation}
+\index{PMode@{PMode}!getCR0@{getCR0}}
+\index{getCR0@{getCR0}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}long get\-CR0 (void)}\label{group__PMode_a6}
+
+
+Get the value of the CR0 register
+
+\begin{Desc}
+\item[Returns:]the value of the CR0 register \end{Desc}
+\index{PMode@{PMode}!getCR2@{getCR2}}
+\index{getCR2@{getCR2}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}long get\-CR2 (void)}\label{group__PMode_a7}
+
+
+Get the value of the CR2 register
+
+\begin{Desc}
+\item[Returns:]the value of the CR2 register \end{Desc}
+\index{PMode@{PMode}!getCR3@{getCR3}}
+\index{getCR3@{getCR3}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}long get\-CR3 (void)}\label{group__PMode_a8}
+
+
+Get the value of the CR3 register
+
+\begin{Desc}
+\item[Returns:]the value of the CR3 register \end{Desc}
+\index{PMode@{PMode}!invalidatePage@{invalidatePage}}
+\index{invalidatePage@{invalidatePage}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void invalidate\-Page (long {\em phys\-Addr})}\label{group__PMode_a2}
+
+
+Invalidates a page of memory such that it is no longer accessable/cached
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em phys\-Addr}]the physical address of the page to invalidate \end{description}
+\end{Desc}
+\index{PMode@{PMode}!jumpToTSS@{jumpToTSS}}
+\index{jumpToTSS@{jumpToTSS}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void jump\-To\-TSS (short {\em sel})}\label{group__PMode_a0}
+
+
+Execute a far jump to a task switch segment
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em sel}]the selector of the tss to jump to \end{description}
+\end{Desc}
+\index{PMode@{PMode}!loadTaskReg@{loadTaskReg}}
+\index{loadTaskReg@{loadTaskReg}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void load\-Task\-Reg (short {\em sel})}\label{group__PMode_a1}
+
+
+Loads the task register with a new tss
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em sel}]the selector of the tss to use \end{description}
+\end{Desc}
+\index{PMode@{PMode}!setCR0@{setCR0}}
+\index{setCR0@{setCR0}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void set\-CR0 (long {\em CR0})}\label{group__PMode_a3}
+
+
+Set the CR0 register
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em CR0}]value to set register to \end{description}
+\end{Desc}
+\index{PMode@{PMode}!setCR2@{setCR2}}
+\index{setCR2@{setCR2}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void set\-CR2 (long {\em CR2})}\label{group__PMode_a4}
+
+
+Set the CR2 register
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em CR2}]value to set register to \end{description}
+\end{Desc}
+\index{PMode@{PMode}!setCR3@{setCR3}}
+\index{setCR3@{setCR3}!PMode@{PMode}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void set\-CR3 (long {\em CR3})}\label{group__PMode_a5}
+
+
+Set the CR3 register
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em CR3}]value to set register to \end{description}
+\end{Desc}

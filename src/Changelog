@@ -1,0 +1,137 @@
+July 9, 2002
+  updated printf to include size formatting (ie, %8x)
+  general purpose exception handling
+    prints out exception #, cs:ip, [error code], tr and all regs
+  basic timer handler
+  TSS-Based Task Switching!!!
+  Fixed start.asm IDT/GDT clearing code
+    required by arrayFindNthEmptyElement
+
+July 31, 2002
+  Back from the dead!
+    It's been a while since I last worked on ndk.  I've been busy with my buddy's
+    wedding, full-time work, and a charcoal sketch I was "commissioned" to draw.
+  Wrote a few tech. docs for certain elements of ndk
+  Gotta remember to update this changelog...
+
+August 2, 2002
+  Ported plasma code from floating point to homegrown 16.16 fixed point
+
+August 4, 2002
+  Ported (blindly!) plasma code from Petal 1.0 to homegrown text "faux graphics" mode
+
+August 5, 2002
+  fixed up rZero code modules
+  plasma code works as splash screen rZero module!!!
+  added memset - currently from NetBSD libc
+
+August 6, 2002
+  added timer resolution code (currently set to 100 times / second)
+  enabled the paging unit with simple 4MB physical to linear mapping.
+
+August 7, 2002
+  started work on vm86 code to execute real mode interrupt
+  added more to memory map documentation
+  started work on driver interface documentation
+
+August 10, 2002
+  Halted development of vm86 code.  Need memory management first!!!
+    Decided on Stack based, page allocator
+    Located at ? 0xf0000000 or after kernel?
+    Stack's exist at 0xffffffff
+
+August 12, 2002
+  Started work allowing LCC to produce RDOFF objects
+
+August 13, 2002
+  Created two memory management stacks
+    One for memory below 4MB (might change) for DMA
+    Another for the rest, applications + kernel
+  Allocated all system tables, the kernel and BIOS
+
+August 14, 2002
+  Completed beta version of nasm/rdoff backend for LCC (3.6)!
+    WOHOO!  Now I've got an ANSI C compiler for ndk!!!
+    I've got docs/info for LCC 4.1/Nasm (Win32), which I might
+    port to Linux... for the time being, however, 3.6 seems to work fine
+
+August 15, 2002
+  Redesigned page allocation interface
+    Can now alloc a page and return its _physical_ address
+      Great for making page tables, where there will be no linear address
+      because they aren't mapped into linear space
+    Allocating and mapping a single page seems to work well
+    One page allocs are handled in a different function now
+  Added to pager code:
+    Function to create new page tables on demand
+    Function to return if a specified page table exists
+    Function to map a physical page somewhere in linear space
+  ** Noticed big nasty flaw in Makefile **
+    I don't include header dependancies!  Which means, if I change a vital
+    piece of information in a header file (such as a structure definition)
+    which is used in a C file somewhere, that C file _will not_ be properly
+    recompiled to reflect these changes.
+    Quick fix: delete all objects and recompile.
+    Good fix: rewrite makefile to automatically find header deps... how?
+
+August 16, 2002
+  Added "make dep" to makefile, uses makedepend to append header dependancies
+  Added "todo" file to distrib
+
+August 17, 2002
+  Added pager code to convert linear address to physical one
+
+August 18, 2002
+  Found _major_ bug in current memory management routines
+    Decided to rewrite a large portion of the code to use a
+      general purpose "stack" object (located in stack.{c,h}).
+      The code is much easier to read, and works correctly.
+      All previous functionality is still implemented.
+
+August 19, 2002
+  Added memoryFreePage routine
+    Converts the linear address to a physical one, and removes that
+    address from the appropriate paging stack.  Removes the linear
+    address from the tasks page directory, and invalidates the TLB.
+
+August 21, 2002
+  Added stackRemove
+    Removes an arbitrary number of dwords from anywhere withen the
+    stack.  Now used in memoryFreePage.
+  Created simple functions to output debugging information upon
+  entering and leaving a function.  Should've done this a long time
+  ago.  Now I have to change the code to use these functions.
+
+September 1, 2002
+  Back from vacation / Waechter's wedding!
+  Added verticle refresh check in splashScreen
+  Tried to allow changing of printf function
+    made printf a pointer to function
+    caused a triple fault (!?)
+  Added standardized top comment to *.c and *.asm
+  Released version 0.05
+
+September 3, 2002
+  Fixed printf pointer
+    Had to #include "console.h" in a few files
+    GCC was compiling the calls without looking at the prototype!!!
+  Renamed a few functions in console to reflect the general
+  source code style of ndk (about the only deviants right now are
+  memset and memcpy, which I'll probably keep as is).
+    cls    -> consoleClear
+    printf -> consoleOut
+
+December 30, 2004
+  Wow... either I don't update this much, or I haven't worked on this in YEARS!  Oi!
+  Well, Liberate tends to take up most of my time now-a-days, but... I'm on holidays now, so...
+  Updated build system to use ANT (no more limited makefiles)
+  Updated directories to be (somewhat) architecture independant (more to come)
+  Implemented some more basic libc for the kernel (klibc)
+  Added dlmalloc for memory management (my old system was getting gross)
+
+January 3, 2005
+  More updates to build system
+  More basic klibc (still needs work a lot of work and restructuring)
+  Implemented new pager/memory system, along with sbrk()
+  Doug Lea's malloc() is now useable, and the kernel ony needs to provide a basic page allocator
+    across all platforms

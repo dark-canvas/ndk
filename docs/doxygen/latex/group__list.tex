@@ -1,0 +1,127 @@
+\section{list.h: linked list routines}
+\label{group__list}\index{list.h: linked list routines@{list.h: linked list routines}}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-List $\ast$ {\bf List}
+\item 
+typedef \_\-List\-Iterator $\ast$ {\bf List\-Iterator}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf list\-Create} ({\bf List} $\ast$list)
+\item 
+{\bf Error\-Code} {\bf list\-Delete} ({\bf List} $\ast$list)
+\item 
+{\bf Error\-Code} {\bf list\-Add\-Front} ({\bf List} list, void $\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Add\-Back} ({\bf List} list, void $\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Remove} ({\bf List} list, void $\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Get\-Length} ({\bf List} list, {\bf uint32} $\ast$length)
+\item 
+{\bf Error\-Code} {\bf list\-Get\-First} ({\bf List} list, void $\ast$$\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Get\-Last} ({\bf List} list, void $\ast$$\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Iterator\-Create} ({\bf List\-Iterator} $\ast$li, {\bf List} list)
+\item 
+{\bf Error\-Code} {\bf list\-Iterator\-Reset} ({\bf List\-Iterator} li)
+\item 
+{\bf Error\-Code} {\bf list\-Iterator\-Get\-Next} ({\bf List\-Iterator} li, void $\ast$$\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Iterator\-Get\-Previous} ({\bf List\-Iterator} li, void $\ast$$\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Iterator\-Destroy} ({\bf List\-Iterator} $\ast$li)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ Defines interfaces for working with lists of data 160 
+
+\subsection{Typedef Documentation}
+\index{list@{list}!List@{List}}
+\index{List@{List}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct \_\-List$\ast$ {\bf List}}\label{group__list_a0}
+
+
+
+
+Definition at line 20 of file list.h.\index{list@{list}!ListIterator@{ListIterator}}
+\index{ListIterator@{ListIterator}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct \_\-List\-Iterator$\ast$ {\bf List\-Iterator}}\label{group__list_a1}
+
+
+
+
+Definition at line 21 of file list.h.
+
+\subsection{Function Documentation}
+\index{list@{list}!listAddBack@{listAddBack}}
+\index{listAddBack@{listAddBack}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Add\-Back ({\bf List} {\em list}, void $\ast$ {\em data})}\label{group__list_a5}
+
+
+Add an item to the linked list at the back/tail \index{list@{list}!listAddFront@{listAddFront}}
+\index{listAddFront@{listAddFront}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Add\-Front ({\bf List} {\em list}, void $\ast$ {\em data})}\label{group__list_a4}
+
+
+Add an item to the linked list at the front/head \index{list@{list}!listCreate@{listCreate}}
+\index{listCreate@{listCreate}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Create ({\bf List} $\ast$ {\em list})}\label{group__list_a2}
+
+
+Creates a doubly-linked list \index{list@{list}!listDelete@{listDelete}}
+\index{listDelete@{listDelete}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Delete ({\bf List} $\ast$ {\em list})}\label{group__list_a3}
+
+
+Delete a doubly-linked list \index{list@{list}!listGetFirst@{listGetFirst}}
+\index{listGetFirst@{listGetFirst}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Get\-First ({\bf List} {\em list}, void $\ast$$\ast$ {\em data})}\label{group__list_a8}
+
+
+Get the first node in the list \index{list@{list}!listGetLast@{listGetLast}}
+\index{listGetLast@{listGetLast}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Get\-Last ({\bf List} {\em list}, void $\ast$$\ast$ {\em data})}\label{group__list_a9}
+
+
+Get the last node in the list \index{list@{list}!listGetLength@{listGetLength}}
+\index{listGetLength@{listGetLength}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Get\-Length ({\bf List} {\em list}, {\bf uint32} $\ast$ {\em length})}\label{group__list_a7}
+
+
+Get the total number of items in this list \index{list@{list}!listIteratorCreate@{listIteratorCreate}}
+\index{listIteratorCreate@{listIteratorCreate}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Iterator\-Create ({\bf List\-Iterator} $\ast$ {\em li}, {\bf List} {\em list})}\label{group__list_a10}
+
+
+Create an iterator for a list \index{list@{list}!listIteratorDestroy@{listIteratorDestroy}}
+\index{listIteratorDestroy@{listIteratorDestroy}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Iterator\-Destroy ({\bf List\-Iterator} $\ast$ {\em li})}\label{group__list_a14}
+
+
+Destroy a list iterator \index{list@{list}!listIteratorGetNext@{listIteratorGetNext}}
+\index{listIteratorGetNext@{listIteratorGetNext}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Iterator\-Get\-Next ({\bf List\-Iterator} {\em li}, void $\ast$$\ast$ {\em data})}\label{group__list_a12}
+
+
+Get the next node in the list \index{list@{list}!listIteratorGetPrevious@{listIteratorGetPrevious}}
+\index{listIteratorGetPrevious@{listIteratorGetPrevious}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Iterator\-Get\-Previous ({\bf List\-Iterator} {\em li}, void $\ast$$\ast$ {\em data})}\label{group__list_a13}
+
+
+Get the previous node in the list \index{list@{list}!listIteratorReset@{listIteratorReset}}
+\index{listIteratorReset@{listIteratorReset}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Iterator\-Reset ({\bf List\-Iterator} {\em li})}\label{group__list_a11}
+
+
+\index{list@{list}!listRemove@{listRemove}}
+\index{listRemove@{listRemove}!list@{list}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} list\-Remove ({\bf List} {\em list}, void $\ast$ {\em data})}\label{group__list_a6}
+
+
+Remove an item from the list 

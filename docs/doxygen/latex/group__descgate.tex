@@ -1,0 +1,264 @@
+\section{descdate.h: Descriptor/Gate functions}
+\label{group__descgate}\index{descdate.h: Descriptor/Gate functions@{descdate.h: Descriptor/Gate functions}}
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf \_\-Descriptor}
+\item 
+struct {\bf \_\-Gate}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf D\_\-LDT}\ 0x200
+\item 
+\#define {\bf D\_\-TASK}\ 0x500
+\item 
+\#define {\bf D\_\-TSS}\ 0x900
+\item 
+\#define {\bf D\_\-CALL}\ 0x0C00
+\item 
+\#define {\bf D\_\-INT}\ 0x0E00
+\item 
+\#define {\bf D\_\-TRAP}\ 0x0F00
+\item 
+\#define {\bf D\_\-DATA}\ 0x1000
+\item 
+\#define {\bf D\_\-CODE}\ 0x1800
+\item 
+\#define {\bf D\_\-DPL3}\ 0x6000
+\item 
+\#define {\bf D\_\-DPL2}\ 0x4000
+\item 
+\#define {\bf D\_\-DPL1}\ 0x2000
+\item 
+\#define {\bf D\_\-PRESENT}\ 0x8000
+\item 
+\#define {\bf D\_\-NOT\_\-PRESENT}\ 0x8000
+\item 
+\#define {\bf D\_\-ACC}\ 0x100
+\item 
+\#define {\bf D\_\-WRITE}\ 0x200
+\item 
+\#define {\bf D\_\-READ}\ 0x200
+\item 
+\#define {\bf D\_\-BUSY}\ 0x200
+\item 
+\#define {\bf D\_\-EXDOWN}\ 0x400
+\item 
+\#define {\bf D\_\-CONFORM}\ 0x400
+\item 
+\#define {\bf D\_\-BIG}\ 0x40
+\item 
+\#define {\bf D\_\-BIG\_\-LIM}\ 0x80
+\end{CompactItemize}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef {\bf \_\-Descriptor} {\bf Descriptor}
+\item 
+typedef {\bf \_\-Gate} {\bf Gate}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf create\-Descriptor} ({\bf Array} $\ast$table, short desc\_\-num, long base, long limit, long control)
+\item 
+void {\bf create\-Gate} ({\bf Array} $\ast$table, short gate\_\-num, long offset, short selector, long control)
+\end{CompactItemize}
+\subsection*{Variables}
+\begin{CompactItemize}
+\item 
+{\bf \_\-Descriptor} {\bf packed}
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ Functions for working with Intel descriptors and gates 160 
+
+\subsection{Define Documentation}
+\index{descgate@{descgate}!D_ACC@{D\_\-ACC}}
+\index{D_ACC@{D\_\-ACC}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-ACC\ 0x100}\label{group__descgate_a18}
+
+
+
+
+Definition at line 49 of file descgate.h.\index{descgate@{descgate}!D_BIG@{D\_\-BIG}}
+\index{D_BIG@{D\_\-BIG}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-BIG\ 0x40}\label{group__descgate_a24}
+
+
+
+
+Definition at line 55 of file descgate.h.\index{descgate@{descgate}!D_BIG_LIM@{D\_\-BIG\_\-LIM}}
+\index{D_BIG_LIM@{D\_\-BIG\_\-LIM}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-BIG\_\-LIM\ 0x80}\label{group__descgate_a25}
+
+
+
+
+Definition at line 56 of file descgate.h.\index{descgate@{descgate}!D_BUSY@{D\_\-BUSY}}
+\index{D_BUSY@{D\_\-BUSY}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-BUSY\ 0x200}\label{group__descgate_a21}
+
+
+
+
+Definition at line 52 of file descgate.h.\index{descgate@{descgate}!D_CALL@{D\_\-CALL}}
+\index{D_CALL@{D\_\-CALL}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-CALL\ 0x0C00}\label{group__descgate_a8}
+
+
+
+
+Definition at line 35 of file descgate.h.\index{descgate@{descgate}!D_CODE@{D\_\-CODE}}
+\index{D_CODE@{D\_\-CODE}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-CODE\ 0x1800}\label{group__descgate_a12}
+
+
+
+
+Definition at line 39 of file descgate.h.\index{descgate@{descgate}!D_CONFORM@{D\_\-CONFORM}}
+\index{D_CONFORM@{D\_\-CONFORM}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-CONFORM\ 0x400}\label{group__descgate_a23}
+
+
+
+
+Definition at line 54 of file descgate.h.\index{descgate@{descgate}!D_DATA@{D\_\-DATA}}
+\index{D_DATA@{D\_\-DATA}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-DATA\ 0x1000}\label{group__descgate_a11}
+
+
+
+
+Definition at line 38 of file descgate.h.\index{descgate@{descgate}!D_DPL1@{D\_\-DPL1}}
+\index{D_DPL1@{D\_\-DPL1}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-DPL1\ 0x2000}\label{group__descgate_a15}
+
+
+
+
+Definition at line 44 of file descgate.h.\index{descgate@{descgate}!D_DPL2@{D\_\-DPL2}}
+\index{D_DPL2@{D\_\-DPL2}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-DPL2\ 0x4000}\label{group__descgate_a14}
+
+
+
+
+Definition at line 43 of file descgate.h.\index{descgate@{descgate}!D_DPL3@{D\_\-DPL3}}
+\index{D_DPL3@{D\_\-DPL3}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-DPL3\ 0x6000}\label{group__descgate_a13}
+
+
+
+
+Definition at line 42 of file descgate.h.\index{descgate@{descgate}!D_EXDOWN@{D\_\-EXDOWN}}
+\index{D_EXDOWN@{D\_\-EXDOWN}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-EXDOWN\ 0x400}\label{group__descgate_a22}
+
+
+
+
+Definition at line 53 of file descgate.h.\index{descgate@{descgate}!D_INT@{D\_\-INT}}
+\index{D_INT@{D\_\-INT}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-INT\ 0x0E00}\label{group__descgate_a9}
+
+
+
+
+Definition at line 36 of file descgate.h.\index{descgate@{descgate}!D_LDT@{D\_\-LDT}}
+\index{D_LDT@{D\_\-LDT}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-LDT\ 0x200}\label{group__descgate_a5}
+
+
+
+
+Definition at line 32 of file descgate.h.\index{descgate@{descgate}!D_NOT_PRESENT@{D\_\-NOT\_\-PRESENT}}
+\index{D_NOT_PRESENT@{D\_\-NOT\_\-PRESENT}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-NOT\_\-PRESENT\ 0x8000}\label{group__descgate_a17}
+
+
+
+
+Definition at line 46 of file descgate.h.\index{descgate@{descgate}!D_PRESENT@{D\_\-PRESENT}}
+\index{D_PRESENT@{D\_\-PRESENT}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-PRESENT\ 0x8000}\label{group__descgate_a16}
+
+
+
+
+Definition at line 45 of file descgate.h.\index{descgate@{descgate}!D_READ@{D\_\-READ}}
+\index{D_READ@{D\_\-READ}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-READ\ 0x200}\label{group__descgate_a20}
+
+
+
+
+Definition at line 51 of file descgate.h.\index{descgate@{descgate}!D_TASK@{D\_\-TASK}}
+\index{D_TASK@{D\_\-TASK}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-TASK\ 0x500}\label{group__descgate_a6}
+
+
+
+
+Definition at line 33 of file descgate.h.\index{descgate@{descgate}!D_TRAP@{D\_\-TRAP}}
+\index{D_TRAP@{D\_\-TRAP}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-TRAP\ 0x0F00}\label{group__descgate_a10}
+
+
+
+
+Definition at line 37 of file descgate.h.\index{descgate@{descgate}!D_TSS@{D\_\-TSS}}
+\index{D_TSS@{D\_\-TSS}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-TSS\ 0x900}\label{group__descgate_a7}
+
+
+
+
+Definition at line 34 of file descgate.h.\index{descgate@{descgate}!D_WRITE@{D\_\-WRITE}}
+\index{D_WRITE@{D\_\-WRITE}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define D\_\-WRITE\ 0x200}\label{group__descgate_a19}
+
+
+
+
+Definition at line 50 of file descgate.h.
+
+\subsection{Typedef Documentation}
+\index{descgate@{descgate}!Descriptor@{Descriptor}}
+\index{Descriptor@{Descriptor}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct {\bf \_\-Descriptor} {\bf Descriptor}}\label{group__descgate_a0}
+
+
+
+
+Definition at line 23 of file descgate.h.\index{descgate@{descgate}!Gate@{Gate}}
+\index{Gate@{Gate}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct {\bf \_\-Gate} {\bf Gate}}\label{group__descgate_a1}
+
+
+
+
+Definition at line 24 of file descgate.h.
+
+\subsection{Function Documentation}
+\index{descgate@{descgate}!createDescriptor@{createDescriptor}}
+\index{createDescriptor@{createDescriptor}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void create\-Descriptor ({\bf Array} $\ast$ {\em table}, short {\em desc\_\-num}, long {\em base}, long {\em limit}, long {\em control})}\label{group__descgate_a3}
+
+
+\index{descgate@{descgate}!createGate@{createGate}}
+\index{createGate@{createGate}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void create\-Gate ({\bf Array} $\ast$ {\em table}, short {\em gate\_\-num}, long {\em offset}, short {\em selector}, long {\em control})}\label{group__descgate_a4}
+
+
+
+
+\subsection{Variable Documentation}
+\index{descgate@{descgate}!packed@{packed}}
+\index{packed@{packed}!descgate@{descgate}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct {\bf memory\_\-map} {\bf packed}}\label{group__descgate_a2}
+
+

@@ -1,0 +1,36 @@
+\section{pic.h File Reference}
+\label{pic_8h}\index{pic.h@{pic.h}}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf M\_\-PIC}\ 0x20
+\item 
+\#define {\bf M\_\-IMR}\ 0x21
+\item 
+\#define {\bf S\_\-PIC}\ 0x\-A0
+\item 
+\#define {\bf S\_\-IMR}\ 0x\-A1
+\item 
+\#define {\bf EOI}\ 0x20
+\item 
+\#define {\bf ICW1}\ 0x11
+\item 
+\#define {\bf ICW4}\ 0x01
+\item 
+\#define {\bf M\_\-VEC}\ 32
+\item 
+\#define {\bf S\_\-VEC}\ 40
+\item 
+\#define {\bf OCW3\_\-IRR}\ 0x0A
+\item 
+\#define {\bf OCW3\_\-ISR}\ 0x0B
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf pic\-Init} (void)
+\item 
+void {\bf pic\-Enable\-IRQ} (unsigned short irq\-Num)
+\item 
+void {\bf pic\-Disable\-IRQ} (unsigned short irq\-Num)
+\end{CompactItemize}

@@ -1,0 +1,116 @@
+\section{semaphore.h: semaphore routines}
+\label{group__semaphore}\index{semaphore.h: semaphore routines@{semaphore.h: semaphore routines}}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-Semaphore $\ast$ {\bf Semaphore}
+\item 
+typedef enum {\bf \_\-Semaphore\-Type} {\bf Semaphore\-Type}
+\end{CompactItemize}
+\subsection*{Enumerations}
+\begin{CompactItemize}
+\item 
+enum {\bf \_\-Semaphore\-Type} \{ {\bf Semaphore\-Type\-FIFO}, 
+{\bf Semaphore\-Type\-Priority}
+ \}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf semaphore\-Create} ({\bf Semaphore} $\ast$semaphore, {\bf Semaphore\-Type} type)
+\item 
+{\bf Error\-Code} {\bf semaphore\-Up} ({\bf Semaphore} semaphore)
+\item 
+{\bf Error\-Code} {\bf semaphore\-Down} ({\bf Semaphore} semaphore, {\bf Timeout} timeout)
+\item 
+{\bf Error\-Code} {\bf semaphore\-Destroy} ({\bf Semaphore} $\ast$semaphore)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ Defines interfaces for semaphores 160 
+
+\subsection{Typedef Documentation}
+\index{semaphore@{semaphore}!Semaphore@{Semaphore}}
+\index{Semaphore@{Semaphore}!semaphore@{semaphore}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct \_\-Semaphore$\ast$ {\bf Semaphore}}\label{group__semaphore_a0}
+
+
+
+
+Definition at line 17 of file semaphore.h.\index{semaphore@{semaphore}!SemaphoreType@{SemaphoreType}}
+\index{SemaphoreType@{SemaphoreType}!semaphore@{semaphore}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef enum {\bf \_\-Semaphore\-Type}  {\bf Semaphore\-Type}}\label{group__semaphore_a1}
+
+
+
+
+\subsection{Enumeration Type Documentation}
+\index{semaphore@{semaphore}!_SemaphoreType@{\_\-SemaphoreType}}
+\index{_SemaphoreType@{\_\-SemaphoreType}!semaphore@{semaphore}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}enum {\bf \_\-Semaphore\-Type}}\label{group__semaphore_a6}
+
+
+\begin{Desc}
+\item[Enumeration values: ]\par
+\begin{description}
+\index{SemaphoreTypeFIFO@{SemaphoreTypeFIFO}!semaphore@{semaphore}}\index{semaphore@{semaphore}!SemaphoreTypeFIFO@{SemaphoreTypeFIFO}}\item[{\em 
+{\em Semaphore\-Type\-FIFO}\label{group__semaphore_a6a2}
+}]\index{SemaphoreTypePriority@{SemaphoreTypePriority}!semaphore@{semaphore}}\index{semaphore@{semaphore}!SemaphoreTypePriority@{SemaphoreTypePriority}}\item[{\em 
+{\em Semaphore\-Type\-Priority}\label{group__semaphore_a6a3}
+}]\end{description}
+\end{Desc}
+
+
+
+Definition at line 19 of file semaphore.h.
+
+\subsection{Function Documentation}
+\index{semaphore@{semaphore}!semaphoreCreate@{semaphoreCreate}}
+\index{semaphoreCreate@{semaphoreCreate}!semaphore@{semaphore}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} semaphore\-Create ({\bf Semaphore} $\ast$ {\em semaphore}, {\bf Semaphore\-Type} {\em type})}\label{group__semaphore_a2}
+
+
+Create a new semaphore, initially at count 0
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em semaphore}]The semaphore to create \item[{\em type}]The type of semaphore to create \end{description}
+\end{Desc}
+\index{semaphore@{semaphore}!semaphoreDestroy@{semaphoreDestroy}}
+\index{semaphoreDestroy@{semaphoreDestroy}!semaphore@{semaphore}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} semaphore\-Destroy ({\bf Semaphore} $\ast$ {\em semaphore})}\label{group__semaphore_a5}
+
+
+Destroy a semaphore
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em semaphore}]The semaphore to destroy \end{description}
+\end{Desc}
+\index{semaphore@{semaphore}!semaphoreDown@{semaphoreDown}}
+\index{semaphoreDown@{semaphoreDown}!semaphore@{semaphore}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} semaphore\-Down ({\bf Semaphore} {\em semaphore}, {\bf Timeout} {\em timeout})}\label{group__semaphore_a4}
+
+
+Decrement the semaphore count
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em semaphore}]The semaphore whose count will be decremented \item[{\em timeout}]The ammount of time this function will wait to succeed if the count is already 0 \end{description}
+\end{Desc}
+\index{semaphore@{semaphore}!semaphoreUp@{semaphoreUp}}
+\index{semaphoreUp@{semaphoreUp}!semaphore@{semaphore}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} semaphore\-Up ({\bf Semaphore} {\em semaphore})}\label{group__semaphore_a3}
+
+
+Increment the semaphore count
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em semaphore}]The semaphore whose count will be incremented \end{description}
+\end{Desc}

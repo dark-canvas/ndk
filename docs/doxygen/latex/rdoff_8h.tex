@@ -1,0 +1,104 @@
+\section{rdoff.h File Reference}
+\label{rdoff_8h}\index{rdoff.h@{rdoff.h}}
+{\tt \#include $<$types.h$>$}\par
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf BSSRec}
+\item 
+struct {\bf DLLRec}
+\item 
+struct {\bf Export\-Rec}
+\item 
+struct {\bf Generic\-Rec}
+\item 
+struct {\bf Import\-Rec}
+\item 
+struct {\bf memorybuffer}
+\item 
+struct {\bf Mod\-Rec}
+\item 
+struct {\bf rdf\_\-headerbuf}
+\item 
+struct {\bf RDFFile\-Info}
+\item 
+union {\bf RDFHeader\-Rec}
+\item 
+struct {\bf Reloc\-Rec}
+\item 
+struct {\bf Segment\-Header\-Rec}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf \_\-RDOFF\_\-H}\ \char`\"{}RDOFF2 support routines v0.3\char`\"{}
+\item 
+\#define {\bf RDF\_\-MAXSEGS}\ 64
+\item 
+\#define {\bf SYM\_\-DATA}\ 0x01
+\item 
+\#define {\bf SYM\_\-FUNCTION}\ 0x02
+\item 
+\#define {\bf SYM\_\-GLOBAL}\ 0x04
+\item 
+\#define {\bf BUF\_\-BLOCK\_\-LEN}\ 4088
+\item 
+\#define {\bf RDOFF\_\-CODE}\ 0
+\item 
+\#define {\bf RDOFF\_\-DATA}\ 1
+\item 
+\#define {\bf RDOFF\_\-HEADER}\ -1
+\item 
+\#define {\bf RDOFF\_\-RELATIVEMASK}\ 64
+\item 
+\#define {\bf RDOFF\_\-SEGMENTMASK}\ 63
+\end{CompactItemize}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef unsigned char {\bf byte}
+\item 
+typedef {\bf RDFHeader\-Rec} {\bf rdfheaderrec}
+\item 
+typedef {\bf RDFFile\-Info} {\bf rdffile}
+\item 
+typedef {\bf memorybuffer} {\bf memorybuffer}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+char $\ast$ {\bf strdup} (const char $\ast$)
+\item 
+{\bf uint16} {\bf translateshort} ({\bf uint16} in)
+\item 
+long {\bf translatelong} (long in)
+\item 
+int {\bf rdfopen} ({\bf rdffile} $\ast$f, const char $\ast$name)
+\item 
+int {\bf rdfclose} ({\bf rdffile} $\ast$f)
+\item 
+int {\bf rdffindsegment} ({\bf rdffile} $\ast$f, int segno)
+\item 
+int {\bf rdfloadseg} ({\bf rdffile} $\ast$f, int segment, void $\ast$buffer)
+\item 
+{\bf rdfheaderrec} $\ast$ {\bf rdfgetheaderrec} ({\bf rdffile} $\ast$f)
+\item 
+void {\bf rdfheaderrewind} ({\bf rdffile} $\ast$f)
+\item 
+void {\bf rdfperror} (const char $\ast$app, const char $\ast$name)
+\item 
+{\bf rdf\_\-headerbuf} $\ast$ {\bf rdfnewheader} (void)
+\item 
+int {\bf rdfaddheader} ({\bf rdf\_\-headerbuf} $\ast$h, {\bf rdfheaderrec} $\ast$r)
+\item 
+int {\bf rdfaddsegment} ({\bf rdf\_\-headerbuf} $\ast$h, long seglength)
+\item 
+void {\bf rdfdoneheader} ({\bf rdf\_\-headerbuf} $\ast$h)
+\item 
+int {\bf membuflength} ({\bf memorybuffer} $\ast$b)
+\end{CompactItemize}
+\subsection*{Variables}
+\begin{CompactItemize}
+\item 
+int {\bf rdf\_\-errno}
+\end{CompactItemize}

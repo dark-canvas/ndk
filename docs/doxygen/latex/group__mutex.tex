@@ -1,0 +1,108 @@
+\section{mutex.h: mutex routines}
+\label{group__mutex}\index{mutex.h: mutex routines@{mutex.h: mutex routines}}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-Mutex $\ast$ {\bf Mutex}
+\item 
+typedef enum {\bf \_\-Mutex\-Type} {\bf Mutex\-Type}
+\end{CompactItemize}
+\subsection*{Enumerations}
+\begin{CompactItemize}
+\item 
+enum {\bf \_\-Mutex\-Type} \{ {\bf Mutex\-Type\-Recursive}, 
+{\bf Mutex\-Type\-Non\-Recursive}
+ \}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf mutex\-Create} ({\bf Mutex} $\ast$mutex, {\bf Mutex\-Type} type)
+\item 
+{\bf Error\-Code} {\bf mutex\-Lock} ({\bf Mutex} mutex, {\bf Timeout} timeout)
+\item 
+{\bf Error\-Code} {\bf mutex\-Unlock} ({\bf Mutex} mutex)
+\item 
+{\bf Error\-Code} {\bf mutex\-Destroy} ({\bf Mutex} $\ast$mutex)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ Defines interfaces for implementing mutual exclusion 160 
+
+\subsection{Typedef Documentation}
+\index{mutex@{mutex}!Mutex@{Mutex}}
+\index{Mutex@{Mutex}!mutex@{mutex}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct \_\-Mutex$\ast$ {\bf Mutex}}\label{group__mutex_a0}
+
+
+
+
+Definition at line 20 of file mutex.h.\index{mutex@{mutex}!MutexType@{MutexType}}
+\index{MutexType@{MutexType}!mutex@{mutex}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef enum {\bf \_\-Mutex\-Type}  {\bf Mutex\-Type}}\label{group__mutex_a1}
+
+
+
+
+\subsection{Enumeration Type Documentation}
+\index{mutex@{mutex}!_MutexType@{\_\-MutexType}}
+\index{_MutexType@{\_\-MutexType}!mutex@{mutex}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}enum {\bf \_\-Mutex\-Type}}\label{group__mutex_a6}
+
+
+\begin{Desc}
+\item[Enumeration values: ]\par
+\begin{description}
+\index{MutexTypeRecursive@{MutexTypeRecursive}!mutex@{mutex}}\index{mutex@{mutex}!MutexTypeRecursive@{MutexTypeRecursive}}\item[{\em 
+{\em Mutex\-Type\-Recursive}\label{group__mutex_a6a2}
+}]\index{MutexTypeNonRecursive@{MutexTypeNonRecursive}!mutex@{mutex}}\index{mutex@{mutex}!MutexTypeNonRecursive@{MutexTypeNonRecursive}}\item[{\em 
+{\em Mutex\-Type\-Non\-Recursive}\label{group__mutex_a6a3}
+}]\end{description}
+\end{Desc}
+
+
+
+Definition at line 22 of file mutex.h.
+
+\subsection{Function Documentation}
+\index{mutex@{mutex}!mutexCreate@{mutexCreate}}
+\index{mutexCreate@{mutexCreate}!mutex@{mutex}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} mutex\-Create ({\bf Mutex} $\ast$ {\em mutex}, {\bf Mutex\-Type} {\em type})}\label{group__mutex_a2}
+
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em mutex}]Pointer to a mutex handle, which will contain a valid mutex upon completion. \item[{\em type}]The type of mutex to be created \end{description}
+\end{Desc}
+\index{mutex@{mutex}!mutexDestroy@{mutexDestroy}}
+\index{mutexDestroy@{mutexDestroy}!mutex@{mutex}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} mutex\-Destroy ({\bf Mutex} $\ast$ {\em mutex})}\label{group__mutex_a5}
+
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em mutex}]The mutex to destroy \end{description}
+\end{Desc}
+\index{mutex@{mutex}!mutexLock@{mutexLock}}
+\index{mutexLock@{mutexLock}!mutex@{mutex}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} mutex\-Lock ({\bf Mutex} {\em mutex}, {\bf Timeout} {\em timeout})}\label{group__mutex_a3}
+
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em mutex}]The mutex to lock \item[{\em timeout}]The time to wait for the mutex to be available for locking. \end{description}
+\end{Desc}
+\index{mutex@{mutex}!mutexUnlock@{mutexUnlock}}
+\index{mutexUnlock@{mutexUnlock}!mutex@{mutex}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} mutex\-Unlock ({\bf Mutex} {\em mutex})}\label{group__mutex_a4}
+
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em mutex}]The mutex to unlock \end{description}
+\end{Desc}

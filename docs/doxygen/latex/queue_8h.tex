@@ -1,0 +1,24 @@
+\section{queue.h File Reference}
+\label{queue_8h}\index{queue.h@{queue.h}}
+{\tt \#include $<$error\-Codes.h$>$}\par
+{\tt \#include $<$types.h$>$}\par
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-Queue $\ast$ {\bf Queue}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf queue\-Create} ({\bf Queue} $\ast$q, {\bf uint32} size)
+\item 
+{\bf Error\-Code} {\bf queue\-Add} ({\bf Queue} q, {\bf Pointer} item)
+\item 
+{\bf Error\-Code} {\bf queue\-Get} ({\bf Queue} q, {\bf Pointer} $\ast$item)
+\item 
+{\bf Error\-Code} {\bf queue\-Get\-Size} ({\bf Queue} q, {\bf uint32} $\ast$size)
+\item 
+{\bf Error\-Code} {\bf queue\-Get\-Remaining} ({\bf Queue} q, {\bf uint32} $\ast$rem)
+\item 
+{\bf Error\-Code} {\bf queue\-Destroy} ({\bf Queue} $\ast$q)
+\end{CompactItemize}

@@ -1,0 +1,48 @@
+\section{task.h File Reference}
+\label{task_8h}\index{task.h@{task.h}}
+{\tt \#include \char`\"{}ndk.h\char`\"{}}\par
+{\tt \#include \char`\"{}gdt.h\char`\"{}}\par
+{\tt \#include \char`\"{}idt.h\char`\"{}}\par
+{\tt \#include \char`\"{}pager.h\char`\"{}}\par
+{\tt \#include \char`\"{}array.h\char`\"{}}\par
+{\tt \#include \char`\"{}descgate.h\char`\"{}}\par
+{\tt \#include $<$error\-Codes.h$>$}\par
+{\tt \#include $<$types.h$>$}\par
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef enum {\bf \_\-Task\-Type} {\bf Task\-Type}
+\item 
+typedef enum {\bf \_\-Task\-State} {\bf Task\-State}
+\item 
+typedef \_\-Task $\ast$ {\bf Task}
+\end{CompactItemize}
+\subsection*{Enumerations}
+\begin{CompactItemize}
+\item 
+enum {\bf \_\-Task\-Type} \{ {\bf Task\-Type\-OS} =  0, 
+{\bf Task\-Type\-User}
+ \}
+\item 
+enum {\bf \_\-Task\-State} \{ {\bf Task\-State\-Dead}, 
+{\bf Task\-State\-Alive}, 
+{\bf Task\-State\-Waiting}
+ \}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf task\-Create} ({\bf Task} $\ast$task, void($\ast$entry)(void $\ast$), void $\ast$argument, {\bf Task\-Type} type, {\bf uint32} stack\-Size, {\bf uint8} priority)
+\item 
+{\bf Error\-Code} {\bf task\-Delete} ({\bf Task} $\ast$task)
+\item 
+{\bf Error\-Code} {\bf task\-Get\-Current} ({\bf Task} $\ast$task)
+\item 
+{\bf Error\-Code} {\bf task\-Get\-State} ({\bf Task} task, {\bf Task\-State} $\ast$state)
+\item 
+{\bf Error\-Code} {\bf task\-First} ({\bf Task} $\ast$task)
+\item 
+{\bf Error\-Code} {\bf task\-Next} ({\bf Task} current, {\bf Task} $\ast$next)
+\item 
+{\bf Error\-Code} {\bf task\-Delay} ({\bf uint32} ms)
+\end{CompactItemize}

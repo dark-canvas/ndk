@@ -1,0 +1,74 @@
+\section{descgate.h File Reference}
+\label{descgate_8h}\index{descgate.h@{descgate.h}}
+{\tt \#include \char`\"{}array.h\char`\"{}}\par
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf \_\-Descriptor}
+\item 
+struct {\bf \_\-Gate}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf D\_\-LDT}\ 0x200
+\item 
+\#define {\bf D\_\-TASK}\ 0x500
+\item 
+\#define {\bf D\_\-TSS}\ 0x900
+\item 
+\#define {\bf D\_\-CALL}\ 0x0C00
+\item 
+\#define {\bf D\_\-INT}\ 0x0E00
+\item 
+\#define {\bf D\_\-TRAP}\ 0x0F00
+\item 
+\#define {\bf D\_\-DATA}\ 0x1000
+\item 
+\#define {\bf D\_\-CODE}\ 0x1800
+\item 
+\#define {\bf D\_\-DPL3}\ 0x6000
+\item 
+\#define {\bf D\_\-DPL2}\ 0x4000
+\item 
+\#define {\bf D\_\-DPL1}\ 0x2000
+\item 
+\#define {\bf D\_\-PRESENT}\ 0x8000
+\item 
+\#define {\bf D\_\-NOT\_\-PRESENT}\ 0x8000
+\item 
+\#define {\bf D\_\-ACC}\ 0x100
+\item 
+\#define {\bf D\_\-WRITE}\ 0x200
+\item 
+\#define {\bf D\_\-READ}\ 0x200
+\item 
+\#define {\bf D\_\-BUSY}\ 0x200
+\item 
+\#define {\bf D\_\-EXDOWN}\ 0x400
+\item 
+\#define {\bf D\_\-CONFORM}\ 0x400
+\item 
+\#define {\bf D\_\-BIG}\ 0x40
+\item 
+\#define {\bf D\_\-BIG\_\-LIM}\ 0x80
+\end{CompactItemize}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef {\bf \_\-Descriptor} {\bf Descriptor}
+\item 
+typedef {\bf \_\-Gate} {\bf Gate}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf create\-Descriptor} ({\bf Array} $\ast$table, short desc\_\-num, long base, long limit, long control)
+\item 
+void {\bf create\-Gate} ({\bf Array} $\ast$table, short gate\_\-num, long offset, short selector, long control)
+\end{CompactItemize}
+\subsection*{Variables}
+\begin{CompactItemize}
+\item 
+{\bf \_\-Descriptor} {\bf packed}
+\end{CompactItemize}

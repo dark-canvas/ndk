@@ -1,0 +1,8 @@
+This directory contians the files necessary to create a backend 
+to LCC using Nasm, producing RDOFF2 objects.  All I've really done 
+is taken the Nasm backend from the nasm distributions and hacked 
+it to produce RDOFF2 objects rather than ELF or COFF, and added 
+in my NDK specific objects to the link line.
+
+dcipher / neuraldk
+      neuraldk.org

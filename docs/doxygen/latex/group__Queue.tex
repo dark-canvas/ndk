@@ -1,0 +1,68 @@
+\section{queue.h: Abstract queue class}
+\label{group__Queue}\index{queue.h: Abstract queue class@{queue.h: Abstract queue class}}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-Queue $\ast$ {\bf Queue}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf queue\-Create} ({\bf Queue} $\ast$q, {\bf uint32} size)
+\item 
+{\bf Error\-Code} {\bf queue\-Add} ({\bf Queue} q, {\bf Pointer} item)
+\item 
+{\bf Error\-Code} {\bf queue\-Get} ({\bf Queue} q, {\bf Pointer} $\ast$item)
+\item 
+{\bf Error\-Code} {\bf queue\-Get\-Size} ({\bf Queue} q, {\bf uint32} $\ast$size)
+\item 
+{\bf Error\-Code} {\bf queue\-Get\-Remaining} ({\bf Queue} q, {\bf uint32} $\ast$rem)
+\item 
+{\bf Error\-Code} {\bf queue\-Destroy} ({\bf Queue} $\ast$q)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ 160$\ast$ This file defines a interface for working with simple queues 160 
+
+\subsection{Typedef Documentation}
+\index{Queue@{Queue}!Queue@{Queue}}
+\index{Queue@{Queue}!Queue@{Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct \_\-Queue$\ast$ {\bf Queue}}\label{group__Queue_a0}
+
+
+
+
+Definition at line 24 of file queue.h.
+
+\subsection{Function Documentation}
+\index{Queue@{Queue}!queueAdd@{queueAdd}}
+\index{queueAdd@{queueAdd}!Queue@{Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} queue\-Add ({\bf Queue} {\em q}, {\bf Pointer} {\em item})}\label{group__Queue_a2}
+
+
+\index{Queue@{Queue}!queueCreate@{queueCreate}}
+\index{queueCreate@{queueCreate}!Queue@{Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} queue\-Create ({\bf Queue} $\ast$ {\em q}, {\bf uint32} {\em size})}\label{group__Queue_a1}
+
+
+\index{Queue@{Queue}!queueDestroy@{queueDestroy}}
+\index{queueDestroy@{queueDestroy}!Queue@{Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} queue\-Destroy ({\bf Queue} $\ast$ {\em q})}\label{group__Queue_a6}
+
+
+\index{Queue@{Queue}!queueGet@{queueGet}}
+\index{queueGet@{queueGet}!Queue@{Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} queue\-Get ({\bf Queue} {\em q}, {\bf Pointer} $\ast$ {\em item})}\label{group__Queue_a3}
+
+
+\index{Queue@{Queue}!queueGetRemaining@{queueGetRemaining}}
+\index{queueGetRemaining@{queueGetRemaining}!Queue@{Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} queue\-Get\-Remaining ({\bf Queue} {\em q}, {\bf uint32} $\ast$ {\em rem})}\label{group__Queue_a5}
+
+
+\index{Queue@{Queue}!queueGetSize@{queueGetSize}}
+\index{queueGetSize@{queueGetSize}!Queue@{Queue}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} queue\-Get\-Size ({\bf Queue} {\em q}, {\bf uint32} $\ast$ {\em size})}\label{group__Queue_a4}
+
+

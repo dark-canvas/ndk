@@ -1,0 +1,29 @@
+\section{mutex.h File Reference}
+\label{mutex_8h}\index{mutex.h@{mutex.h}}
+{\tt \#include $<$error\-Codes.h$>$}\par
+{\tt \#include $<$types.h$>$}\par
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-Mutex $\ast$ {\bf Mutex}
+\item 
+typedef enum {\bf \_\-Mutex\-Type} {\bf Mutex\-Type}
+\end{CompactItemize}
+\subsection*{Enumerations}
+\begin{CompactItemize}
+\item 
+enum {\bf \_\-Mutex\-Type} \{ {\bf Mutex\-Type\-Recursive}, 
+{\bf Mutex\-Type\-Non\-Recursive}
+ \}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf mutex\-Create} ({\bf Mutex} $\ast$mutex, {\bf Mutex\-Type} type)
+\item 
+{\bf Error\-Code} {\bf mutex\-Lock} ({\bf Mutex} mutex, {\bf Timeout} timeout)
+\item 
+{\bf Error\-Code} {\bf mutex\-Unlock} ({\bf Mutex} mutex)
+\item 
+{\bf Error\-Code} {\bf mutex\-Destroy} ({\bf Mutex} $\ast$mutex)
+\end{CompactItemize}

@@ -1,0 +1,120 @@
+\section{multiboot.h: IDT functions}
+\label{group__multiboot}\index{multiboot.h: IDT functions@{multiboot.h: IDT functions}}
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf aout\_\-symbol\_\-table}
+\item 
+struct {\bf elf\_\-section\_\-header\_\-table}
+\item 
+struct {\bf memory\_\-map}
+\item 
+struct {\bf module}
+\item 
+struct {\bf multiboot\_\-header}
+\item 
+struct {\bf multiboot\_\-info}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf MULTIBOOT\_\-HEADER\_\-MAGIC}\ 0x1BADB002
+\item 
+\#define {\bf MULTIBOOT\_\-HEADER\_\-FLAGS}\ 0x00010003
+\item 
+\#define {\bf MULTIBOOT\_\-BOOTLOADER\_\-MAGIC}\ 0x2BADB002
+\item 
+\#define {\bf STACK\_\-SIZE}\ 0x4000
+\item 
+\#define {\bf EXT\_\-C}(sym)\ sym
+\end{CompactItemize}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef {\bf multiboot\_\-header} {\bf packed}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf multiboot\-Init} (unsigned long magic, unsigned long addr)
+\item 
+void {\bf mb\_\-main} (unsigned long magic, unsigned long addr)
+\end{CompactItemize}
+\subsection*{Variables}
+\begin{CompactItemize}
+\item 
+multiboot\_\-info\_\-t $\ast$ {\bf multiboot\-Info}
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ Contains code for multiboot/grub startup 160 
+
+\subsection{Define Documentation}
+\index{multiboot@{multiboot}!EXT_C@{EXT\_\-C}}
+\index{EXT_C@{EXT\_\-C}!multiboot@{multiboot}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define EXT\_\-C(sym)\ sym}\label{group__multiboot_a8}
+
+
+
+
+Definition at line 67 of file multiboot.h.\index{multiboot@{multiboot}!MULTIBOOT_BOOTLOADER_MAGIC@{MULTIBOOT\_\-BOOTLOADER\_\-MAGIC}}
+\index{MULTIBOOT_BOOTLOADER_MAGIC@{MULTIBOOT\_\-BOOTLOADER\_\-MAGIC}!multiboot@{multiboot}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define MULTIBOOT\_\-BOOTLOADER\_\-MAGIC\ 0x2BADB002}\label{group__multiboot_a6}
+
+
+
+
+Definition at line 58 of file multiboot.h.\index{multiboot@{multiboot}!MULTIBOOT_HEADER_FLAGS@{MULTIBOOT\_\-HEADER\_\-FLAGS}}
+\index{MULTIBOOT_HEADER_FLAGS@{MULTIBOOT\_\-HEADER\_\-FLAGS}!multiboot@{multiboot}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define MULTIBOOT\_\-HEADER\_\-FLAGS\ 0x00010003}\label{group__multiboot_a5}
+
+
+
+
+Definition at line 54 of file multiboot.h.\index{multiboot@{multiboot}!MULTIBOOT_HEADER_MAGIC@{MULTIBOOT\_\-HEADER\_\-MAGIC}}
+\index{MULTIBOOT_HEADER_MAGIC@{MULTIBOOT\_\-HEADER\_\-MAGIC}!multiboot@{multiboot}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define MULTIBOOT\_\-HEADER\_\-MAGIC\ 0x1BADB002}\label{group__multiboot_a4}
+
+
+
+
+Definition at line 48 of file multiboot.h.\index{multiboot@{multiboot}!STACK_SIZE@{STACK\_\-SIZE}}
+\index{STACK_SIZE@{STACK\_\-SIZE}!multiboot@{multiboot}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define STACK\_\-SIZE\ 0x4000}\label{group__multiboot_a7}
+
+
+
+
+Definition at line 61 of file multiboot.h.
+
+\subsection{Typedef Documentation}
+\index{multiboot@{multiboot}!packed@{packed}}
+\index{packed@{packed}!multiboot@{multiboot}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef struct {\bf memory\_\-map} {\bf packed}}\label{group__multiboot_a0}
+
+
+
+
+\subsection{Function Documentation}
+\index{multiboot@{multiboot}!mb_main@{mb\_\-main}}
+\index{mb_main@{mb\_\-main}!multiboot@{multiboot}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void mb\_\-main (unsigned long {\em magic}, unsigned long {\em addr})}\label{group__multiboot_a3}
+
+
+\index{multiboot@{multiboot}!multibootInit@{multibootInit}}
+\index{multibootInit@{multibootInit}!multiboot@{multiboot}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void multiboot\-Init (unsigned long {\em magic}, unsigned long {\em addr})}\label{group__multiboot_a2}
+
+
+
+
+\subsection{Variable Documentation}
+\index{multiboot@{multiboot}!multibootInfo@{multibootInfo}}
+\index{multibootInfo@{multibootInfo}!multiboot@{multiboot}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}multiboot\_\-info\_\-t$\ast$ {\bf multiboot\-Info}}\label{group__multiboot_a1}
+
+
+
+
+Definition at line 146 of file multiboot.h.

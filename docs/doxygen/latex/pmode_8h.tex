@@ -1,0 +1,44 @@
+\section{pmode.h File Reference}
+\label{pmode_8h}\index{pmode.h@{pmode.h}}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf SEL\_\-P0\_\-DATA}\ (0x08)
+\item 
+\#define {\bf SEL\_\-P0\_\-CODE}\ (0x10)
+\item 
+\#define {\bf SEL\_\-P0\_\-STACK}\ (0x18)
+\item 
+\#define {\bf SEL\_\-P3\_\-DATA}\ (0x20)
+\item 
+\#define {\bf SEL\_\-P3\_\-CODE}\ (0x28)
+\item 
+\#define {\bf SEL\_\-P3\_\-STACK}\ (0x30)
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf jump\-To\-TSS} (short sel)
+\item 
+void {\bf load\-Task\-Reg} (short sel)
+\item 
+void {\bf invalidate\-Page} (long phys\-Addr)
+\item 
+void {\bf set\-CR0} (long CR0)
+\item 
+void {\bf set\-CR2} (long CR2)
+\item 
+void {\bf set\-CR3} (long CR3)
+\item 
+long {\bf get\-CR0} (void)
+\item 
+long {\bf get\-CR2} (void)
+\item 
+long {\bf get\-CR3} (void)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$ Functions for handling Intel protected mode 160
+
+Definition in file {\bf pmode.h}.

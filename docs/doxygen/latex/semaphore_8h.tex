@@ -1,0 +1,27 @@
+\section{semaphore.h File Reference}
+\label{semaphore_8h}\index{semaphore.h@{semaphore.h}}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-Semaphore $\ast$ {\bf Semaphore}
+\item 
+typedef enum {\bf \_\-Semaphore\-Type} {\bf Semaphore\-Type}
+\end{CompactItemize}
+\subsection*{Enumerations}
+\begin{CompactItemize}
+\item 
+enum {\bf \_\-Semaphore\-Type} \{ {\bf Semaphore\-Type\-FIFO}, 
+{\bf Semaphore\-Type\-Priority}
+ \}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf semaphore\-Create} ({\bf Semaphore} $\ast$semaphore, {\bf Semaphore\-Type} type)
+\item 
+{\bf Error\-Code} {\bf semaphore\-Up} ({\bf Semaphore} semaphore)
+\item 
+{\bf Error\-Code} {\bf semaphore\-Down} ({\bf Semaphore} semaphore, {\bf Timeout} timeout)
+\item 
+{\bf Error\-Code} {\bf semaphore\-Destroy} ({\bf Semaphore} $\ast$semaphore)
+\end{CompactItemize}

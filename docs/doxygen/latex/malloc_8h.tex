@@ -1,0 +1,204 @@
+\section{malloc.h File Reference}
+\label{malloc_8h}\index{malloc.h@{malloc.h}}
+{\tt \#include $<$stddef.h$>$}\par
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf mallinfo}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf M\_\-MXFAST}\ 1
+\item 
+\#define {\bf M\_\-TRIM\_\-THRESHOLD}\ -1
+\item 
+\#define {\bf M\_\-TOP\_\-PAD}\ -2
+\item 
+\#define {\bf M\_\-MMAP\_\-THRESHOLD}\ -3
+\item 
+\#define {\bf M\_\-MMAP\_\-MAX}\ -4
+\item 
+\#define {\bf M\_\-NLBLKS}\ 2
+\item 
+\#define {\bf M\_\-GRAIN}\ 3
+\item 
+\#define {\bf M\_\-KEEP}\ 4
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void $\ast$ {\bf malloc} ({\bf size\_\-t})
+\item 
+void {\bf free} (void $\ast$)
+\item 
+void $\ast$ {\bf calloc} ({\bf size\_\-t}, {\bf size\_\-t})
+\item 
+void $\ast$ {\bf realloc} (void $\ast$, {\bf size\_\-t})
+\item 
+void $\ast$ {\bf memalign} ({\bf size\_\-t}, {\bf size\_\-t})
+\item 
+void $\ast$ {\bf valloc} ({\bf size\_\-t})
+\item 
+void $\ast$$\ast$ {\bf independent\_\-calloc} ({\bf size\_\-t}, {\bf size\_\-t}, void $\ast$$\ast$)
+\item 
+void $\ast$$\ast$ {\bf independent\_\-comalloc} ({\bf size\_\-t}, {\bf size\_\-t} $\ast$, void $\ast$$\ast$)
+\item 
+void $\ast$ {\bf pvalloc} ({\bf size\_\-t})
+\item 
+void {\bf cfree} (void $\ast$)
+\item 
+int {\bf malloc\_\-trim} ({\bf size\_\-t})
+\item 
+{\bf size\_\-t} {\bf malloc\_\-usable\_\-size} (void $\ast$)
+\item 
+void {\bf malloc\_\-stats} ()
+\item 
+{\bf mallinfo} {\bf mallinfo} (void)
+\item 
+int {\bf mallopt} (int, int)
+\item 
+void $\ast$ {\bf alloca} ({\bf size\_\-t})
+\end{CompactItemize}
+
+
+\subsection{Define Documentation}
+\index{malloc.h@{malloc.h}!M_GRAIN@{M\_\-GRAIN}}
+\index{M_GRAIN@{M\_\-GRAIN}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-GRAIN\ 3}\label{malloc_8h_a6}
+
+
+
+
+Definition at line 661 of file malloc.h.\index{malloc.h@{malloc.h}!M_KEEP@{M\_\-KEEP}}
+\index{M_KEEP@{M\_\-KEEP}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-KEEP\ 4}\label{malloc_8h_a7}
+
+
+
+
+Definition at line 664 of file malloc.h.\index{malloc.h@{malloc.h}!M_MMAP_MAX@{M\_\-MMAP\_\-MAX}}
+\index{M_MMAP_MAX@{M\_\-MMAP\_\-MAX}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-MMAP\_\-MAX\ -4}\label{malloc_8h_a4}
+
+
+
+
+Definition at line 652 of file malloc.h.\index{malloc.h@{malloc.h}!M_MMAP_THRESHOLD@{M\_\-MMAP\_\-THRESHOLD}}
+\index{M_MMAP_THRESHOLD@{M\_\-MMAP\_\-THRESHOLD}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-MMAP\_\-THRESHOLD\ -3}\label{malloc_8h_a3}
+
+
+
+
+Definition at line 637 of file malloc.h.\index{malloc.h@{malloc.h}!M_MXFAST@{M\_\-MXFAST}}
+\index{M_MXFAST@{M\_\-MXFAST}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-MXFAST\ 1}\label{malloc_8h_a0}
+
+
+
+
+Definition at line 503 of file malloc.h.\index{malloc.h@{malloc.h}!M_NLBLKS@{M\_\-NLBLKS}}
+\index{M_NLBLKS@{M\_\-NLBLKS}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-NLBLKS\ 2}\label{malloc_8h_a5}
+
+
+
+
+Definition at line 658 of file malloc.h.\index{malloc.h@{malloc.h}!M_TOP_PAD@{M\_\-TOP\_\-PAD}}
+\index{M_TOP_PAD@{M\_\-TOP\_\-PAD}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-TOP\_\-PAD\ -2}\label{malloc_8h_a2}
+
+
+
+
+Definition at line 596 of file malloc.h.\index{malloc.h@{malloc.h}!M_TRIM_THRESHOLD@{M\_\-TRIM\_\-THRESHOLD}}
+\index{M_TRIM_THRESHOLD@{M\_\-TRIM\_\-THRESHOLD}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define M\_\-TRIM\_\-THRESHOLD\ -1}\label{malloc_8h_a1}
+
+
+
+
+Definition at line 567 of file malloc.h.
+
+\subsection{Function Documentation}
+\index{malloc.h@{malloc.h}!alloca@{alloca}}
+\index{alloca@{alloca}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void$\ast$ alloca ({\bf size\_\-t})}\label{malloc_8h_a23}
+
+
+\index{malloc.h@{malloc.h}!calloc@{calloc}}
+\index{calloc@{calloc}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void$\ast$ calloc ({\bf size\_\-t}, {\bf size\_\-t})}\label{malloc_8h_a10}
+
+
+\index{malloc.h@{malloc.h}!cfree@{cfree}}
+\index{cfree@{cfree}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void cfree (void $\ast$)}\label{malloc_8h_a17}
+
+
+\index{malloc.h@{malloc.h}!free@{free}}
+\index{free@{free}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void free (void $\ast$)}\label{malloc_8h_a9}
+
+
+\index{malloc.h@{malloc.h}!independent_calloc@{independent\_\-calloc}}
+\index{independent_calloc@{independent\_\-calloc}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void$\ast$$\ast$ independent\_\-calloc ({\bf size\_\-t}, {\bf size\_\-t}, void $\ast$$\ast$)}\label{malloc_8h_a14}
+
+
+\index{malloc.h@{malloc.h}!independent_comalloc@{independent\_\-comalloc}}
+\index{independent_comalloc@{independent\_\-comalloc}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void$\ast$$\ast$ independent\_\-comalloc ({\bf size\_\-t}, {\bf size\_\-t} $\ast$, void $\ast$$\ast$)}\label{malloc_8h_a15}
+
+
+\index{malloc.h@{malloc.h}!mallinfo@{mallinfo}}
+\index{mallinfo@{mallinfo}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}struct {\bf mallinfo} {\bf mallinfo} (void)}\label{malloc_8h_a21}
+
+
+\index{malloc.h@{malloc.h}!malloc@{malloc}}
+\index{malloc@{malloc}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void$\ast$ malloc ({\bf size\_\-t})}\label{malloc_8h_a8}
+
+
+\index{malloc.h@{malloc.h}!malloc_stats@{malloc\_\-stats}}
+\index{malloc_stats@{malloc\_\-stats}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void malloc\_\-stats ()}\label{malloc_8h_a20}
+
+
+\index{malloc.h@{malloc.h}!malloc_trim@{malloc\_\-trim}}
+\index{malloc_trim@{malloc\_\-trim}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int malloc\_\-trim ({\bf size\_\-t})}\label{malloc_8h_a18}
+
+
+\index{malloc.h@{malloc.h}!malloc_usable_size@{malloc\_\-usable\_\-size}}
+\index{malloc_usable_size@{malloc\_\-usable\_\-size}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf size\_\-t} malloc\_\-usable\_\-size (void $\ast$)}\label{malloc_8h_a19}
+
+
+\index{malloc.h@{malloc.h}!mallopt@{mallopt}}
+\index{mallopt@{mallopt}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int mallopt (int, int)}\label{malloc_8h_a22}
+
+
+\index{malloc.h@{malloc.h}!memalign@{memalign}}
+\index{memalign@{memalign}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void$\ast$ memalign ({\bf size\_\-t}, {\bf size\_\-t})}\label{malloc_8h_a12}
+
+
+\index{malloc.h@{malloc.h}!pvalloc@{pvalloc}}
+\index{pvalloc@{pvalloc}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void$\ast$ pvalloc ({\bf size\_\-t})}\label{malloc_8h_a16}
+
+
+\index{malloc.h@{malloc.h}!realloc@{realloc}}
+\index{realloc@{realloc}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void$\ast$ realloc (void $\ast$, {\bf size\_\-t})}\label{malloc_8h_a11}
+
+
+\index{malloc.h@{malloc.h}!valloc@{valloc}}
+\index{valloc@{valloc}!malloc.h@{malloc.h}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void$\ast$ valloc ({\bf size\_\-t})}\label{malloc_8h_a13}
+
+

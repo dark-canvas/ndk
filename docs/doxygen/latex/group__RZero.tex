@@ -1,0 +1,108 @@
+\section{r\-Zero.h: r\-Zero modules}
+\label{group__RZero}\index{rZero.h: rZero modules@{rZero.h: rZero modules}}
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf r\-Zero\-Obj}
+\item 
+struct {\bf r\-Zero\-Segment}
+\item 
+struct {\bf r\-Zero\-Symbol\-Info}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf r\-Zero\-Parse} ({\bf r\-Zero\-Obj} $\ast$obj)
+\item 
+void {\bf r\-Zero\-Parse\-Header} ({\bf r\-Zero\-Obj} $\ast$obj)
+\item 
+void {\bf r\-Zero\-Parse\-Segments} ({\bf r\-Zero\-Obj} $\ast$obj)
+\item 
+void {\bf r\-Zero\-Clear\-Segments} (void)
+\item 
+int {\bf r\-Zero\-Find\-Symbol} (char $\ast$symbol, {\bf r\-Zero\-Symbol\-Info} $\ast$sym\-Info)
+\item 
+int {\bf r\-Zero\-Find\-Segment} (short segment, {\bf r\-Zero\-Symbol\-Info} $\ast$sym\-Info)
+\item 
+long volatile {\bf read\-Long} ({\bf r\-Zero\-Obj} $\ast$obj)
+\item 
+short volatile {\bf read\-Short} ({\bf r\-Zero\-Obj} $\ast$obj)
+\item 
+char volatile {\bf read\-Byte} ({\bf r\-Zero\-Obj} $\ast$obj)
+\end{CompactItemize}
+\subsection*{Variables}
+\begin{CompactItemize}
+\item 
+{\bf r\-Zero\-Symbol\-Info} {\bf r\-Zero\-Exports} [$\,$]
+\item 
+{\bf r\-Zero\-Symbol\-Info} {\bf r\-Zero\-Imports} [$\,$]
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ 160$\ast$ Functions for loading and linking r\-Zero modules into the kernel at run time 160 
+
+\subsection{Function Documentation}
+\index{RZero@{RZero}!readByte@{readByte}}
+\index{readByte@{readByte}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}char volatile read\-Byte ({\bf r\-Zero\-Obj} $\ast$ {\em obj})}\label{group__RZero_a10}
+
+
+\index{RZero@{RZero}!readLong@{readLong}}
+\index{readLong@{readLong}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}long volatile read\-Long ({\bf r\-Zero\-Obj} $\ast$ {\em obj})}\label{group__RZero_a8}
+
+
+\index{RZero@{RZero}!readShort@{readShort}}
+\index{readShort@{readShort}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}short volatile read\-Short ({\bf r\-Zero\-Obj} $\ast$ {\em obj})}\label{group__RZero_a9}
+
+
+\index{RZero@{RZero}!rZeroClearSegments@{rZeroClearSegments}}
+\index{rZeroClearSegments@{rZeroClearSegments}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void r\-Zero\-Clear\-Segments (void)}\label{group__RZero_a5}
+
+
+\index{RZero@{RZero}!rZeroFindSegment@{rZeroFindSegment}}
+\index{rZeroFindSegment@{rZeroFindSegment}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int r\-Zero\-Find\-Segment (short {\em segment}, {\bf r\-Zero\-Symbol\-Info} $\ast$ {\em sym\-Info})}\label{group__RZero_a7}
+
+
+\index{RZero@{RZero}!rZeroFindSymbol@{rZeroFindSymbol}}
+\index{rZeroFindSymbol@{rZeroFindSymbol}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}int r\-Zero\-Find\-Symbol (char $\ast$ {\em symbol}, {\bf r\-Zero\-Symbol\-Info} $\ast$ {\em sym\-Info})}\label{group__RZero_a6}
+
+
+\index{RZero@{RZero}!rZeroParse@{rZeroParse}}
+\index{rZeroParse@{rZeroParse}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void r\-Zero\-Parse ({\bf r\-Zero\-Obj} $\ast$ {\em obj})}\label{group__RZero_a2}
+
+
+\index{RZero@{RZero}!rZeroParseHeader@{rZeroParseHeader}}
+\index{rZeroParseHeader@{rZeroParseHeader}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void r\-Zero\-Parse\-Header ({\bf r\-Zero\-Obj} $\ast$ {\em obj})}\label{group__RZero_a3}
+
+
+\index{RZero@{RZero}!rZeroParseSegments@{rZeroParseSegments}}
+\index{rZeroParseSegments@{rZeroParseSegments}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}void r\-Zero\-Parse\-Segments ({\bf r\-Zero\-Obj} $\ast$ {\em obj})}\label{group__RZero_a4}
+
+
+
+
+\subsection{Variable Documentation}
+\index{RZero@{RZero}!rZeroExports@{rZeroExports}}
+\index{rZeroExports@{rZeroExports}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf r\-Zero\-Symbol\-Info} {\bf r\-Zero\-Exports}[$\,$]}\label{group__RZero_a0}
+
+
+
+
+Definition at line 58 of file r\-Zero.h.\index{RZero@{RZero}!rZeroImports@{rZeroImports}}
+\index{rZeroImports@{rZeroImports}!RZero@{RZero}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf r\-Zero\-Symbol\-Info} {\bf r\-Zero\-Imports}[$\,$]}\label{group__RZero_a1}
+
+
+
+
+Definition at line 59 of file r\-Zero.h.

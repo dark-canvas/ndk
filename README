@@ -1,0 +1,44 @@
+ndk - [ operating system ]
+
+---------------------------------------------------------------------
+/doc
+  Documentation, currently only in kWord format
+/lcc
+  Files necessary to create a Nasm/RDOFF2 backend for LCC
+/libc/include
+  Currently empty
+/libc/lib
+  ndkStart and ndkEnd objects, used by my lcc backend
+/src
+  microkernel source code
+/src/rZero
+  rZero modules source code
+/vmware
+  1.44MB floppy image (suitable for any virtual environment)
+  and a couple screenshots of ndk running under vmware.
+---------------------------------------------------------------------
+
+To compile:
+
+  # compile the kernel
+  cd $ROOTDIR/src
+  make
+
+  # compile the rZero modules (requires modified lcc)
+  # (haven't built a proper makefile for this yet!)
+  cd $ROOTDIR/src/rZero/splash
+  lmake.sh
+  mount floppy.img /mnt/floppy -o loop
+
+  # mount floppy image (ext2 format)
+  cd $ROOTDIR/vmware
+  mount floppy.img /mnt/floppy -o loop
+
+  # copy necessary files to floppy image
+  cp $ROOTDIR/src/test $ROOTDIR/src/rZero/splash/splash.rdf /mnt/floopy/boot/grub
+
+  # boot the floppy image (rawwrite/dd to a disk, or use a VM!)
+
+---------------------------------------------------------------------
+(c) 2002 dcipher / neuraldk
+           www.neuraldk.org

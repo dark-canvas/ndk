@@ -1,0 +1,40 @@
+\section{list.h File Reference}
+\label{list_8h}\index{list.h@{list.h}}
+{\tt \#include $<$error\-Codes.h$>$}\par
+{\tt \#include $<$types.h$>$}\par
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-List $\ast$ {\bf List}
+\item 
+typedef \_\-List\-Iterator $\ast$ {\bf List\-Iterator}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf list\-Create} ({\bf List} $\ast$list)
+\item 
+{\bf Error\-Code} {\bf list\-Delete} ({\bf List} $\ast$list)
+\item 
+{\bf Error\-Code} {\bf list\-Add\-Front} ({\bf List} list, void $\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Add\-Back} ({\bf List} list, void $\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Remove} ({\bf List} list, void $\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Get\-Length} ({\bf List} list, {\bf uint32} $\ast$length)
+\item 
+{\bf Error\-Code} {\bf list\-Get\-First} ({\bf List} list, void $\ast$$\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Get\-Last} ({\bf List} list, void $\ast$$\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Iterator\-Create} ({\bf List\-Iterator} $\ast$li, {\bf List} list)
+\item 
+{\bf Error\-Code} {\bf list\-Iterator\-Reset} ({\bf List\-Iterator} li)
+\item 
+{\bf Error\-Code} {\bf list\-Iterator\-Get\-Next} ({\bf List\-Iterator} li, void $\ast$$\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Iterator\-Get\-Previous} ({\bf List\-Iterator} li, void $\ast$$\ast$data)
+\item 
+{\bf Error\-Code} {\bf list\-Iterator\-Destroy} ({\bf List\-Iterator} $\ast$li)
+\end{CompactItemize}

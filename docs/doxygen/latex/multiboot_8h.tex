@@ -1,0 +1,48 @@
+\section{multiboot.h File Reference}
+\label{multiboot_8h}\index{multiboot.h@{multiboot.h}}
+{\tt \#include \char`\"{}console.h\char`\"{}}\par
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf aout\_\-symbol\_\-table}
+\item 
+struct {\bf elf\_\-section\_\-header\_\-table}
+\item 
+struct {\bf memory\_\-map}
+\item 
+struct {\bf module}
+\item 
+struct {\bf multiboot\_\-header}
+\item 
+struct {\bf multiboot\_\-info}
+\end{CompactItemize}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf MULTIBOOT\_\-HEADER\_\-MAGIC}\ 0x1BADB002
+\item 
+\#define {\bf MULTIBOOT\_\-HEADER\_\-FLAGS}\ 0x00010003
+\item 
+\#define {\bf MULTIBOOT\_\-BOOTLOADER\_\-MAGIC}\ 0x2BADB002
+\item 
+\#define {\bf STACK\_\-SIZE}\ 0x4000
+\item 
+\#define {\bf EXT\_\-C}(sym)\ sym
+\end{CompactItemize}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef {\bf multiboot\_\-header} {\bf packed}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf multiboot\-Init} (unsigned long magic, unsigned long addr)
+\item 
+void {\bf mb\_\-main} (unsigned long magic, unsigned long addr)
+\end{CompactItemize}
+\subsection*{Variables}
+\begin{CompactItemize}
+\item 
+multiboot\_\-info\_\-t $\ast$ {\bf multiboot\-Info}
+\end{CompactItemize}

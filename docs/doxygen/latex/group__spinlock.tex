@@ -1,0 +1,82 @@
+\section{spinlock.h: spinlock routines}
+\label{group__spinlock}\index{spinlock.h: spinlock routines@{spinlock.h: spinlock routines}}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef \_\-Spinlock $\ast$ {\bf Spinlock}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+{\bf Error\-Code} {\bf spinlock\-Create} ({\bf Spinlock} $\ast$spin)
+\item 
+{\bf Error\-Code} {\bf spinlock\-Delete} ({\bf Spinlock} $\ast$spin)
+\item 
+{\bf Error\-Code} {\bf spinlock\-Lock} ({\bf Spinlock} spin, {\bf Timeout} timeout)
+\item 
+{\bf Error\-Code} {\bf spinlock\-Unlock} ({\bf Spinlock} spin)
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ Defines interfaces for implementing mutual exclusion on multiprocess systems using spinlocks 160 
+
+\subsection{Typedef Documentation}
+\index{spinlock@{spinlock}!Spinlock@{Spinlock}}
+\index{Spinlock@{Spinlock}!spinlock@{spinlock}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef \_\-Spinlock$\ast$ {\bf Spinlock}}\label{group__spinlock_a0}
+
+
+
+
+Definition at line 18 of file spinlock.h.
+
+\subsection{Function Documentation}
+\index{spinlock@{spinlock}!spinlockCreate@{spinlockCreate}}
+\index{spinlockCreate@{spinlockCreate}!spinlock@{spinlock}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} spinlock\-Create ({\bf Spinlock} $\ast$ {\em spin})}\label{group__spinlock_a1}
+
+
+Create a spinlock
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em spin}]The spinlock to create \end{description}
+\end{Desc}
+\index{spinlock@{spinlock}!spinlockDelete@{spinlockDelete}}
+\index{spinlockDelete@{spinlockDelete}!spinlock@{spinlock}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} spinlock\-Delete ({\bf Spinlock} $\ast$ {\em spin})}\label{group__spinlock_a2}
+
+
+Destroy a spinlock
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em spin}]The spinlock to delete \end{description}
+\end{Desc}
+\index{spinlock@{spinlock}!spinlockLock@{spinlockLock}}
+\index{spinlockLock@{spinlockLock}!spinlock@{spinlock}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} spinlock\-Lock ({\bf Spinlock} {\em spin}, {\bf Timeout} {\em timeout})}\label{group__spinlock_a3}
+
+
+Attempt to lock a spinlock
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em spin}]The spinlock to lock \item[{\em timeout}]The maximum time to wait to lock the spinlock \end{description}
+\end{Desc}
+\index{spinlock@{spinlock}!spinlockUnlock@{spinlockUnlock}}
+\index{spinlockUnlock@{spinlockUnlock}!spinlock@{spinlock}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}{\bf Error\-Code} spinlock\-Unlock ({\bf Spinlock} {\em spin})}\label{group__spinlock_a4}
+
+
+Unlock a spinlock
+
+\begin{Desc}
+\item[Parameters:]
+\begin{description}
+\item[{\em spin}]The spinlock to unlock \end{description}
+\end{Desc}

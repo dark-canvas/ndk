@@ -1,0 +1,46 @@
+\section{r\-Zero.h File Reference}
+\label{rZero_8h}\index{rZero.h@{rZero.h}}
+{\tt \#include \char`\"{}multiboot.h\char`\"{}}\par
+{\tt \#include \char`\"{}console.h\char`\"{}}\par
+{\tt \#include \char`\"{}string.h\char`\"{}}\par
+{\tt \#include \char`\"{}memory.h\char`\"{}}\par
+{\tt \#include \char`\"{}timer.h\char`\"{}}\par
+{\tt \#include \char`\"{}ndk.h\char`\"{}}\par
+{\tt \#include \char`\"{}io.h\char`\"{}}\par
+\subsection*{Data Structures}
+\begin{CompactItemize}
+\item 
+struct {\bf r\-Zero\-Obj}
+\item 
+struct {\bf r\-Zero\-Segment}
+\item 
+struct {\bf r\-Zero\-Symbol\-Info}
+\end{CompactItemize}
+\subsection*{Functions}
+\begin{CompactItemize}
+\item 
+void {\bf r\-Zero\-Parse} ({\bf r\-Zero\-Obj} $\ast$obj)
+\item 
+void {\bf r\-Zero\-Parse\-Header} ({\bf r\-Zero\-Obj} $\ast$obj)
+\item 
+void {\bf r\-Zero\-Parse\-Segments} ({\bf r\-Zero\-Obj} $\ast$obj)
+\item 
+void {\bf r\-Zero\-Clear\-Segments} (void)
+\item 
+int {\bf r\-Zero\-Find\-Symbol} (char $\ast$symbol, {\bf r\-Zero\-Symbol\-Info} $\ast$sym\-Info)
+\item 
+int {\bf r\-Zero\-Find\-Segment} (short segment, {\bf r\-Zero\-Symbol\-Info} $\ast$sym\-Info)
+\item 
+long volatile {\bf read\-Long} ({\bf r\-Zero\-Obj} $\ast$obj)
+\item 
+short volatile {\bf read\-Short} ({\bf r\-Zero\-Obj} $\ast$obj)
+\item 
+char volatile {\bf read\-Byte} ({\bf r\-Zero\-Obj} $\ast$obj)
+\end{CompactItemize}
+\subsection*{Variables}
+\begin{CompactItemize}
+\item 
+{\bf r\-Zero\-Symbol\-Info} {\bf r\-Zero\-Exports} [$\,$]
+\item 
+{\bf r\-Zero\-Symbol\-Info} {\bf r\-Zero\-Imports} [$\,$]
+\end{CompactItemize}

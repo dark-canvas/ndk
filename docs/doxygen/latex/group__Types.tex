@@ -1,0 +1,178 @@
+\section{types.h: Basic data types}
+\label{group__Types}\index{types.h: Basic data types@{types.h: Basic data types}}
+\subsection*{Defines}
+\begin{CompactItemize}
+\item 
+\#define {\bf Timeout\-Forever}\ (0xffffffff)
+\item 
+\#define {\bf Timeout\-None}\ (0)
+\item 
+\#define {\bf NULL}\ 0
+\end{CompactItemize}
+\subsection*{Typedefs}
+\begin{CompactItemize}
+\item 
+typedef unsigned char {\bf uint8}
+\item 
+typedef signed char {\bf int8}
+\item 
+typedef unsigned short {\bf uint16}
+\item 
+typedef signed short {\bf int16}
+\item 
+typedef unsigned long {\bf uint32}
+\item 
+typedef signed long {\bf int32}
+\item 
+typedef unsigned int {\bf uint64}
+\item 
+typedef signed int {\bf int64}
+\item 
+typedef {\bf uint32} $\ast$ {\bf Pointer}
+\item 
+typedef {\bf uint32} {\bf Pointer\-Type}
+\item 
+typedef {\bf uint32} {\bf Timeout}
+\item 
+typedef enum {\bf \_\-Boolean} {\bf Boolean}
+\end{CompactItemize}
+\subsection*{Enumerations}
+\begin{CompactItemize}
+\item 
+enum {\bf \_\-Boolean} \{ {\bf True} =  0, 
+{\bf False} =  -1
+ \}
+\end{CompactItemize}
+
+
+\subsection{Detailed Description}
+160$\ast$160$\ast$ 160$\ast$ 160$\ast$ Basic typedefs and defines used through the kernel 160 
+
+\subsection{Define Documentation}
+\index{Types@{Types}!NULL@{NULL}}
+\index{NULL@{NULL}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define NULL\ 0}\label{group__Types_a14}
+
+
+standard NULL define 
+
+Definition at line 48 of file types.h.\index{Types@{Types}!TimeoutForever@{TimeoutForever}}
+\index{TimeoutForever@{TimeoutForever}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define Timeout\-Forever\ (0xffffffff)}\label{group__Types_a12}
+
+
+
+
+Definition at line 39 of file types.h.\index{Types@{Types}!TimeoutNone@{TimeoutNone}}
+\index{TimeoutNone@{TimeoutNone}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}\#define Timeout\-None\ (0)}\label{group__Types_a13}
+
+
+
+
+Definition at line 40 of file types.h.
+
+\subsection{Typedef Documentation}
+\index{Types@{Types}!Boolean@{Boolean}}
+\index{Boolean@{Boolean}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef enum {\bf \_\-Boolean}  {\bf Boolean}}\label{group__Types_a11}
+
+
+\index{Types@{Types}!int16@{int16}}
+\index{int16@{int16}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef signed short {\bf int16}}\label{group__Types_a3}
+
+
+
+
+Definition at line 23 of file types.h.\index{Types@{Types}!int32@{int32}}
+\index{int32@{int32}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef signed long {\bf int32}}\label{group__Types_a5}
+
+
+
+
+Definition at line 25 of file types.h.\index{Types@{Types}!int64@{int64}}
+\index{int64@{int64}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef signed int {\bf int64}}\label{group__Types_a7}
+
+
+
+
+Definition at line 32 of file types.h.\index{Types@{Types}!int8@{int8}}
+\index{int8@{int8}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef signed char {\bf int8}}\label{group__Types_a1}
+
+
+
+
+Definition at line 21 of file types.h.\index{Types@{Types}!Pointer@{Pointer}}
+\index{Pointer@{Pointer}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef {\bf uint32}$\ast$ {\bf Pointer}}\label{group__Types_a8}
+
+
+
+
+Definition at line 35 of file types.h.\index{Types@{Types}!PointerType@{PointerType}}
+\index{PointerType@{PointerType}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef {\bf uint32} {\bf Pointer\-Type}}\label{group__Types_a9}
+
+
+
+
+Definition at line 36 of file types.h.\index{Types@{Types}!Timeout@{Timeout}}
+\index{Timeout@{Timeout}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef {\bf uint32} {\bf Timeout}}\label{group__Types_a10}
+
+
+
+
+Definition at line 38 of file types.h.\index{Types@{Types}!uint16@{uint16}}
+\index{uint16@{uint16}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef unsigned short {\bf uint16}}\label{group__Types_a2}
+
+
+
+
+Definition at line 22 of file types.h.\index{Types@{Types}!uint32@{uint32}}
+\index{uint32@{uint32}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef unsigned long {\bf uint32}}\label{group__Types_a4}
+
+
+
+
+Definition at line 24 of file types.h.\index{Types@{Types}!uint64@{uint64}}
+\index{uint64@{uint64}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef unsigned int {\bf uint64}}\label{group__Types_a6}
+
+
+: check this define! What to do for ansi 64-bit type? Is there one? 
+
+Definition at line 31 of file types.h.\index{Types@{Types}!uint8@{uint8}}
+\index{uint8@{uint8}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}typedef unsigned char {\bf uint8}}\label{group__Types_a0}
+
+
+
+
+Definition at line 20 of file types.h.
+
+\subsection{Enumeration Type Documentation}
+\index{Types@{Types}!_Boolean@{\_\-Boolean}}
+\index{_Boolean@{\_\-Boolean}!Types@{Types}}
+\subsubsection{\setlength{\rightskip}{0pt plus 5cm}enum {\bf \_\-Boolean}}\label{group__Types_a15}
+
+
+\begin{Desc}
+\item[Enumeration values: ]\par
+\begin{description}
+\index{True@{True}!Types@{Types}}\index{Types@{Types}!True@{True}}\item[{\em 
+{\em True}\label{group__Types_a15a15}
+}]\index{False@{False}!Types@{Types}}\index{Types@{Types}!False@{False}}\item[{\em 
+{\em False}\label{group__Types_a15a16}
+}]\end{description}
+\end{Desc}
+
+
+
+Definition at line 42 of file types.h.
