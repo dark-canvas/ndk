@@ -130,13 +130,16 @@
 			<!-- source code ... -->
 			<fileset dir="${path.src}/" includes="**.c" excludes="arch rZero"/>
 			<fileset dir="${path.src}/" includes="klibc/**.c" />
+			<fileset dir="${path.src}/" includes="tests/**.c" />
 			<!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
 			<fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.c"/>
+
 			<!-- include directories ... -->
 			<dirset dir="${path.src}/">
 				<include name="."/>
 				<include name="rZero"/>
 				<include name="klibc"/>
+				<include name="tests"/>
 				<!--<include name="klibc/arch/${platform.architecture}/"/>-->
 				<include name="arch/${platform.architecture}/"/>
 			</dirset>
@@ -170,6 +173,7 @@
 			                             excludes="obj/arch/${platform.architecture}/start.o"/>
 			<fileset dir="${path.built}" includes="obj/**.o"/>
 			<fileset dir="${path.built}" includes="obj/klibc/**.o"/>
+			<fileset dir="${path.built}" includes="obj/tests/**.o"/>
 			<!--<fileset dir="${path.built}" includes="obj/klibc/arch/${platform.architecture}/**.o"/>-->
 		</ld>
 	</target>
@@ -195,6 +199,7 @@
 		<mkdir dir="${path.built}/obj/rZero"/>
 		<mkdir dir="${path.built}/obj/rZero/splash"/>
 		<mkdir dir="${path.built}/obj/klibc"/>
+		<mkdir dir="${path.built}/obj/tests"/>
 		<!--<mkdir dir="${path.built}/obj/klibc/arch/${platform.architecture}"/>-->
 		<mkdir dir="${path.built}/obj/arch"/>
 		<mkdir dir="${path.built}/obj/arch/${platform.architecture}"/>

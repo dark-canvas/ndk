@@ -1,0 +1,118 @@
+/* ndk - [ tests.c ]
+ *
+ * Code to test the ndk kernel framework
+ *
+ * Please see:
+ *
+ * (c)2005 dcipher / neuraldk
+ *           www.neuraldk.org
+ */
+
+#include "tests.h"
+#include <list.h>
+#include <timer.h>
+
+struct _TestCase
+{
+	uint8 *name;
+	TestCaseFunction exec;
+};
+
+struct _TestGroup
+{
+	uint8 *name;
+	List testCases;
+};
+
+static List testGroups;
+static ListIterator testGroupIterator;
+
+ErrorCode testsInit(void)
+{
+	/*
+	TestGroup group;
+
+	// something in here causes a crash... not sure just yet...
+	consoleOut("___ %d\n", __LINE__);
+
+	listCreate(&testGroups);
+	/*
+	consoleOut("___ %d\n", __LINE__);
+	listIteratorCreate(&testGroupIterator, testGroups);
+	consoleOut("___ %d\n", __LINE__);
+
+	testsMutexInit(&group);
+	consoleOut("___ %d\n", __LINE__);
+	listAddBack(testGroups, group);
+	consoleOut("___ %d\n", __LINE__);
+	//testsSemaphoreInit(&group); listAddBack(testGroups, group);
+	*/
+	return ErrorNoError;
+}
+
+ErrorCode testsFinal(void)
+{
+	listDelete(&testGroups);
+	listIteratorDestroy(&testGroupIterator);
+	return ErrorNoError;
+}
+
+ErrorCode testsStart(void)
+{
+	TestGroup testGroup;
+	TestCase testCase;
+	ListIterator testCaseIterator;
+
+	consoleOut("___ %d\n", __LINE__);
+
+	listIteratorReset(testGroupIterator);
+	while(listIteratorGetNext(testGroupIterator, (void**)&testGroup) == ErrorNoError)
+	{
+		consoleOut("executing test group %s\n", testGroup->name);
+		listIteratorCreate(&testCaseIterator, testGroup->testCases);
+
+		timerDelay(2000);
+
+		while(listIteratorGetNext(testCaseIterator, (void**)&testCase) == ErrorNoError)
+		{
+			consoleOut("  executing test group %s\n", testCase->name);
+			timerDelay(2000);
+		}
+
+		listIteratorDestroy(&testCaseIterator);
+	}
+	consoleOut("done testing\n");
+	return ErrorNoError;
+}
+
+ErrorCode testCaseCreate(TestCase *tc, uint8 *name, TestCaseFunction func)
+{
+	TestCase tCase = (TestCase)malloc(sizeof(struct _TestCase));
+
+	tCase->name = name;
+	tCase->exec = func;
+
+	*tc = tCase;
+
+	return ErrorNoError;
+}
+
+ErrorCode testGroupCreate(TestGroup *group, uint8 *name)
+{
+	TestGroup tg;
+
+	tg = (TestGroup)malloc(sizeof(struct _TestGroup));
+	tg->name = name;
+
+	listCreate(&tg->testCases);
+
+	*group = tg;
+
+	return ErrorNoError;
+}
+
+ErrorCode testGroupAddTestCase(TestGroup group, TestCase tc)
+{
+	listAddBack(group->testCases, (void*)tc);
+	return ErrorNoError;
+}

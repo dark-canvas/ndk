@@ -311,6 +311,10 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   //mutexCreate(&testMutex, MutexTypeRecursive | MutexTypeFIFO);
   //mutexLock(testMutex, TimeoutInfinite);
 
+
+  testsInit();
+  //testsStart();
+
   taskCreate(&splashTask,
              *rZeroFunction,
              (void*)testMutex, //0x11223344,
