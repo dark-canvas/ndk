@@ -20,8 +20,9 @@
 typedef struct _MessageQueue *MessageQueue;
 
 ErrorCode messageQueueCreate(MessageQueue *msgq, uint32 size);
-ErrorCode messageQueueSend(MessageQueue mq, void *message);
-ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, void **message);
+ErrorCode messageQueueSend(MessageQueue mq, Pointer message);
+ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message);
+ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message);
 ErrorCode messageQueueDestroy(MessageQueue *mq);
 
 /** @} */

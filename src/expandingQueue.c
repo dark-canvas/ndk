@@ -73,17 +73,32 @@ ErrorCode expandingQueueGet(ExpandingQueue q, Pointer *item)
 		queueDestroy(&q->head);
 
 		// and get the next one
-		listGetFirst(q->queues, (Pointer*)&q->head);
+		listGetFirst(q->queues, (void*)(&(q->head)));
 		if(q->head == NULL) q->head = q->tail;
 	}
 
 	return ErrorNoError;
 }
 
+ErrorCode expandingQueuePeek(ExpandingQueue q, Pointer *item)
+{
+	uint32 remaining;
+
+	queueGetRemaining(q->head, &remaining);
+	if(remaining)
+	{
+		queuePeek(q->head, item);
+		return ErrorNoError;
+	}
+
+	return ErrorNotAvailable;
+}
+
 // returns what!?
 ErrorCode expandingQueueGetSize(ExpandingQueue q, uint32 *size)
 {
-	return ErrorNoError;
+	*size = 0;
+	return ErrorNotAvailable;
 }
 
 ErrorCode expandingQueueDestroy(ExpandingQueue *q)

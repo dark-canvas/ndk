@@ -47,6 +47,14 @@ ErrorCode queueGet(Queue q, Pointer *item) {
 	return ErrorNoError;
 }
 
+ErrorCode queuePeek(Queue q, Pointer *item)
+{
+	if(q->used == 0) return ErrorOutOfBounds;
+
+	*item = (Pointer)q->start[q->startIndex];
+	return ErrorNoError;
+}
+
 ErrorCode queueGetSize(Queue q, uint32 *size) {
 	*size = q->size;
 	return ErrorNoError;
@@ -61,4 +69,6 @@ ErrorCode queueDestroy(Queue *q) {
 	free((*q)->start);
 	free(*q);
 	*q = NULL;
+
+	return ErrorNoError;
 }
