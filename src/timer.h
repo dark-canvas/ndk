@@ -28,7 +28,15 @@ typedef struct _Timer* Timer;
  *
  * @param freq The frequency, in x/s
  */
-ErrorCode timerSetFreq(short freq);
+ErrorCode timerSetFreq(uint32 freq);
+
+/**
+ * Set the timer base frequency
+ *
+ * @param freq The frequency, in x/s
+ */
+ErrorCode timerGetFreq(uint32 *freq);
+
 /**
  * Get the number of ticks since ndk started
  *

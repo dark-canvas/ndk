@@ -25,6 +25,8 @@ ErrorCode mutexCreate(Mutex *mutex, MutexType type) {
 	mu->type = type;
 	mu->locked = False;
 
+	*mutex = mu;
+
 	return ErrorNoError;
 }
 
@@ -33,8 +35,11 @@ ErrorCode mutexLock(Mutex mutex, Timeout timeout) {
 	Task task;
 	ErrorCode err = ErrorNoError;
 
+	consoleOut("Locking mutex %x\n", mutex);
+
 	taskGetCurrent(&task);
-	if(mutex->locked == True) {
+	if(mutex->locked == True)
+	{
 		TaskState state;
 		listAddBack(mutex->waitingTasks, task);
 
@@ -45,6 +50,7 @@ ErrorCode mutexLock(Mutex mutex, Timeout timeout) {
 		 * otherwise, we'll enter the TimedOut state
 		 */
 		taskSetTimeout(task, timeout);
+		taskForceSwitch();
 		taskGetState(task, &state);
 		listRemove(mutex->waitingTasks, task);
 		switch(state)
@@ -58,6 +64,7 @@ ErrorCode mutexLock(Mutex mutex, Timeout timeout) {
 				break;
 		}
 	} else {
+		printf("Locking unlocked mutex!\n");
 		mutex->owner = task;
 		mutex->locked = True;
 	}
@@ -68,6 +75,8 @@ ErrorCode mutexLock(Mutex mutex, Timeout timeout) {
 ErrorCode mutexUnlock(Mutex mutex) {
 	Task task;
 	uint32 length;
+
+	consoleOut("Unlocking mutex %x\n", mutex);
 
 	taskGetCurrent(&task);
 	if(mutex->owner == task) {
@@ -80,10 +89,19 @@ ErrorCode mutexUnlock(Mutex mutex) {
 				case MutexTypePriority:
 			}
 			*/
-			listGetFirst(mutex->waitingTasks, (void**)&task);
-			listRemove(mutex->waitingTasks, (void*)task);
+			if(listGetFirst(mutex->waitingTasks, (void**)&task) == ErrorNoError)
+			{
+				listRemove(mutex->waitingTasks, (void*)task);
+				mutex->owner = task;
 
-			taskSetState(task, TaskStateAlive);
+				taskSetState(task, TaskStateAlive);
+			}
+			else
+			{
+				consoleOut("No one waiting on this mutex? %x\n", mutex);
+				mutex->owner = NULL;
+				mutex->locked = False;
+			}
 			//taskSetTimeout(task, 0);
 		}
 		else {

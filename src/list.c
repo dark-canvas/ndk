@@ -89,18 +89,29 @@ ErrorCode listAddBack(List list, void *data) {
 ErrorCode listRemove(List list, void *data) {
 	ListNode node = list->head;
 
-	while(node != NULL) {
-		if(node->data == data) {
-			if(node->prev)
-				node->prev->next = node->next;
-			if(node->next)
-				node->next->prev = node->prev;
+	if(list->totalItems)
+	{
+		while(node != NULL)
+		{
+			if(node->data == data)
+			{
+				if(node->prev)
+					node->prev->next = node->next;
+				if(node->next)
+					node->next->prev = node->prev;
 
-			free(node);
-			list->totalItems--;
-			break;
+				if(node == list->head)
+					list->head = node->next;
+
+				if(node == list->tail)
+					list->tail = node->prev;
+
+				free(node);
+				list->totalItems--;
+				break;
+			}
+			node = node->next;
 		}
-		node = node->next;
 	}
 
 	if(node == NULL)

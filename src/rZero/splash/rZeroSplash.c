@@ -74,19 +74,14 @@ void splashScreen(void *arg) {
   //long value = (long)arg;
   Mutex test = (Mutex)arg;
 
-  //mutexLock(test, TimeoutInfinite);
+  mutexLock(test, TimeoutInfinite);
   //consoleOut("Value is %d\n", value);
   //return;
-  consoleOut("x1\n");
   openWindow();
-  consoleOut("x2\n");
   //consoleOut("Value is %d\n", value);
   preCalculate();
-  consoleOut("x3\n");
   loadImage();
-  consoleOut("x4\n");
   doPlasma();
-  consoleOut("x5\n");
   closeWindow();
 
   mutexUnlock(test);

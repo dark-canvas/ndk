@@ -167,7 +167,12 @@ ErrorCode taskInit(void) {
 	mainTss.esp = 0;
 	mainTss.eip = 0;
 	mainTss.cr3 = getCR3();
+
 	consoleOut("adding main task\n");
+	mainTask.type = TaskTypeOS;
+	mainTask.state = TaskStateAlive;
+	mainTask.priority = 0;
+	mainTask.timeout = 0;
 	taskAdd(&mainTask, &mainTss);
 	//consoleOut("Task Main: 0x%x\n", task[0].selector);
 
@@ -262,10 +267,23 @@ ErrorCode taskNext(Task current, Task *next) {
 }
 
 ErrorCode taskSetTimeout(Task task, Timeout to) {
+	uint32 currentTicks;
+	uint32 frequency;
 	//Task task;
 	//taskGetCurrent(&task);
 
-	task->timeout = to;
+	timerGetTicks(&currentTicks);
+	timerGetFreq(&frequency);
+
+	// when timerGetTicks() >= this value, the task will become active again
+	if(to == TimeoutInfinite)
+	{
+		task->timeout = TimeoutInfinite;
+	}
+	else
+	{
+		task->timeout = currentTicks + (to * frequency / 1000);
+	}
 	task->state = TaskStateWaiting;
 	//task->waitingOn = TaskWaitingDelay;
 	//task->delayMs = ms;
@@ -273,6 +291,12 @@ ErrorCode taskSetTimeout(Task task, Timeout to) {
 	// ideally, force a task switch here!
 
 	return ErrorNoError;
+}
+
+ErrorCode taskForceSwitch(void)
+{
+	consoleOut("Forcing task switch!\n");
+	__asm__("int $0x20");
 }
 
 // private functions...
@@ -495,53 +519,87 @@ static void taskCommonEntry(void) {
 
   consoleOut("taskCommonEntry: %8x done\n", task);
   while(1);		// TODO: replace this with removal of this task!!!
+
+  taskDelete(&task);
+  taskForceSwitch();
 }
 
 static int switching = 0;
 
 static void taskScheduler(void *arg) {
+	// use a shitty mutex here 'switching'... can't use a real
+	// mutex, as it will cause task switches, which is what this
+	// function takes care of! :)
 
-  // use a shitty mutex here 'switching'... can't use a real
-  // mutex, as it will cause task switches, which is what this
-  // function takes care of! :)
+	asm("cli");
+	if(switching)
+	{
+		consoleOut("ns\n");
+		return;
+	}
+	switching = 1;
+	asm("sti");
 
-  asm("cli");
-  if(switching) return;
-  switching = 1;
-  asm("sti");
+	/* if there's 0 or 1 task, no need to cycle */
+	if(firstTask == NULL ||
+		taskGetNext(firstTask) == NULL)
+	{
+		switching = 0;
+		consoleOut("Not enough tasks to switch\n");
+		return;
+	}
 
-  /* if there's 0 or 1 task, no need to cycle */
-  if(firstTask == NULL ||
-    taskGetNext(firstTask) == NULL) {
-    switching = 0;
-    return;
-  }
+	/* standard round robin scheduler */
+	//consoleOut("jmp from %x\n", currentTask->selector);
+	do
+	{
+	getNextTask:
+		currentTask = taskGetNext(currentTask);//(Task)currentTask->next;
 
-  /* standard round robin scheduler */
-  //consoleOut("jmp from %x\n", currentTask->selector);
-  do {
-    currentTask = taskGetNext(currentTask);//(Task)currentTask->next;
-    if(currentTask == NULL)
-      currentTask = (Task)firstTask;
-  } while(taskIsBusy(currentTask));
+		if(currentTask == NULL)
+			currentTask = (Task)firstTask;
 
-  /* check to see if current task's busy bit is set (just curious... */
-  /*
-  desc = (char *)arrayElementAt(&GDT, currentTask->selector / 8);
-  desc+=5;
-  if(*desc & 2) consoleOut("BUSY!\n");
-  else consoleOut("N/B\n");
-   */
+		// if the tasks is in the waiting state, check to see if it
+		// can become active now
+		if(currentTask->state == TaskStateWaiting)
+		{
+			uint32 timerTicks;
 
-  //consoleOut("jmp to %x\n", currentTask->selector);
-  switching = 0;
-  // this is just a test... regarding my taskGate!!!
-  /*
-     asm("movl $0xffffffff, %%eax\n"
-        "addl $0x1, %%eax\n"
-        :
-        :
-        : "eax");
-  */
-  jumpToTSS(taskGetSelector(currentTask));
+			timerGetTicks(&timerTicks);
+
+			if(timerTicks >= currentTask->timeout)
+			{
+				consoleOut("Bringing waiting task to live %d %d\n", timerTicks, currentTask->timeout);
+				currentTask->state = TaskStateAlive;
+			}
+			else
+			{
+				goto getNextTask;
+			}
+		}
+	}
+	while(taskIsBusy(currentTask));
+
+	/* check to see if current task's busy bit is set (just curious... */
+	/*
+	desc = (char *)arrayElementAt(&GDT, currentTask->selector / 8);
+	desc+=5;
+	if(*desc & 2) consoleOut("BUSY!\n");
+	else consoleOut("N/B\n");
+		*/
+
+	//consoleOut("jmp to %x\n", currentTask->selector);
+	switching = 0;
+
+	// TODO: make this an assert!
+	if(currentTask->state != TaskStateAlive) consoleOut("Switching to non-active task!\n");
+	// this is just a test... regarding my taskGate!!!
+	/*
+		asm("movl $0xffffffff, %%eax\n"
+			"addl $0x1, %%eax\n"
+			:
+			:
+			: "eax");
+	*/
+	jumpToTSS(taskGetSelector(currentTask));
 }

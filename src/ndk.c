@@ -305,32 +305,33 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 
   //rZeroFunction((void*)0x11223344);
 
-  //mutexCreate(&testMutex, MutexTypeRecursive | MutexTypeFIFO);
-  //mutexLock(testMutex, TimeoutInfinite);
-
-
-  taskCreate(&splashTask,
-             *rZeroFunction,
-             (void*)testMutex, //0x11223344,
-             TaskTypeOS,
-             4096, // stack size
-             128); // priority
-
-  // task waits to unlock mutex
-  consoleOut("Delay for 2s\n");
-  timerDelay(2000);
-  consoleOut("Done delay\n");
-  //mutexUnlock(testMutex);
-
+  mutexCreate(&testMutex, MutexTypeRecursive | MutexTypeFIFO);
+  printf("Creating mutex %x\n", testMutex);
+  mutexLock(testMutex, TimeoutInfinite);
 
   // create the idle task
   taskCreate(&idleTask,
-              idleEntry,
-				  NULL,
-				  TaskTypeOS,
-				  4096,
-				  255); // lowest priority
+				 idleEntry,
+				 NULL,
+				 TaskTypeOS,
+				 4096,
+				 255); // lowest priority
 
+
+	taskCreate(&splashTask,
+				  *rZeroFunction,
+				  (void*)testMutex, //0x11223344,
+				  TaskTypeOS,
+				  4096, // stack size
+				  128); // priority
+
+	// task waits to unlock mutex
+	consoleOut("Delay for 4s\n");
+	timerDelay(4000);
+	consoleOut("Done delay\n");
+	mutexUnlock(testMutex);
+
+	/*
 	timerDelay(2000);
 
 	if(testsInit() == ErrorNotAvailable)
@@ -339,6 +340,7 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 	}
 	else consoleOut("Testing available\n");
 	testsStart();
+	*/
 
 
   //consoleOut("load thingy 3\n");

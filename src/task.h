@@ -119,6 +119,10 @@ ErrorCode taskSetWaiting(Task task, TaskWaitingOn type, Pointer item);
 
 ErrorCode taskSetTimeout(Task task, Timeout timeout);
 
+/**
+ * Force a task script operation to occur.  This will preempt the
+ * current task and call the task scheduler to select a new task.
+ */
 ErrorCode taskForceSwitch(void);
 
 #endif

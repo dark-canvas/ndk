@@ -93,7 +93,7 @@ ErrorCode timerInit(void) {
   return ErrorNoError;
 }
 
-ErrorCode timerSetFreq(short freq) {
+ErrorCode timerSetFreq(uint32 freq) {
   long counter = PIT_FREQ / freq;
 
   mainTimer.freq = freq;
@@ -103,6 +103,13 @@ ErrorCode timerSetFreq(short freq) {
   outportb(TIMER0_CNTR, counter / 256);  // send MSB
 
   return ErrorNoError;
+}
+
+ErrorCode timerGetFreq(uint32 *freq)
+{
+	*freq = mainTimer.freq;
+
+	return ErrorNoError;
 }
 
 ErrorCode timerGetTicks(uint32 *ticks) {
