@@ -504,8 +504,11 @@ static void taskScheduler(void *arg) {
   // use a shitty mutex here 'switching'... can't use a real
   // mutex, as it will cause task switches, which is what this
   // function takes care of! :)
+
+  asm("cli");
   if(switching) return;
   switching = 1;
+  asm("sti");
 
   /* if there's 0 or 1 task, no need to cycle */
   if(firstTask == NULL ||
