@@ -11,6 +11,7 @@
 #include "tests.h"
 #include <list.h>
 #include <timer.h>
+#include <console.h>
 
 struct _TestCase
 {
@@ -29,24 +30,19 @@ static ListIterator testGroupIterator;
 
 ErrorCode testsInit(void)
 {
-	/*
 	TestGroup group;
 
 	// something in here causes a crash... not sure just yet...
-	consoleOut("___ %d\n", __LINE__);
+	consoleOut("Initializing test cases\n");
 
 	listCreate(&testGroups);
-	/*
-	consoleOut("___ %d\n", __LINE__);
 	listIteratorCreate(&testGroupIterator, testGroups);
-	consoleOut("___ %d\n", __LINE__);
 
 	testsMutexInit(&group);
-	consoleOut("___ %d\n", __LINE__);
 	listAddBack(testGroups, group);
-	consoleOut("___ %d\n", __LINE__);
+	consoleOut("Addes mutex group %x\n", group);
 	//testsSemaphoreInit(&group); listAddBack(testGroups, group);
-	*/
+
 	return ErrorNoError;
 }
 
@@ -62,11 +58,14 @@ ErrorCode testsStart(void)
 	TestGroup testGroup;
 	TestCase testCase;
 	ListIterator testCaseIterator;
+	ErrorCode ec;
+	uint32 length;
 
-	consoleOut("___ %d\n", __LINE__);
+   listGetLength(testGroups, &length);
+	consoleOut("There are %d test groups\n", length);
 
 	listIteratorReset(testGroupIterator);
-	while(listIteratorGetNext(testGroupIterator, (void**)&testGroup) == ErrorNoError)
+	while((ec = listIteratorGetNext(testGroupIterator, (void**)&testGroup)) == ErrorNoError)
 	{
 		consoleOut("executing test group %s\n", testGroup->name);
 		listIteratorCreate(&testCaseIterator, testGroup->testCases);
@@ -75,13 +74,14 @@ ErrorCode testsStart(void)
 
 		while(listIteratorGetNext(testCaseIterator, (void**)&testCase) == ErrorNoError)
 		{
-			consoleOut("  executing test group %s\n", testCase->name);
+			consoleOut("  executing test case %s\n", testCase->name);
+			testCase->exec(testCase);
 			timerDelay(2000);
 		}
 
 		listIteratorDestroy(&testCaseIterator);
 	}
-	consoleOut("done testing\n");
+	consoleOut("done testing %d %x\n", ec, testGroup);
 	return ErrorNoError;
 }
 

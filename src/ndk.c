@@ -297,11 +297,8 @@ void ndkStart(unsigned long magic, unsigned long addr) {
     : "a" (rZeroSetProgress)
   );
   */
-  consoleOut("load thingy 1\n");
-  //timerDelay(5000);
 
   rZeroSetProgress(128);
-  consoleOut("load thingy 2\n");
   //timerDelay(5000);
   //rZeroFunction();
   //taskNew((void *)*rZeroFunction, NULL, /*TASK_P0*/1);
@@ -312,9 +309,6 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   //mutexLock(testMutex, TimeoutInfinite);
 
 
-  testsInit();
-  //testsStart();
-
   taskCreate(&splashTask,
              *rZeroFunction,
              (void*)testMutex, //0x11223344,
@@ -323,8 +317,8 @@ void ndkStart(unsigned long magic, unsigned long addr) {
              128); // priority
 
   // task waits to unlock mutex
-  consoleOut("Delay for 7s\n");
-  timerDelay(7000);
+  consoleOut("Delay for 2s\n");
+  timerDelay(2000);
   consoleOut("Done delay\n");
   //mutexUnlock(testMutex);
 
@@ -336,6 +330,16 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 				  TaskTypeOS,
 				  4096,
 				  255); // lowest priority
+
+	timerDelay(2000);
+
+	if(testsInit() == ErrorNotAvailable)
+	{
+		consoleOut("Testing N/A\n");
+	}
+	else consoleOut("Testing available\n");
+	testsStart();
+
 
   //consoleOut("load thingy 3\n");
   //timerDelay(5000);

@@ -172,8 +172,8 @@
 			<fileset dir="${path.built}" includes="obj/arch/${platform.architecture}/**.o"
 			                             excludes="obj/arch/${platform.architecture}/start.o"/>
 			<fileset dir="${path.built}" includes="obj/**.o"/>
-			<fileset dir="${path.built}" includes="obj/klibc/**.o"/>
 			<fileset dir="${path.built}" includes="obj/tests/**.o"/>
+			<fileset dir="${path.built}" includes="obj/klibc/**.o"/>
 			<!--<fileset dir="${path.built}" includes="obj/klibc/arch/${platform.architecture}/**.o"/>-->
 		</ld>
 	</target>

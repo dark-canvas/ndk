@@ -29,6 +29,7 @@ long arrayFindNthEmptyElement(Array *array, int n) {
   return -1;
 }
 
+
 long arrayIsElementEmpty(Array *array, long eNum) {
   char *element = (char *)(array->baseAddress +
                           (eNum * array->sizeOfElement));

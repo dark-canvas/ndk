@@ -9,6 +9,8 @@
 #include "list.h"
 #include <stddef.h>
 
+// TODO: ensure head/tail maintained properly across all operations!!!
+
 struct _ListNode {
 	struct _ListNode *prev, *next;
 	void *data;
@@ -55,6 +57,11 @@ ErrorCode listAddFront(List list, void *data) {
 	node->data = data;
 
 	list->head = node;
+	// if this is the first, update both head and tail
+	if(list->tail == NULL)
+	{
+		list->tail = list->head;
+	}
 	list->totalItems++;
 
 	return ErrorNoError;
@@ -69,6 +76,11 @@ ErrorCode listAddBack(List list, void *data) {
 	node->data = data;
 
 	list->tail = node;
+	// if this is the first, update both head and tail
+	if(list->head == NULL)
+	{
+		list->head = list->tail;
+	}
 	list->totalItems++;
 
 	return ErrorNoError;
