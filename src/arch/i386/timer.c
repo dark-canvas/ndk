@@ -51,7 +51,7 @@
 
 struct _GlobalTimer {
   uint32 freq;
-  uint32 totalTicks; // TODO: move timerTicks to here!
+  volatile uint32 totalTicks; // TODO: move timerTicks to here!
   Mutex timerMutex;
 };
 
@@ -111,7 +111,7 @@ ErrorCode timerGetTicks(uint32 *ticks) {
 }
 
 ErrorCode timerDelay(uint32 usec) {
-  uint32 waitFor = mainTimer.totalTicks + (usec * 1000 / mainTimer.freq);
+  uint32 waitFor = mainTimer.totalTicks + (usec * mainTimer.freq / 1000);
   uint32 nop;
   while(mainTimer.totalTicks < waitFor) { nop++; }
   return ErrorNoError;
@@ -228,7 +228,9 @@ void newTimerHandler(void) {
 
 	//consoleOut("new timer handler\n");
 	//if(mutexLock(mainTimer.timerMutex, TimeoutForever)) {
-		mainTimer.totalTicks++;
+		// this is removed, for now, as timerHandler takes care of this
+		// for the time being... they were actually being updated twice!
+		//mainTimer.totalTicks++;
 
 		// calculate how many ms went by in that tick
 		// based on the current timer frequency:

@@ -319,8 +319,8 @@ void ndkStart(unsigned long magic, unsigned long addr) {
              128); // priority
 
   // task waits to unlock mutex
-  consoleOut("Delay for 2s\n");
-  timerDelay(2000);
+  consoleOut("Delay for 7s\n");
+  timerDelay(7000);
   consoleOut("Done delay\n");
   //mutexUnlock(testMutex);
 
