@@ -56,6 +56,7 @@ ErrorCode mutexLock(Mutex mutex, Timeout timeout) {
 		switch(state)
 		{
 			case TaskStateTimedOut:
+				taskSetState(task, TaskStateAlive);
 				err = ErrorTimedOut;
 				break;
 			case TaskStateAlive:
@@ -63,7 +64,9 @@ ErrorCode mutexLock(Mutex mutex, Timeout timeout) {
 				mutex->locked = True;
 				break;
 		}
-	} else {
+	}
+	else
+	{
 		printf("Locking unlocked mutex!\n");
 		mutex->owner = task;
 		mutex->locked = True;
@@ -77,12 +80,13 @@ ErrorCode mutexUnlock(Mutex mutex) {
 	uint32 length;
 
 	consoleOut("Unlocking mutex %x\n", mutex);
-
 	taskGetCurrent(&task);
-	if(mutex->owner == task) {
+	if(mutex->owner == task)
+	{
 		// mutex has been unlocked... check to see if someone wants it!
 		listGetLength(mutex->waitingTasks, &length);
-		if(length != 0) {
+		if(length != 0)
+		{
 			/* TODO: implement these?
 			switch(mutex->type) {
 				case MutexTypeFIFO:
@@ -104,12 +108,15 @@ ErrorCode mutexUnlock(Mutex mutex) {
 			}
 			//taskSetTimeout(task, 0);
 		}
-		else {
+		else
+		{
 			mutex->locked = False;
 		}
 
 		return ErrorNoError;
-	} else {
+	}
+	else
+	{
 		return ErrorNotOwner;
 	}
 }

@@ -570,7 +570,7 @@ static void taskScheduler(void *arg) {
 			if(timerTicks >= currentTask->timeout)
 			{
 				consoleOut("Bringing waiting task to live %d %d\n", timerTicks, currentTask->timeout);
-				currentTask->state = TaskStateAlive;
+				currentTask->state = TaskStateTimedOut;
 			}
 			else
 			{
@@ -592,7 +592,8 @@ static void taskScheduler(void *arg) {
 	switching = 0;
 
 	// TODO: make this an assert!
-	if(currentTask->state != TaskStateAlive) consoleOut("Switching to non-active task!\n");
+	if((currentTask->state != TaskStateAlive) &&
+	   (currentTask->state != TaskStateTimedOut)) consoleOut("Switching to non-active task!\n");
 	// this is just a test... regarding my taskGate!!!
 	/*
 		asm("movl $0xffffffff, %%eax\n"

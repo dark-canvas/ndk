@@ -74,7 +74,11 @@ void splashScreen(void *arg) {
   //long value = (long)arg;
   Mutex test = (Mutex)arg;
 
-  mutexLock(test, TimeoutInfinite);
+  if(mutexLock(test, 2000) == ErrorTimedOut)
+  {
+    consoleOut("Timed out\n");
+  }
+
   //consoleOut("Value is %d\n", value);
   //return;
   openWindow();

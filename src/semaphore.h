@@ -14,11 +14,18 @@
  */
 /** @{ */
 
+#ifndef __ndk_mutex__
+#define __ndk_mutex__
+
+#include <errorCodes.h>
+#include <types.h>
+
 typedef struct _Semaphore *Semaphore;
 
-typedef enum _SemaphoreType {
-   SemaphoreTypeFIFO,
-   SemaphoreTypePriority
+typedef enum _SemaphoreType
+{
+	SemaphoreTypeFIFO,
+	SemaphoreTypePriority
 } SemaphoreType;
 
 /**
@@ -27,7 +34,7 @@ typedef enum _SemaphoreType {
  * @param semaphore The semaphore to create
  * @param type The type of semaphore to create
  */
-ErrorCode semaphoreCreate(Semaphore *semaphore, SemaphoreType type);
+ErrorCode semaphoreCreate(Semaphore *semaphore, SemaphoreType type, uint32 initial);
 
 /**
  * Increment the semaphore count
@@ -51,5 +58,7 @@ ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout);
  * @param semaphore The semaphore to destroy
  */
 ErrorCode semaphoreDestroy(Semaphore *semaphore);
+
+#endif
 
 /** @} */
