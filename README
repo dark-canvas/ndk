@@ -1,18 +1,27 @@
 ndk - [ operating system ]
 
 ---------------------------------------------------------------------
-/doc
+/ant
+  Java source and classes for ant tasks used to build ndk
+/docs
   Documentation, currently only in kWord format
-/lcc
-  Files necessary to create a Nasm/RDOFF2 backend for LCC
 /libc/include
   Currently empty
 /libc/lib
   ndkStart and ndkEnd objects, used by my lcc backend
+/props
+  build time properties, used by ant when compiling the kernel
 /src
-  microkernel source code
+  microkernel source code (architecture independant)
+/src/arch/*
+  architecture dependant source code
 /src/rZero
   rZero modules source code
+/tools/lcc
+  Files necessary to create a Nasm/RDOFF2 backend for LCC 3.6
+  Also includes source gzip of version 3.6
+/tools/nasm
+  Nasm bzip2 source distribution
 /vmware
   1.44MB floppy image (suitable for any virtual environment)
   and a couple screenshots of ndk running under vmware.
@@ -20,14 +29,16 @@ ndk - [ operating system ]
 
 To compile:
 
+  You must have a version of ant installed.  This can be easily downloaded
+  from the jakarta website
+
   # compile the kernel
   cd $ROOTDIR/src
-  make
+  ant
 
   # compile the rZero modules (requires modified lcc)
-  # (haven't built a proper makefile for this yet!)
-  cd $ROOTDIR/src/rZero/splash
-  lmake.sh
+  ant splash
+
   mount floppy.img /mnt/floppy -o loop
 
   # mount floppy image (ext2 format)
@@ -35,7 +46,8 @@ To compile:
   mount floppy.img /mnt/floppy -o loop
 
   # copy necessary files to floppy image
-  cp $ROOTDIR/src/test $ROOTDIR/src/rZero/splash/splash.rdf /mnt/floopy/boot/grub
+  cp $ROOTDIR/built/ndk.kernel /mnt/floopy/boot/grub/test
+  cp $ROOTDIR/src/rZero/splash/splash.rdf /mnt/floopy/boot/grub
 
   # boot the floppy image (rawwrite/dd to a disk, or use a VM!)
 
