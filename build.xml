@@ -38,7 +38,7 @@
 	</target>
 
 	<!-- perhaps indent should copy to build/indentSrc directory? -->
-	<target name="src.indent" depends="init" description="properly indent/format the C source code">
+	<target name="indent" depends="init" description="properly indent/format the C source code">
 		<taskdef name="indent" classname="org.neuraldk.ant.Indent"/>
 
 		<mkdir dir="${path.built}/indent"/>
@@ -47,21 +47,24 @@
 		<mkdir dir="${path.built}/indent/arch/${platform.architecture}"/>
 		<indent>
 			<!-- flags for the current neuraldk coding style -->
-			<flag name="-bad"/>
-			<flag name="-bap"/>
-			<flag name="-br"/>
+			<flag name="-bad"/> <!-- blank lines after declarations -->
+			<flag name="-bap"/> <!-- blank lines after proceedures -->
+			<!-- <flag name="-br"/> --> <!-- braces on if line -->
+			<flag name="-bl"/> <!-- braces on line after if -->
 			<flag name="-bli0"/>
-			<flag name="-brs"/>
+			<!-- <flag name="-brs"/> --> <!-- Put braces on struct declaration line -->
+			<flag name="-bls"/> <!-- Put braces on the line after struct declaration lines -->
 			<flag name="-ip0"/>
 			<flag name="-cli0"/>
 			<flag name="-i3"/>
-			<flag name="-l120"/>
+			<flag name="-l90"/>
 			<flag name="-lp"/>
 			<flag name="-nbbo"/>
-			<flag name="-hnl"/>
+			<!-- <flag name="-hnl"/> --> <!-- honour new lines -->
 			<flag name="-nbc"/>
 			<flag name="-nbs"/>
 			<flag name="-di1"/>
+			<flag name="-nhnl"/>  <!-- Do not prefer to break long lines at newlines -->
 			<flag name="-npsl"/>
 			<flag name="-npcs"/>
 			<flag name="-nsaf"/>
@@ -69,7 +72,9 @@
 			<flag name="-nsaw"/>
 			<flag name="-nprs"/>
 			<flag name="-ts3"/>
+			<flag name="-sob"/>	<!-- swallow extra blank lines -->
 			<flag name="-nbfda"/>
+			<flag name="-nut"/>		<!-- never use tabs -->
 			<flag name="-v"/>
 			<fileset dir="${path.src}/" includes="**.c, **.h"/>
 			<fileset dir="${path.src}/" includes="klibc/**.c, klibc/**.h" />
@@ -87,7 +92,7 @@
 	<!-- copy indentSrc directory to src, overwritting all files -->
 	<target name="indent.apply" depends="init" description="Copy all indented src over to the C files">
 		<copy todir="${path.src}/tmp">
-			<fileset dir="${path.src}/" includes="**/*.ci, **/*.hi"/>
+			<fileset dir="${path.src}/" includes="**/*.c, **/*.h"/>
 		</copy>
 	</target>
 
