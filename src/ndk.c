@@ -26,6 +26,7 @@
 #include "console.h"
 #include "descgate.h"
 #include "mutex.h"
+#include "messageQueue.h"
 #include <stddef.h>
 
 // search for VIDINC to make tasks increment video memory again
@@ -96,6 +97,7 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   Task idleTask;
   Timer testTimer;
   Mutex testMutex;
+  MessageQueue splashQueue;
 
   //stop: goto stop;
 
@@ -298,7 +300,7 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   );
   */
 
-  rZeroSetProgress(128);
+  //rZeroSetProgress(128);
   //timerDelay(5000);
   //rZeroFunction();
   //taskNew((void *)*rZeroFunction, NULL, /*TASK_P0*/1);
@@ -309,6 +311,9 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   printf("Creating mutex %x\n", testMutex);
   mutexLock(testMutex, TimeoutInfinite);
 
+  // create a limited message queue, for now
+  messageQueueCreate(&splashQueue, 100);
+
   // create the idle task
   taskCreate(&idleTask,
 				 idleEntry,
@@ -317,19 +322,33 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 				 4096,
 				 255); // lowest priority
 
+	consoleOut("Message queue is %x\n", splashQueue);
 
 	taskCreate(&splashTask,
 				  *rZeroFunction,
-				  (void*)testMutex, //0x11223344,
+				  (void*)splashQueue, //0x11223344,
 				  TaskTypeOS,
 				  4096, // stack size
 				  128); // priority
 
+
+	// fake initialization
+	for(i = 0; i <= 100; i+=10)
+	{
+		timerDelay(1000);
+		consoleOut("Sending message to queue of %d\n", i);
+		messageQueueSend(splashQueue, (Pointer)i);
+	}
+
+	/*
 	// task waits to unlock mutex
 	consoleOut("Delay for 4s\n");
 	timerDelay(4000);
 	consoleOut("Done delay\n");
 	mutexUnlock(testMutex);
+	*/
+
+	//messageQueueDestroy(&splashQueue);
 
 	/*
 	timerDelay(2000);
@@ -397,6 +416,7 @@ void idleEntry(void *arg) {
 		// should really do something... that's a TODO! :)
 		i++;
 		if((i % 10000) == 0) i/=2;//consoleOut("idle %d\n", i);
+		asm("hlt");
 	}
 }
 

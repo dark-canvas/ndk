@@ -13,6 +13,7 @@
 
 #include "idt.h"
 #include <pmode.h>
+#include <task.h>
 
 /* IDT @ 0x0, 256 entries, 8 bytes long */
 Array IDT = { 0x0, 256, 8 };
@@ -98,24 +99,35 @@ void stdHandler (short exceptionNum,
 		 short gs,
 		 short fs,
 		 short es,
-		 short ds) {
-  if(exceptionNum < 19)
-    consoleOut("%s Exception\n", exceptionNames[exceptionNum]);
-  consoleOut("Exception num: 0x%2x\n", (long)exceptionNum);
-  consoleOut("   at address: 0x%2x:0x%8x\n", (long)cs, ip);
-  if (exceptionHasErrorCode[exceptionNum]) {
-    consoleOut ("   Error Code: 0x%x [ Index: 0x%x, Type:%d ]\n",
-            error, error >> 3, error & 7);
-  }
-  consoleOut("Task Register: 0x%x\n", (long)taskReg);
-  consoleOut("       EFlags: 0x%8x\n\n", (long)eflags);
+		 short ds)
+{
+	Task task;
 
-  consoleOut("ds: 0x%2x \teax: 0x%8x \tedi: 0x%8x\n", (long)ds, eax, edi);
-  consoleOut("es: 0x%2x \tebx: 0x%8x \tesi: 0x%8x\n", (long)es, ebx, esi);
-  consoleOut("fs: 0x%2x \tecx: 0x%8x \tebp: 0x%8x\n", (long)fs, ecx, ebp);
-  consoleOut("gs: 0x%2x \tedx: 0x%8x \tesp: 0x%8x\n", (long)gs, edx, esp);
-  consoleOut("ss: 0x%2x \n", (long)ss);
+	if(exceptionNum < 19)
+	{
+		consoleOut("%s Exception\n", exceptionNames[exceptionNum]);
+	}
 
-  asm("stopHere:\n hlt\n jmp stopHere\n");
-  //exit (0);
+	consoleOut("Exception num: 0x%2x\n", (long)exceptionNum);
+	consoleOut("   at address: 0x%2x:0x%8x\n", (long)cs, ip);
+
+	if (exceptionHasErrorCode[exceptionNum])
+	{
+		consoleOut ("   Error Code: 0x%x [ Index: 0x%x, Type:%d ]\n",
+					error, error >> 3, error & 7);
+	}
+	consoleOut("Task Register: 0x%x\n", (long)taskReg);
+	consoleOut("       EFlags: 0x%8x\n\n", (long)eflags);
+
+	consoleOut("ds: 0x%2x \teax: 0x%8x \tedi: 0x%8x\n", (long)ds, eax, edi);
+	consoleOut("es: 0x%2x \tebx: 0x%8x \tesi: 0x%8x\n", (long)es, ebx, esi);
+	consoleOut("fs: 0x%2x \tecx: 0x%8x \tebp: 0x%8x\n", (long)fs, ecx, ebp);
+	consoleOut("gs: 0x%2x \tedx: 0x%8x \tesp: 0x%8x\n", (long)gs, edx, esp);
+	consoleOut("ss: 0x%2x \n", (long)ss);
+
+	taskGetCurrent(&task);
+	taskPrintStackTrace(task);
+
+	asm("stopHere:\n hlt\n jmp stopHere\n");
+	//exit (0);
 }

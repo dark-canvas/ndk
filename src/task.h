@@ -64,6 +64,8 @@ typedef struct _Task* Task;
  * @param priority The priority of this task
  */
 ErrorCode taskCreate(Task *task,
+                     //Task parent,
+                     //uint8 *name,
                      void (*entry)(void *),
                      void *argument,
                      TaskType type,
@@ -124,6 +126,35 @@ ErrorCode taskSetTimeout(Task task, Timeout timeout);
  * current task and call the task scheduler to select a new task.
  */
 ErrorCode taskForceSwitch(void);
+
+/**
+ * Will output (in decently readable terms) the current stack.
+ * To be used to exception handlers to print a reset log.
+ */
+ErrorCode taskPrintStackTrace(Task task);
+
+/**
+ * Get the current position on the stack for a specified
+ * task.
+ */
+ErrorCode taskGetStackPointer(Task task, Pointer *ptr);
+
+/**
+ * Get the base of the stack segment for this task
+ */
+ErrorCode taskGetStackBase(Task task, Pointer *ptr);
+
+/**
+ * Get the size of the task.
+ */
+ErrorCode taskGetStackSize(Task task, uint32 *size);
+
+/**
+ * Returns the direction that the stack increments.
+ *
+ * @param direction Will return -1 or +1
+ */
+ErrorCode taskGetStackDirection(uint32 *direction);
 
 #endif
 

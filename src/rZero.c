@@ -23,6 +23,7 @@
 #include "rdoff.h"
 
 #include <malloc.h>
+#include <messageQueue.h>
 #include <mutex.h>
 
 #define CHECK_FLAG(flags,bit)   ((flags) & (1 << (bit)))
@@ -48,12 +49,18 @@ rZeroSymbolInfo rZeroExports[] = {
   { "memoryFreePage" , (long)0              , 0 },
 //  { "malloc"         , (long)malloc         , 0 },
   { "memset"         , (long)memset         , 0 },
+  { "messageQueueCreate", (long)messageQueueCreate, 0 },
+  { "messageQueueDestroy", (long)messageQueueDestroy, 0 },
+  { "messageQueuePeek", (long)messageQueuePeek, 0 },
+  { "messageQueueReceive", (long)messageQueueReceive, 0 },
+  { "messageQueueSend", (long)messageQueueSend, 0 },
   { "mutexCreate"    , (long)mutexCreate    , 0 },
   { "mutexDestroy"   , (long)mutexDestroy   , 0 },
   { "mutexLock"      , (long)mutexLock      , 0 },
   { "mutexUnlock"    , (long)mutexUnlock    , 0 },
   { "outportb"       , (long)outportb       , 0 },
   { "outportw"       , (long)outportw       , 0 },
+  { "printf"         , (long)printf         , 0 },
 //{ "multibootInfo"  , (long)multibootInfo  , 0 },
   { "strcmp"         , (long)strcmp         , 0 },
   { "strncmp"        , (long)strncmp        , 0 },

@@ -9,7 +9,9 @@
 #include "messageQueue.h"
 #include "expandingQueue.h"
 #include "semaphore.h"
+#include "mutex.h"
 #include "queue.h"
+#include <console.h>
 
 struct _MessageQueue
 {
@@ -28,6 +30,7 @@ struct _MessageQueue
 	ErrorCode (*get)(void *queue, Pointer *message);
 	ErrorCode (*put)(void *queue, Pointer message);
 	ErrorCode (*peek)(void *queue, Pointer *message);
+	Mutex mutex;
 
 	Semaphore sem;
 };
@@ -42,6 +45,7 @@ ErrorCode messageQueueCreate(MessageQueue *msgq, uint32 size)
 		mq->get =  (ErrorCode (*)(void*, Pointer *))queueGet;
 		mq->put =  (ErrorCode (*)(void*, Pointer))  queueAdd;
 		mq->peek = (ErrorCode (*)(void*, Pointer*)) queuePeek;
+		queueCreate( &mq->queue.limited, size);
 	}
 	else
 	{
@@ -49,10 +53,15 @@ ErrorCode messageQueueCreate(MessageQueue *msgq, uint32 size)
 		mq->get =  (ErrorCode (*)(void*, Pointer *))expandingQueueGet;
 		mq->put =  (ErrorCode (*)(void*, Pointer))  expandingQueueAdd;
 		mq->peek = (ErrorCode (*)(void*, Pointer*)) expandingQueuePeek;
+		// todo: expanding queue to accept initial size?  Or no...?
+		expandingQueueCreate( &mq->queue.expanding, 100 );
 	}
 	mq->size = size;
+
+	consoleOut("Using queue of %x\n", mq->queue);
 	
 	semaphoreCreate(&(mq->sem), SemaphoreTypeFIFO, 0);
+	mutexCreate(&(mq->mutex), MutexTypeFIFO);
 	
 	*msgq = mq;
 	
@@ -63,30 +72,55 @@ ErrorCode messageQueueSend(MessageQueue mq, Pointer message)
 {
 	ErrorCode ec = ErrorNoError;
 
+	//mutexLock(mq->mutex, TimeoutInfinite);
+
 	ec = mq->put((void*)mq->queue.queue, message);
 
 	if(ec == ErrorNoError)
 	{
 		ec = semaphoreUp(mq->sem);
 	}
+	else
+	{
+		consoleOut("Error sending message!\n");
+	}
+
+	//mutexUnlock(mq->mutex);
 
 	return ec;
 }
 
 ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message)
 {
-	return mq->peek((void*)mq->queue.queue, message);
+	ErrorCode ec;
+
+	//mutexLock(mq->mutex, TimeoutInfinite);
+
+	ec = mq->peek((void*)mq->queue.queue, message);
+
+	//mutexUnlock(mq->mutex);
+
+	return ec;
 }
 
 ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message)
 {
 	ErrorCode ec;
 
+	consoleOut("messageQueueReceive\n");
+	//mutexLock(mq->mutex, TimeoutInfinite);
+
 	ec = semaphoreDown(mq->sem, to);
 	if(ec == ErrorNoError)
 	{
 		ec = mq->get((void*)mq->queue.queue, message);
 	}
+	else
+	{
+		consoleOut("error receiving message\n");
+	}
+
+	//mutexUnlock(mq->mutex);
 
 	return ec;
 }

@@ -1,5 +1,7 @@
 #include <queue.h>
 
+#include <console.h>
+
 struct _Queue {
 	Pointer start;
 	uint32 size;
@@ -30,7 +32,8 @@ ErrorCode queueAdd(Queue q, Pointer item) {
 
 	// increment ring buffer indexes
 	if(q->currentIndex >= q->size) q->currentIndex = 0;
-	if(q->currentIndex == q->startIndex) {
+	if(q->currentIndex == q->startIndex)
+	{
 		q->startIndex++;
 		if(q->startIndex >= q->size) q->startIndex = 0;
 	}
@@ -50,6 +53,8 @@ ErrorCode queueGet(Queue q, Pointer *item) {
 ErrorCode queuePeek(Queue q, Pointer *item)
 {
 	if(q->used == 0) return ErrorOutOfBounds;
+
+	consoleOut("start %x startIndex %d\n", q->start, q->startIndex);
 
 	*item = (Pointer)q->start[q->startIndex];
 	return ErrorNoError;

@@ -73,7 +73,7 @@ commonHandler:
 	; back in the NEW_ISR wrapper
 	add     esp, 32		; goto location of eax on stack
 	push dword [ss:ebp+4]	; overwrite it
-	sub	esp, 28		; return back to previous poisition on stack
+	sub	esp, 28		; return back to previous position on stack
 
 	; store task register
 	str     bx

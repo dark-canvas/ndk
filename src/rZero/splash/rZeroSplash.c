@@ -22,8 +22,10 @@
 #include <types.h>
 #include <timer.h>
 #include <mutex.h>
+#include <messageQueue.h>
 #include <errorCodes.h>
 #include <malloc.h>
+#include <console.h>
 
 #define SMALL_BAND
 
@@ -69,15 +71,18 @@ char ndkString[] = "ndk v0.05 | (c) dcipher, carbonBased / neuraldk";
  * Thanks to Stephane Martineau for pointing this out!
  */
 char vgaColourMappings[] = { 0,1,2,3,4,5,20,7,56,57,58,59,60,61,62,63 };
+static MessageQueue splashQueue;
 
 void splashScreen(void *arg) {
-  //long value = (long)arg;
-  Mutex test = (Mutex)arg;
+  //Mutex test = (Mutex)arg;
+  splashQueue = (MessageQueue)arg;
 
+  /*
   if(mutexLock(test, 2000) == ErrorTimedOut)
   {
     consoleOut("Timed out\n");
   }
+  */
 
   //consoleOut("Value is %d\n", value);
   //return;
@@ -88,7 +93,7 @@ void splashScreen(void *arg) {
   doPlasma();
   closeWindow();
 
-  mutexUnlock(test);
+  //mutexUnlock(test);
 }
 
 void openWindow(void) {
@@ -293,15 +298,28 @@ void doPlasma(void) {
   uint32 dst, i, j, src1, src2, src3;
   uint32 currentTime;
   char pixel;
+  uint32 value;
 
   /* until the OS is loaded (loadStatus = 100% or 255) */
-  while (loadStatus < 255) {
+  while (loadStatus < 100) {
     /* we get the time for this frame only once so that we are sure it stays
      * the same for all our calculations :)
      */
     //currentTime = timerGetTicks();
     timerGetTicks(&currentTime);
     currentTime << 4;
+
+	if(messageQueuePeek(splashQueue, (Pointer*)&value) == ErrorNoError)
+	{
+		//consoleOut("Peek from queue %d\n", value);
+		messageQueueReceive(splashQueue, TimeoutInfinite, (Pointer*)&value);
+		//consoleOut("Reading from queue %d\n", value);
+		loadStatus = value;
+	}
+	else
+	{
+		//consoleOut("Nothing in queue\n");
+	}
 
     /* setup some nice colours, different every frame
      * this is a palette that wraps around itself, with different period sine

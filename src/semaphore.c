@@ -35,9 +35,9 @@ ErrorCode semaphoreUp(Semaphore semaphore)
 {
 	uint32 length;
 
-	mutexLock(semaphore->mutex, TimeoutInfinite);
-
 	semaphore->value++;
+	consoleOut("semaphore up %d\n", semaphore->value);
+	//mutexLock(semaphore->mutex, TimeoutInfinite);
 
 	// semaphore has been raised... check to see if someone wants it!
 	listGetLength(semaphore->waitingTasks, &length);
@@ -52,16 +52,22 @@ ErrorCode semaphoreUp(Semaphore semaphore)
 		*/
 		if(listGetFirst(semaphore->waitingTasks, (void**)&task) == ErrorNoError)
 		{
+			// remove the task from the waiting state, and activate it
 			listRemove(semaphore->waitingTasks, (void*)task);
 			taskSetState(task, TaskStateAlive);
+			consoleOut("marked task active\n");
 		}
 		else
 		{
 			consoleOut("No one waiting on this semaphore? %x\n", semaphore);
 		}
 	}
+	else
+	{
+		consoleOut("No waiting tasks\n");
+	}
 
-	mutexUnlock(semaphore->mutex);
+	//mutexUnlock(semaphore->mutex);
 
 	return ErrorNoError;
 }
@@ -71,11 +77,15 @@ ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout)
 	ErrorCode err = ErrorNoError;
 	Task task;
 
-	mutexLock(semaphore->mutex, TimeoutInfinite);
+	consoleOut("semaphore down: ");
+
+	//mutexLock(semaphore->mutex, TimeoutInfinite);
 
 	if(semaphore->value)
 	{
 		semaphore->value--;
+		consoleOut("down %d\n", semaphore->value);
+		//mutexUnlock(semaphore->mutex);
 	}
 	else
 	{
@@ -91,23 +101,43 @@ ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout)
 		 * otherwise, we'll enter the TimedOut state
 		 */
 		taskSetTimeout(task, timeout);
+
+		// unlock first, otherwise a waiting task holds this
+		// semaphore's mutex, and will not allow anything to use it (ie, 'Up' it)
+		//mutexUnlock(semaphore->mutex);
+
+reswitch:
 		taskForceSwitch();
+
+		//mutexLock(semaphore->mutex, TimeoutInfinite);
+		consoleOut("Semaphore, back from switch\n");
+
 		taskGetState(task, &state);
-		listRemove(semaphore->waitingTasks, task);
+		if(state != TaskStateWaiting)
+		{
+			listRemove(semaphore->waitingTasks, task);
+		}
+		
 		switch(state)
 		{
 			case TaskStateTimedOut:
 				taskSetState(task, TaskStateAlive);
+				consoleOut("semaphore timed out\n");
 				err = ErrorTimedOut;
 				break;
 			case TaskStateAlive:
 				semaphore->value--;
+				consoleOut("down delayed %d\n", semaphore->value);
 				break;
+			default:
+				consoleOut("***************************unknown state %d!\n", state);
+				goto reswitch;
 		}
+		//mutexUnlock(semaphore->mutex);
 	}
 
-	mutexUnlock(semaphore->mutex);
-
+	//mutexUnlock(semaphore->mutex);
+	
 	return err;
 }
 
