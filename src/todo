@@ -9,6 +9,7 @@ new tasking interface:
   taskForkAndNotify(void (*func)(void *args),
                     void *args, long flags,
                    (void)(*notify)(void));
+maybe not??  New tasking interface currently implement works pretty good.
 // --
 Decide on licensing
   BSD Style?
@@ -29,12 +30,20 @@ Add standard header file comments:
  */
 
 Ensure kernel, and objects are properly allocated -- prob'ly done... recheck
+Ensure rZero modules are properly aligned -- perhaps not for this release?
+BSS support for rZero modules -- again, probably not for this release.
 Decide on entire coding style (in particular, tabs, or no tabs?)
 Finish new memory and tasking interface - semi done
 Add mmap, etc for faster malloc > 1mb
+Add mutexes around malloc!  Currently very much NOT THREAD SAFE!
 Finish/Update doxygen docs (separate ndk platform independant from dependant portions in docs)
 Ensure malloc is used instead of direct pager access (Task.c should already be done)
 Ensure free() is working properly (probably doesn't right now... and can't free kernel ;))
+Ensure timer and task code is working correctly for multitasking!
+Finish mutex implementation such that tasks waiting on mutexes cause a task switch
+Divide task list into 'Ready' and 'Waiting' lists
+Ensure consistent APIs... *Destroy() for *Delete()?  I think probably Destroy.
+Make consoleOut a regular function, not a function pointer.  Make portable... printf should use consolePuts()
 
 /* the new API, and coding style:
  *   indent 3 spaces (tab?)

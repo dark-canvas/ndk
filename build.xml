@@ -126,6 +126,7 @@
 			<flag name="-fno-builtin"/>
 			<flag name="-nostdlib"/>
 			<flag name="-nostartfiles"/>
+			<flag name="-g"/>
 			<!-- <flag name="-s"/> Let's not strip symbols yet! -->
 			<!-- source code ... -->
 			<fileset dir="${path.src}/" includes="**.c" excludes="arch rZero"/>
