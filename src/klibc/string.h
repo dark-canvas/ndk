@@ -9,8 +9,12 @@
 #ifndef __ndk_string_h__
 #define __ndk_string_h__
 
+#include <stddef.h>
+
 int strncmp(char *s1, char *s2, long n);
 int strcmp(char *s1, char *s2);
+char *strcpy(char *dest, const char *src);
+size_t strlen(const char *s);
 
 void *memcpy(void *dst0, void *src0, long size);
 void *memset(void *dst, int c, int n);

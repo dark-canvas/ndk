@@ -9,9 +9,10 @@
  * thousands of users do you think have "beta
  * tested" those NetBSD routines?)
  *
- * Of course, some of these routines may have to
- * be replaced if I go with a non-GPL license. I
- * haven't really decided upon licensing yet...
+ * Since I haven't decided upon how I will license
+ * ndk, using source code from BSD (under the BSD
+ * license) is probably the best way to go.  Leaves
+ * the most number of doors open.
  *
  * Please see:
  *   http://www.ajk.tele.fi/libc/code.html [ NetBSD C Library Site ]
@@ -57,6 +58,27 @@ int strcmp(char *s1, char *s2) {
   return (*(char *)s1 - *(char *)--s2);
 }
 
+// not from BSD...
+char *strcpy(char *dest, const char *src)
+{
+	int i = 0;
+
+	while(src[i])
+		dest[i] = src[i++];
+
+	dest[i] = 0;
+	return dest;
+}
+
+// not from BSD
+size_t strlen(const char *s)
+{
+	int i = 0;
+
+	while(s[i++]) ;
+
+	return i;
+}
 
 void *memcpy(void *dst0, void *src0, long length) {
 //        void *dst0;
