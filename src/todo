@@ -40,10 +40,11 @@ Finish/Update doxygen docs (separate ndk platform independant from dependant por
 Ensure malloc is used instead of direct pager access (Task.c should already be done)
 Ensure free() is working properly (probably doesn't right now... and can't free kernel ;))
 Ensure timer and task code is working correctly for multitasking!
-Finish mutex implementation such that tasks waiting on mutexes cause a task switch
+Finish mutex implementation such that tasks waiting on mutexes cause a task switch -- done
 Divide task list into 'Ready' and 'Waiting' lists
 Ensure consistent APIs... *Destroy() for *Delete()?  I think probably Destroy.
-Make consoleOut a regular function, not a function pointer.  Make portable... printf should use consolePuts()
+Make consoleOut a regular function, not a function pointer.
+  Make portable... printf should use consolePuts()  -- done.  Removed consoleOut, use printf
 Make timer use 64-bit long integers to track timerTicks
 Update List.c/h to use Pointer types instead of void*
 

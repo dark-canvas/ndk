@@ -41,7 +41,7 @@ ErrorCode listCreate(List *list) {
 	return ErrorNoError;
 }
 
-ErrorCode listDelete(List *list) {
+ErrorCode listDestroy(List *list) {
 	free(*list);
 	*list = NULL;
 

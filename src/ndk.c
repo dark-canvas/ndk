@@ -330,6 +330,8 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 
   // create the idle task
   taskCreate(&idleTask,
+				 NULL,
+				 "idle",
 				 idleEntry,
 				 NULL,
 				 TaskTypeOS,
@@ -339,6 +341,8 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 	printf("Message queue is %x\n", splashQueue);
 
 	taskCreate(&splashTask,
+				  NULL,
+				  "splashscreen",
 				  *rZeroFunction,
 				  (void*)splashQueue, //0x11223344,
 				  TaskTypeOS,

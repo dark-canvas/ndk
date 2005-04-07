@@ -23,7 +23,7 @@ typedef unsigned short     uint16;
 typedef   signed short      int16;
 typedef unsigned long      uint32;
 typedef   signed long       int32;
-/** \TODO: check this define!  What to do for ansi 64-bit type?  Is there one? */
+/** @todo check this define!  What to do for ansi 64-bit type?  Is there one? */
 #ifdef __GCC__
 typedef unsigned long long uint64;
 typedef   signed long long  int64;
@@ -35,6 +35,7 @@ typedef   signed int        int64;
 typedef uint32* Pointer;
 typedef uint32  PointerType;
 
+/** @todo update all timers/timeouts to be 64-bit, with more then simple ms accuracy? */
 typedef uint32 Timeout;
 #define TimeoutInfinite (0xffffffff)
 #define TimeoutNone     (0)

@@ -17,6 +17,7 @@
 #ifndef __ndk_task_i386_h__
 #define __ndk_task_i386_h__
 
+// \TODO just a test
 ErrorCode taskInit(void);
 
 #endif

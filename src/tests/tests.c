@@ -48,7 +48,7 @@ ErrorCode testsInit(void)
 
 ErrorCode testsFinal(void)
 {
-	listDelete(&testGroups);
+	listDestroy(&testGroups);
 	listIteratorDestroy(&testGroupIterator);
 	return ErrorNoError;
 }

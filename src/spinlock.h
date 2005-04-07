@@ -29,7 +29,7 @@ ErrorCode spinlockCreate(Spinlock *spin);
  *
  * @param spin The spinlock to delete
  */
-ErrorCode spinlockDelete(Spinlock *spin);
+ErrorCode spinlockDestroy(Spinlock *spin);
 
 /**
  * Attempt to lock a spinlock

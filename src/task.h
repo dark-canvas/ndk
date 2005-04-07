@@ -58,14 +58,21 @@ typedef struct _Task* Task;
 /**
  * Create a new task/process
  *
- * @param task  The handle for the newly created task
- * @param entry The entry point of this new process
- * @param type  The type of process to create
- * @param priority The priority of this task
+ * @param task      The handle for the newly created task
+ * @param parent    The parent for this task.  If NULL, a new task will be
+ *                  created.  If non-null, a new thread will be created
+ *                  using 'parent's address space.
+ * @param name      The name to assign this thread, up to 64 bytes
+ *                  (63 character NULL terminated string)
+ * @param entry     The entry point of this new process
+ * @param argument  The argument to pass to entry
+ * @param type      The type of process to create
+ * @param stackSize The size of stack to give this task
+ * @param priority  The priority of this task
  */
 ErrorCode taskCreate(Task *task,
-                     //Task parent,
-                     //uint8 *name,
+                     Task parent,
+                     uint8 *name,
                      void (*entry)(void *),
                      void *argument,
                      TaskType type,
@@ -77,7 +84,7 @@ ErrorCode taskCreate(Task *task,
  *
  * @param task The handle for the task to delete
  */
-ErrorCode taskDelete(Task *task);
+ErrorCode taskDestroy(Task *task);
 
 /**
  * Returns the task structure of the currently executing task
@@ -86,8 +93,20 @@ ErrorCode taskDelete(Task *task);
  */
 ErrorCode taskGetCurrent(Task *task);
 
+/**
+ * Return the state of a given task
+ *
+ * @param task   The task in question
+ * @param state  The state of that task
+ */
 ErrorCode taskGetState(Task task, TaskState *state);
 
+/**
+ * Update the state of a given task
+ *
+ * @param task   The task which will have its state changed
+ * @param state  The state to change it to
+ */
 ErrorCode taskSetState(Task task, TaskState state);
 
 /**
@@ -95,7 +114,7 @@ ErrorCode taskSetState(Task task, TaskState state);
  *
  * @param task The first active task structure
  */
-ErrorCode taskFirst(Task *task);
+//ErrorCode taskFirst(Task *task);
 
 /**
  * Returns the next task structure after the task structure
@@ -104,22 +123,15 @@ ErrorCode taskFirst(Task *task);
  * @param this The task structure to start from
  * @param next The task structure after this is returned in 'next'
  */
-ErrorCode taskNext(Task current, Task *next);
+//ErrorCode taskNext(Task current, Task *next);
 
 /**
  * Delay the currently active task a set number of milliseconds
  *
- * @param ms The number of milliseconds to delay
+ * @param task The task to set a timeout to
+ * @param to   The timeout to use
  */
 ErrorCode taskSetTimeout(Task task, Timeout to);
-//ErrorCode taskDelay(uint32 ms);
-
-// NOTE: these should, perhaps, be private?  If they're public then
-// mutex and semaphore can be made platform independant... but should
-// they be public?
-ErrorCode taskSetWaiting(Task task, TaskWaitingOn type, Pointer item);
-
-ErrorCode taskSetTimeout(Task task, Timeout timeout);
 
 /**
  * Force a task script operation to occur.  This will preempt the
@@ -130,22 +142,33 @@ ErrorCode taskForceSwitch(void);
 /**
  * Will output (in decently readable terms) the current stack.
  * To be used to exception handlers to print a reset log.
+ *
+ * @param task  This task's stack will be printed
  */
 ErrorCode taskPrintStackTrace(Task task);
 
 /**
  * Get the current position on the stack for a specified
  * task.
+ *
+ * @param task  The task in question
+ * @param ptr   A copy of the current stack pointer
  */
 ErrorCode taskGetStackPointer(Task task, Pointer *ptr);
 
 /**
  * Get the base of the stack segment for this task
+ *
+ * @param task  The task in question
+ * @param ptr   The base address of the stack
  */
 ErrorCode taskGetStackBase(Task task, Pointer *ptr);
 
 /**
  * Get the size of the task.
+ *
+ * @param task   The task in question
+ * @param size   The size of the task's stack
  */
 ErrorCode taskGetStackSize(Task task, uint32 *size);
 

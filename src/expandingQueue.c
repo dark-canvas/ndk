@@ -106,7 +106,7 @@ ErrorCode expandingQueueDestroy(ExpandingQueue *q)
 	// destroy all queues in the list
 
 	// destroy the list
-	listDelete(&((*q)->queues));
+	listDestroy(&((*q)->queues));
 
 	// and this queue
 	free(*q);

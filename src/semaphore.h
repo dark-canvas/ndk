@@ -29,10 +29,11 @@ typedef enum _SemaphoreType
 } SemaphoreType;
 
 /**
- * Create a new semaphore, initially at count 0
+ * Create a new semaphore
  *
  * @param semaphore The semaphore to create
  * @param type The type of semaphore to create
+ * @param initial The initial count of the semaphore
  */
 ErrorCode semaphoreCreate(Semaphore *semaphore, SemaphoreType type, uint32 initial);
 

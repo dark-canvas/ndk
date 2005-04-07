@@ -143,7 +143,7 @@ reswitch:
 
 ErrorCode semaphoreDestroy(Semaphore *semaphore)
 {
-	listDelete(&( (*semaphore)->waitingTasks ) );
+	listDestroy(&( (*semaphore)->waitingTasks ) );
 	mutexDestroy(&( (*semaphore)->mutex ) );
 	free(*semaphore);
 

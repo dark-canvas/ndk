@@ -122,7 +122,7 @@ ErrorCode mutexUnlock(Mutex mutex) {
 }
 
 ErrorCode mutexDestroy(Mutex *mutex) {
-	listDelete(&( (*mutex)->waitingTasks ) );
+	listDestroy(&( (*mutex)->waitingTasks ) );
 	free(*mutex);
 
 	*mutex = NULL;

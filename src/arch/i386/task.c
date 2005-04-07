@@ -19,6 +19,8 @@
 #include <pmode.h>
 #include <timer.h>
 
+#include <string.h>
+
 #define TASK_FLAG_IOMAP  (1)
 
 #define TASK_TYPE_KERNEL (0)
@@ -139,9 +141,12 @@ struct _Task
 	Pointer p0Stack;
 	Pointer p3Stack;
 	uint8 priority;
+	uint8 name[64];
 } /*_Task __attribute__ ((packed))*/;
 
 
+// \TODO replace with two lists -- one for active (requiring attention) tasks,
+// one for waiting/blocked tasks
 Task currentTask = NULL;
 Task firstTask = NULL;
 
@@ -205,8 +210,10 @@ ErrorCode taskInit(void)
 	return ErrorNoError;
 }
 
-/** TODO: stackSize references p0 or p3 or both stacks? */
+/** \TODO stackSize references p0 or p3 or both stacks? */
 ErrorCode taskCreate(Task *task,
+                     Task parent,
+                     uint8 *name,
 							void (*entry)(void *),
 							void *argument,
 							TaskType type,
@@ -221,6 +228,11 @@ ErrorCode taskCreate(Task *task,
 	newTask = (Task  )malloc(sizeof(struct _Task));
 	tss     = (TSS  *)malloc(sizeof(TSS));
 
+	if(parent != NULL)
+	{
+		printf("___TODO: create thread, not task!\n");
+	}
+
 	newTask->entry = entry;
 	newTask->argument = argument;
 	newTask->type = type;
@@ -228,6 +240,10 @@ ErrorCode taskCreate(Task *task,
 	newTask->stackSize = stackSize;	// p0 or p3 stack!?
 	newTask->priority = priority;
 	newTask->timeout = 0;
+	// concatenate name to 63 characters with a null terminator
+	if(strlen(name) > 63)
+		name[63] = '/0';
+	strcpy(newTask->name, name);
 
 	// p0 stack always 4kb?
 	p0_stack = (void *)malloc(4096);
@@ -254,8 +270,8 @@ ErrorCode taskCreate(Task *task,
 	return ErrorNoError;
 }
 
-// TODO: this should be taskDestroy!
-ErrorCode taskDelete(Task *task)
+// \TODO this should be taskDestroy!
+ErrorCode taskDestroy(Task *task)
 {
 	(*task)->state = TaskStateDead;
 
@@ -285,13 +301,13 @@ ErrorCode taskSetState(Task task, TaskState state)
 	return ErrorNoError;
 }
 
-// TODO: remove or private?
+// \TODO remove or private?
 ErrorCode taskFirst(Task *task)
 {
 	return ErrorNotImplemented;
 }
 
-// TODO: remove or private?
+// \TODO remove or private?
 ErrorCode taskNext(Task current, Task *next)
 {
 	return ErrorNotImplemented;
@@ -397,7 +413,7 @@ ErrorCode taskGetStackPointer(Task task, Pointer *ptr)
 			{
 				// if we're in an OS task, and it's the current one, we'll
 				// grab the stack pointer from the current stack pointer
-				*ptr = (Pointer)((uint32)&task - 8);	// TODO: fix/calc this!
+				*ptr = (Pointer)((uint32)&task - 8);	// \TODO: fix/calc this!
 			}
 			else
 			{
@@ -447,7 +463,7 @@ ErrorCode taskGetStackSize(Task task, uint32 *size)
 
 ErrorCode taskGetStackDirection(uint32 *direction)
 {
-	// TODO: I don't even remember what kind of stacks I have defined here...!
+	// \TODO: I don't even remember what kind of stacks I have defined here...!
 	// This may be false!
 	*direction = +1;
 
@@ -652,11 +668,11 @@ static void taskCommonEntry(void)
 
 	printf("taskCommonEntry: %8x done\n", task);
 
-	taskDelete(&task);
+	taskDestroy(&task);
 
 	while(1)
 	{
-		// TODO: add this when taskScheduler handles dead tasks by removing them!
+		// \TODO: add this when taskScheduler handles dead tasks by removing them!
 		//taskForceSwitch();
 		asm("hlt");
 	}
@@ -733,7 +749,7 @@ static void taskScheduler(void *arg) {
 	// "unlock" the mutex
 	switching = 0;
 
-	// TODO: make this an assert!
+	// \TODO: make this an assert!
 	if((currentTask->state != TaskStateAlive) &&
 		(currentTask->state != TaskStateTimedOut)) printf("Switching to non-active task!\n");
 	// this is just a test... regarding my taskGate!!!

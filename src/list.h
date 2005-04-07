@@ -30,7 +30,7 @@ ErrorCode listCreate(List *list);
 /**
  * Delete a doubly-linked list
  */
-ErrorCode listDelete(List *list);
+ErrorCode listDestroy(List *list);
 
 /**
  * Add an item to the linked list at the front/head
