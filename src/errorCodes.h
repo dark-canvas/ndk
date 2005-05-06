@@ -18,22 +18,29 @@
 #ifndef __ndk_errorcodes_h__
 #define __ndk_errorcodes_h__
 
+/**
+ * \todo decide upon error codes... these are 32-bit, should be 16-bit to support
+ * 16 bit platforms portably!
+ */
 /*! All possible error codes returned by ndk functions */
 typedef enum _ErrorCode {
+   // no error...
    ErrorNoError = 0,
-   ErrorNotSupported,
-   ErrorNotOwner,
-   ErrorResourceBusy,
-   ErrorBadParam,
-   ErrorNotAvailable,
-   ErrorTimedOut,
-   ErrorNotFound,
-   ErrorOutOfMemory,
-   ErrorResourcePreempted,
-   ErrorRequestInterruptedByUser,
-   ErrorOutOfBounds,
+   // generic error codes!
+   ErrorNotSupported = 0x01000000,
    ErrorNotImplemented,
-   ErrorUnknown
+   ErrorNotAvailable,
+   ErrorNotOwner,
+   ErrorNotFound,
+   ErrorBadParam,
+   ErrorResourceBusy,
+   ErrorTimedOut,
+   ErrorOutOfMemory,
+   ErrorOutOfBounds,
+   ErrorUnknown,
+   // driver specific error codes
+   ErrorDriverNotFound = 0x02000000,
+   ErrorDriverIsExclusive,
 } ErrorCode;
 
 #endif
