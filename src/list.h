@@ -16,6 +16,9 @@
 
 // TODO: convert void* to Pointer!
 
+#ifndef __ndk_list_h__
+#define __ndk_list_h__
+
 #include <errorCodes.h>
 #include <types.h>
 
@@ -89,5 +92,6 @@ ErrorCode listIteratorGetPrevious(ListIterator li, void **data);
  */
 ErrorCode listIteratorDestroy(ListIterator *li);
 
+#endif
 
 /** @} */
