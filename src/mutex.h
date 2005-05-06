@@ -17,6 +17,9 @@
 #include <errorCodes.h>
 #include <types.h>
 
+#ifndef __ndk_mutex_h__
+#define __ndk_mutex_h__
+
 typedef struct _Mutex *Mutex;
 
 // TODO: implement all these correctly!
@@ -50,5 +53,7 @@ ErrorCode mutexUnlock(Mutex mutex);
  * @param mutex The mutex to destroy
  */
 ErrorCode mutexDestroy(Mutex *mutex);
+
+#endif
 
 /** @} */

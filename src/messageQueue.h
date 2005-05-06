@@ -14,6 +14,9 @@
  */
 /** @{ */
 
+#ifndef __ndk_messageQueue_h__
+#define __ndk_messageQueue_h__
+
 #include <errorCodes.h>
 #include <types.h>
 
@@ -24,5 +27,7 @@ ErrorCode messageQueueSend(MessageQueue mq, Pointer message);
 ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message);
 ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message);
 ErrorCode messageQueueDestroy(MessageQueue *mq);
+
+#endif
 
 /** @} */
