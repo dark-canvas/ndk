@@ -1,0 +1,112 @@
+/* ndk - [ driver.h ]
+ *
+ * Interface for creating and using drivers
+ *
+ * (c)2005 dcipher / neuraldk
+ *           www.neuraldk.org
+ */
+
+/**
+ * @defgroup Drivers driver.h: Driver interface
+ * @ingroup core
+ *
+ * This file defines the interface for creating and using drivers
+ *
+ * This specification must be general enough to allow easy use of
+ * the drivers both from a programmers perspective, and from a user's
+ * perspective (from the command prompt).  Not only should the user have
+ * full control over every aspect of the driver, but it should be
+ * clean and easy to do so, like the following command lines:
+ *
+ * <pre>
+ * echo < device.serial(0)                    <- read point from function call
+ * cp myFile device.printer(1)                <- write point from function call
+ * device.video.setResolution(320,240,32)     <- function call (noAccess)
+ * echo < device.video.getWidth()             <- function call (noAccess)
+ * </pre>
+ */
+
+/** @{ */
+
+#ifndef __ndk_driver_h__
+#define __ndk_driver_h__
+
+#include <types.h>
+
+typedef struct _DriverItem *DriverItem;
+typedef struct _Driver *Driver;
+
+typedef DriverItem (*DriverItemQueryFunction)(Driver driver, void **retVal, uint32 numParams, ...);
+
+typedef enum _DriverParamType
+{
+	DriverParamString,
+	DriverParamInteger64,
+	DriverParamInteger32,
+	DriverParamInteger16,
+	DriverParamInteger8,
+	DriverParamBit,
+	DriverParamIntegerU64,
+	DriverParamIntegerU32,
+	DriverParamIntegerU16,
+	DriverParamIntegerU8,
+} DriverParamType;
+
+typedef enum _DriverItemAccessType
+{
+	DriverItemAccessReadOnly,
+	DriverItemAccessWriteOnly,
+	DriverItemAccessReadWrite,
+	DriverItemAccessNoAccess
+} DriverItemAccessType;
+
+typedef struct _DriverParam
+{
+	DriverParamType type;
+	uint8 *name;
+	void *value;
+} *DriverParam;
+
+typedef struct _DriverItem
+{
+	DriverItemAccessType type;
+	uint8 *name;
+	uint32 numParams;
+	DriverParam *params;
+	struct _DriverItem *subItems;
+	DriverItemQueryFunction func;
+};
+
+typedef struct _Driver
+{
+	DriverItem *items;
+};
+
+/*
+driverCreateItem(&root, "serial", DriverItemCapabilitiesNoAccess, serialFunction);
+driverAddParam(root, "portNumber", DriverParamInteger16);
+
+driverCreateItem(&baudItem, "baud", DriverItemCapabilitiesReadWrite, baudGetSetFunction);
+driverAddParam(baudItem, "rate", DriverParamInteger32);
+
+driverAddItem(root, baudItem);
+
+serialFunction(Driver driver, DriverAccessType type, ...)
+switch(access)
+{
+	case read:
+		read from serial port
+	case write:
+		write to serial port
+	case noAccess:
+		set port in context (do for all?)
+}
+
+allows:
+cat 57600 > driver.serial(0).baud
+echo < driver.serial(0).baud
+*/
+
+#endif
+
+/** @} */
