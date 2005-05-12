@@ -10,7 +10,7 @@
  * @defgroup binaryTree binaryTree.h: binary tree routines
  * @ingroup core
  *
- * Defines interfaces for working with balanced trees of data
+ * Defines interfaces for working with weight balanced trees of data
  */
 /** @{ */
 
@@ -55,10 +55,14 @@ ErrorCode binaryTreeAdd(BinaryTree bTree, void *data);
 ErrorCode binaryTreeRemove(BinaryTree bTree, void *data);
 
 /**
- * Find a specific item in the tree
- * TODO: define how this should work!  Might require another comparator!
+ * Remove an item from the bTree, using a key, not a data pointer
  */
-ErrorCode binaryTreeFind(BinaryTree bTree, void *key);
+ErrorCode binaryTreeRemoveByKey(BinaryTree bTree, void *key);
+
+/**
+ * Find a specific item in the tree
+ */
+ErrorCode binaryTreeFind(BinaryTree bTree, void *key, void **data);
 
 /**
  * Get the total number of items in this btree
