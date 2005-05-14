@@ -144,6 +144,26 @@
 		</cc>
 	</target>
 
+	<target name="compile.standalone" depends="init, assemble">
+		<taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
+		<taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
+
+		<cc compiler="gcc" output="${path.built}/obj">
+			<flag name="-g"/>
+			<flag name="-DSTANDALONE"/>
+			<fileset dir="${path.src}/" includes="**.c" excludes="arch rZero"/>
+			<fileset dir="${path.src}/" includes="tests/**.c"/>
+
+			<!-- include directories ... -->
+			<dirset dir="${path.src}/">
+				<include name="."/>
+				<include name="rZero"/>
+				<include name="klibc"/>
+				<include name="tests"/>
+			</dirset>
+		</cc>
+	</target>
+
 	<target name="compile" depends="init, assemble">
 		<taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
 		<taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
@@ -161,7 +181,7 @@
 			<!-- source code ... -->
 			<fileset dir="${path.src}/" includes="**.c" excludes="arch rZero"/>
 			<fileset dir="${path.src}/" includes="klibc/**.c" />
-			<fileset dir="${path.src}/" includes="tests/**.c" />
+			<fileset dir="${path.src}/" includes="tests/**.c" excludes="tests/standalone.c" />
 			<!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
 			<fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.c"/>
 
@@ -195,6 +215,20 @@
 		</asm>
 	</target>
 
+	<target name="link.standalone" depends="compile.standalone, assemble, init">
+		<taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
+		<taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
+
+		<!-- use GCC to link, such that it includes all of libc, etc for the standalone build-->
+		<ld outputDir="${path.bin}" outputFile="standalone" linker="gcc">
+			<!-- this should really include all objects, and the source files that cannot be build as a standalone should
+			     have #if !STANDALONE ... #end's around them!
+			  -->
+			<fileset dir="${path.built}" includes="obj/debug.o,obj/array.o,obj/binaryTree.o,obj/expandingQueue.o,obj/list.o,obj/queue.o,obj/stack.o"/>
+			<fileset dir="${path.built}" includes="obj/tests/**.o"/>
+		</ld>
+	</target>
+
 	<target name="link" depends="compile, assemble, init">
 		<taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
 		<taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
@@ -209,7 +243,7 @@
 			<fileset dir="${path.built}" includes="obj/arch/${platform.architecture}/**.o"
 			                             excludes="obj/arch/${platform.architecture}/start.o"/>
 			<fileset dir="${path.built}" includes="obj/**.o"/>
-			<fileset dir="${path.built}" includes="obj/tests/**.o"/>
+			<fileset dir="${path.built}" includes="obj/tests/**.o" excludes="obj/tests/standalone.o"/>
 			<fileset dir="${path.built}" includes="obj/klibc/**.o"/>
 			<!--<fileset dir="${path.built}" includes="obj/klibc/arch/${platform.architecture}/**.o"/>-->
 		</ld>

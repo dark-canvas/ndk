@@ -30,6 +30,8 @@ struct _BinaryTreeIterator
 	BTreeNode current;
 };
 
+void _addWeightedNode(BinaryTree bTree, BTreeNode node, BTreeNode parent, BTreeNode item);
+void _checkRotations(BinaryTree bTree, BTreeNode node, BTreeNode parent);
 BTreeNode _rotateLeft(BTreeNode fulcrum);
 BTreeNode _rotateRight(BTreeNode fulcrum);
 int _calcWeight(BTreeNode node);
@@ -66,6 +68,7 @@ ErrorCode binaryTreeAdd(BinaryTree bTree, void *data)
 	node->left = NULL;
 	node->right = NULL;
 	node->weight = 2;		// two null children equate to a weight of 2
+	node->data = data;
 
 	if(bTree->root == NULL)
 	{
@@ -73,6 +76,7 @@ ErrorCode binaryTreeAdd(BinaryTree bTree, void *data)
 	}
 	else
 	{
+		/*
 		BTreeNode leafNode = _findLeafNode(bTree->root, bTree->root, node, bTree->comparator);
 
 		if(bTree->comparator(False, node->data, leafNode->data) < 0)
@@ -83,10 +87,12 @@ ErrorCode binaryTreeAdd(BinaryTree bTree, void *data)
 		{
 			leafNode->right = node;
 		}
+		*/
+		_addWeightedNode(bTree, bTree->root, NULL, node);
 	}
 	bTree->length++;
 
-	return ErrorNotSupported;
+	return ErrorNoError;
 }
 
 ErrorCode binaryTreeRemove(BinaryTree bTree, void *data)
@@ -105,7 +111,7 @@ ErrorCode binaryTreeRemoveByKey(BinaryTree bTree, void *key)
 ErrorCode binaryTreeFind(BinaryTree bTree, void *key, void **data)
 {
 	BTreeNode currentItem;
-	int8 comparison;
+	int32 comparison;
 	ErrorCode err = ErrorNoError;
 
 	currentItem = bTree->root;
@@ -113,6 +119,7 @@ ErrorCode binaryTreeFind(BinaryTree bTree, void *key, void **data)
 	// find the item we want to delete and store it in currentItem
 	while( currentItem && ((comparison = bTree->comparator(True, key, currentItem->data) ) != 0) )
 	{
+		printf("Find comparison\n");
 		if(comparison < 0)
 		{
 			currentItem = currentItem->left;
@@ -181,10 +188,145 @@ ErrorCode binaryTreeIteratorDestroy(BinaryTreeIterator *bti)
 
 // private functions
 
+void _addWeightedNode(BinaryTree bTree, BTreeNode node, BTreeNode parent, BTreeNode item)
+{
+	if(node == NULL)
+	{
+		if(bTree->comparator(False, item->data, parent->data) < 0)
+		{
+			parent->left = item;
+		}
+		else
+		{
+			parent->right = item;
+		}
+	}
+	else
+	{
+		if(bTree->comparator(False, item->data, node->data) < 0)
+		{
+			_addWeightedNode(bTree, node->left, node, item);
+		}
+		else
+		{
+			_addWeightedNode(bTree, node->right, node, item);
+		}
+		node->weight = _calcWeight(node->right) + _calcWeight(node->left);
+		_checkRotations(bTree, node, parent);
+	}
+}
+
+void _checkRotations(BinaryTree bTree, BTreeNode node, BTreeNode parent)
+{
+	int wl, wr;
+	BTreeNode res1, res2;
+
+	if(node != NULL)
+	{
+		wl = _calcWeight(node->left);
+		wr = _calcWeight(node->right);
+		if(wr > wl)
+		{
+			if(_calcWeight(node->right->right) > wl)
+			{
+				res1 = _rotateLeft(node);
+				if(parent != NULL)
+				{
+					if(bTree->comparator(False, res1->data, parent->data) < 0)
+					{
+						parent->left = res1;
+					}
+					else
+					{
+						parent->right = res1;
+					}
+				}
+				else
+				{
+					bTree->root = res1;
+				}
+				_checkRotations(bTree, node->left, node);
+			}
+			else if(_calcWeight(node->right->left) > wl)
+			{
+				res1 = _rotateRight(node->right);
+				node->right = res1;
+				res2 = _rotateLeft(node);
+				if(parent != NULL)
+				{
+					if(bTree->comparator(False, res1->data, parent->data) < 0)
+					{
+						parent->left = res2;
+					}
+					else
+					{
+						parent->right = res2;
+					}
+				}
+				else
+				{
+					bTree->root = res2;
+				}
+				_checkRotations(bTree, node->left, node);
+				_checkRotations(bTree, node->right, node);
+			}
+		}
+		else if(wl > wr)
+		{
+			if(_calcWeight(node->left->left) > wr)
+			{
+				res1 = _rotateRight(node);
+				if(parent != NULL)
+				{
+					if(bTree->comparator(False, res1->data, parent->data) < 0)
+					{
+						parent->left = res1;
+					}
+					else
+					{
+						parent->right = res1;
+					}
+				}
+				else
+				{
+					bTree->root = res1;
+				}
+				_checkRotations(bTree, node->right, node);
+			}
+			else if(_calcWeight(node->left->right) > wr)
+			{
+				res1 = _rotateLeft(node->left);
+				node->left = res1;
+				res2 = _rotateRight(node);
+				if(parent != NULL)
+				{
+					if(bTree->comparator(False, res2->data, parent->data) < 0)
+					{
+						parent->left = res2;
+					}
+					else
+					{
+						parent->right = res2;
+					}
+				}
+				else
+				{
+					bTree->root = res2;
+				}
+				_checkRotations(bTree, node->left, node);
+				_checkRotations(bTree, node->right, node);
+			}
+		}
+	}
+}
+
 // TODO: evaluate the purpose of temp -- eiffel appears to pass by value as well...
 BTreeNode _rotateLeft(BTreeNode fulcrum)
 {
 	BTreeNode temp, newRoot;
+
+	// note: this may crash... for testing only, as I know fulrum->data is an integer!
+	printf("performing left rotation around %d\n", fulcrum->data);
 
 	temp = fulcrum;
 	newRoot = fulcrum->right;
@@ -199,6 +341,9 @@ BTreeNode _rotateLeft(BTreeNode fulcrum)
 BTreeNode _rotateRight(BTreeNode fulcrum)
 {
 	BTreeNode temp, newRoot;
+
+	// note: this may crash... for testing only, as I know fulrum->data is an integer!
+	printf("performing right rotation around %d\n", fulcrum->data);
 
 	temp = fulcrum;
 	newRoot = fulcrum->left;
@@ -232,7 +377,7 @@ int _calcWeight(BTreeNode node)
 ErrorCode _binaryTreeRemove(BinaryTree bTree, void *data, Boolean isKey)
 {
 	BTreeNode parent, previous, currentItem, replace, replaceLeft;
-	int8 comparison;
+	int32 comparison;
 
 	previous = NULL;
 	currentItem = bTree->root;
@@ -305,6 +450,8 @@ ErrorCode _binaryTreeRemove(BinaryTree bTree, void *data, Boolean isKey)
 
 	bTree->length--;
 
+	// TODO!  How to rebalance the tree at this point!?
+
 	return ErrorNoError;
 }
 
@@ -325,7 +472,7 @@ BTreeNode _findLeafNode(BTreeNode node, BTreeNode parent, BTreeNode item, Binary
 		else
 		{
 			printf("This item already exists in the btree!\n");
-			assert(-1);
+			//assert(-1);
 		}
 	}
 	else

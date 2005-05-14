@@ -38,9 +38,13 @@ ErrorCode testsInit(void)
 	listCreate(&testGroups);
 	listIteratorCreate(&testGroupIterator, testGroups);
 
+	testsBTreeInit(&group);
+	listAddBack(testGroups, group);
+#if !STANDALONE
 	testsMutexInit(&group);
 	listAddBack(testGroups, group);
-	printf("Addes mutex group %x\n", group);
+#endif
+
 	//testsSemaphoreInit(&group); listAddBack(testGroups, group);
 
 	return ErrorNoError;
@@ -70,13 +74,13 @@ ErrorCode testsStart(void)
 		printf("executing test group %s\n", testGroup->name);
 		listIteratorCreate(&testCaseIterator, testGroup->testCases);
 
-		timerDelay(2000);
+		//timerDelay(2000);
 
 		while(listIteratorGetNext(testCaseIterator, (void**)&testCase) == ErrorNoError)
 		{
 			printf("  executing test case %s\n", testCase->name);
 			testCase->exec(testCase);
-			timerDelay(2000);
+			//timerDelay(2000);
 		}
 
 		listIteratorDestroy(&testCaseIterator);
