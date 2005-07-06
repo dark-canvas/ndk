@@ -56,7 +56,12 @@ ErrorCode listAddFront(List list, void *data) {
 	node->next = list->head;
 	node->data = data;
 
+	if(list->head)
+	{
+		list->head->prev = node;
+	}
 	list->head = node;
+	
 	// if this is the first, update both head and tail
 	if(list->tail == NULL)
 	{
@@ -75,7 +80,12 @@ ErrorCode listAddBack(List list, void *data) {
 	node->next = NULL;
 	node->data = data;
 
+	if(list->tail)
+	{
+		list->tail->next = node;
+	}
 	list->tail = node;
+
 	// if this is the first, update both head and tail
 	if(list->head == NULL)
 	{
