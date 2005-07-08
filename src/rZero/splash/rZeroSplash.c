@@ -71,7 +71,7 @@ char ndkString[] = "ndk v0.05 | (c) dcipher, carbonBased / neuraldk";
  * Thanks to Stephane Martineau for pointing this out!
  */
 char vgaColourMappings[] = { 0,1,2,3,4,5,20,7,56,57,58,59,60,61,62,63 };
-static MessageQueue splashQueue;
+static MessageQueue splashQueue = 0;
 
 void splashScreen(void *arg) {
   //Mutex test = (Mutex)arg;
