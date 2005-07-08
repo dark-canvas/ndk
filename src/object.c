@@ -14,8 +14,8 @@ ErrorCode objectParsersFinal(void)
 	listDestroy(&objectParsers);
 }
 
-ErrorCode objectParserAdd(const char *formatName, ObjectParserCreateFunction create,
-                                                  ObjectParserDestroyFunction destroy)
+ErrorCode objectParserAdd(char *formatName, ObjectParserCreateFunction create,
+                                            ObjectParserDestroyFunction destroy)
 {
 	ObjectParser parser = (ObjectParser)malloc(sizeof(struct _ObjectParser));
 
@@ -23,7 +23,7 @@ ErrorCode objectParserAdd(const char *formatName, ObjectParserCreateFunction cre
 	parser->create = create;
 	parser->destroy = destroy;
 
-	listAddFront(objectParsers, parser);
+	listAddBack(objectParsers, parser);
 }
 
 ErrorCode objectParserSetPrivateData(Object obj, void *privateData)
@@ -60,7 +60,7 @@ ErrorCode objectParserCreateSection(ObjectSection *objSection, uint8 *name, uint
 
 ErrorCode objectParserAddSection(Object obj, ObjectSection section)
 {
-	listAddFront(obj->sections, section);
+	listAddBack(obj->sections, section);
 
 	return ErrorNoError;
 }
@@ -70,9 +70,9 @@ ErrorCode objectParserGetSection(Object obj, uint8 *name, ObjectSection *section
 	ErrorCode err = ErrorNotFound;
 	ObjectSection asection;
 
-	listIteratorReset(obj->sectionIterator);
+	listIteratorReset(obj->sectionsIterator);
 
-	while(listIteratorGetNext(obj->sectionIterator, (void**)&asection) == ErrorNoError)
+	while(listIteratorGetNext(obj->sectionsIterator, (void**)&asection) == ErrorNoError)
 	{
 		if(strcmp(asection->name, name) == 0)
 		{
@@ -90,9 +90,9 @@ ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection *secti
 	ErrorCode err = ErrorNotFound;
 	ObjectSection asection;
 
-	listIteratorReset(obj->sectionIterator);
+	listIteratorReset(obj->sectionsIterator);
 
-	while(listIteratorGetNext(obj->sectionIterator, (void**)&asection) == ErrorNoError)
+	while(listIteratorGetNext(obj->sectionsIterator, (void**)&asection) == ErrorNoError)
 	{
 		if(asection->id == id)
 		{
@@ -113,6 +113,18 @@ ErrorCode objectCreate(Object *obj, void *buffer, uint32 length)
 
 	object = (Object)malloc(sizeof(struct _Object));
 
+	listCreate(&object->sections);
+	listIteratorCreate(&object->sectionsIterator, object->sections);
+
+	listCreate(&object->imports);
+	listIteratorCreate(&object->importsIterator, object->imports);
+
+	listCreate(&object->exports);
+	listIteratorCreate(&object->exportsIterator, object->exports);
+
+	listCreate(&object->relocations);
+	listIteratorCreate(&object->relocationsIterator, object->relocations);
+
 	listIteratorReset(objectParserIterator);
 
 	/**
@@ -123,12 +135,11 @@ ErrorCode objectCreate(Object *obj, void *buffer, uint32 length)
 	{
 		if((ec = objectParser->create(object, buffer, length)) == ErrorNoError)
 		{
-			printf("Object is of type %d\n", objectParser->name);
+			printf("Object is of type %s\n", objectParser->name);
 			break;
 		}
 	}
 
-	listIteratorCreate(&object->sectionIterator, object->sections);
 	*obj = object;
 
 	return ec;
@@ -184,6 +195,23 @@ ErrorCode objectGetExportList(Object obj, List *exports)
 	return ec;
 }
 
+ErrorCode objectGetSectionIterator(Object obj, ListIterator *iterator)
+{
+	ErrorCode ec = ErrorNoError;
+
+	if(obj)
+	{
+		*iterator = obj->sectionsIterator;
+	}
+	else
+	{
+		*iterator = NULL;
+		ec = ErrorBadParam;
+	}
+
+	return ec;
+}
+
 ErrorCode objectGetSectionList(Object obj, List *sections)
 {
 	ErrorCode ec = ErrorNoError;
@@ -200,6 +228,121 @@ ErrorCode objectGetSectionList(Object obj, List *sections)
 	return ec;
 }
 
+ErrorCode objectSetBase(Object obj, void *base)
+{
+	ErrorCode ec = ErrorNoError;
+
+	if(obj)
+	{
+		obj->base = (uint8*)base;
+	}
+	else
+	{
+		ec = ErrorBadParam;
+	}
+
+	return ec;
+}
+
 ErrorCode objectLink(Object obj1, Object obj2)
 {
+}
+
+ErrorCode objectDump(Object obj)
+{
+	ObjectSection section;
+	ObjectRelocation reloc;
+
+	printf("Object [%s] @ %x\n", obj->name, obj->base);
+
+	printf("Sections:\n");
+	listIteratorReset(obj->sectionsIterator);
+	while(listIteratorGetNext(obj->sectionsIterator, (void**)&section) == ErrorNoError)
+	{
+		printf("   %s (%d) @ %d for %d bytes with %d alignment\n",
+			section->name, section->id, section->offset, section->length, section->alignment);
+	}
+
+	/*
+	printf("Relocations:\n");
+	listIteratorReset(obj->relocationsIterator);
+	while(listIteratorGetNext(obj->relocationsIterator, (void**)&reloc) == ErrorNoError)
+	{
+		printf("   %d %d %d %d %d\n", reloc->symbolId, reloc->sectionId, reloc->location,
+			reloc->length, reloc->relative);
+	}
+	*/
+}
+
+ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, uint8 *name, uint32 id, uint32 location)
+{
+	ObjectSymbol sym = (ObjectSymbol)malloc(sizeof(struct _ObjectSymbol));
+
+	sym->symbolName = name;
+	sym->symbolId = id;
+	sym->symbolLocation = location;
+
+	*symbol = sym;
+	return ErrorNoError;
+}
+
+ErrorCode objectParserAddImport(Object obj, ObjectSymbol import)
+{
+	listAddBack(obj->imports, import);
+}
+
+ErrorCode objectParserAddExport(Object obj, ObjectSymbol export, ObjectSection section)
+{
+	listAddBack(obj->exports, export);
+}
+
+ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol *symbol)
+{
+	ErrorCode ec = ErrorNotFound;
+	ObjectSymbol sym;
+
+	*symbol = NULL;
+
+	listIteratorReset(obj->importsIterator);
+	while(listIteratorGetNext(obj->importsIterator, (void**)&sym) == ErrorNoError)
+	{
+		if(sym->symbolId == id)
+		{
+			*symbol = sym;
+			ec = ErrorNoError;
+			break;
+		}
+	}
+
+	return ec;
+}
+
+ErrorCode objectParserCreateRelocation(ObjectRelocation *rec, ObjectSection section, ObjectSymbol symbol,
+                                       uint32 location, uint8 length, Boolean relative)
+{
+	ObjectRelocation reloc = (ObjectRelocation)malloc(sizeof(struct _ObjectRelocation));
+
+	if(symbol)
+	{
+		reloc->symbolId = symbol->symbolId;
+	}
+	else
+	{
+		reloc->symbolId = 0;
+	}
+	reloc->sectionId = section->id;
+	reloc->location = location;
+	reloc->length = length;
+	reloc->relative = relative;
+
+	*rec = reloc;
+
+	return ErrorNoError;
+}
+
+ErrorCode objectParserAddRelocation(Object obj, ObjectRelocation rec)
+{
+	listAddBack(obj->relocations, rec);
+
+	return ErrorNoError;
 }

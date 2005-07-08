@@ -41,9 +41,11 @@ static ErrorCode rdoff2Destroy(Object obj);
 
 static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2);
 static void rdoff2ParseSegments(Object obj, ObjectRDOFF2 rdoff2);
+static void rdoff2Relocate(Object obj, ObjectRDOFF2 rdoff2);
 static long  volatile readLong (ObjectRDOFF2 rdoff2);
 static short volatile readShort(ObjectRDOFF2 rdoff2);
 static char  volatile readByte (ObjectRDOFF2 rdoff2);
+static char *formatName = "RDOFF2";
 
 static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
 {
@@ -94,7 +96,9 @@ static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
 	printf("Header (%d bytes):\n", rdoff2->headerLength);
 	rdoff2ParseHeader(obj, rdoff2);
 
-	return;
+	rdoff2Relocate(obj, rdoff2);
+
+	return ErrorNoError;
 }
 
 static ErrorCode rdoff2Destroy(Object obj)
@@ -103,6 +107,9 @@ static ErrorCode rdoff2Destroy(Object obj)
 
 static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 {
+	ObjectSymbol symbol;
+	ObjectSection section;
+	ObjectRelocation reloc;
 	char buf[129], type, segment, length, flags;
 	unsigned char recordLength;
 	long offset, labelLength;
@@ -139,6 +146,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 				refSegment = readShort(rdoff2);
 				// JWA: printf("seg: %x, offs %x, len %x, refSeg %x\n", segment, offset, length, refSegment);
 
+
 				// if the referenced segment is less than three, we're
 				// working with either the text, code or bss segment
 				/* JWA
@@ -162,6 +170,23 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 
 				isRelative = ((segment & 64) == 64);
 				segment &= 63;
+
+				/* If refSegment < 3 (should be maxSegment... rdoff2 states that there can be more then
+				 * 3 sections (ie, .text, .data, .bss, .comment, etc)
+				 * then it's a segment relocation, not a symbol relocation
+				 */
+				if(refSegment < 3)
+				{
+					objectParserGetImportById(obj, refSegment, &symbol);
+				}
+				else
+				{
+					symbol = NULL;
+				}
+				// remember, our sectionId's are one off from segment numbers
+				objectParserGetSectionById(obj, segment+1, &section);
+				objectParserCreateRelocation(&reloc, section, symbol, offset, length, isRelative);
+				objectParserAddRelocation(obj, reloc);
 
 				// if this relocation is defined as relative, make sure our
 				// relocation is defined as relative to the start of the
@@ -234,7 +259,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 
 			case 2:             /* import record */
 			case 7:		/* import far symbol */
-				printf("import: ");	// import from perspect of object -- get symbol from kernel
+				//printf("import: ");	// import from perspect of object -- get symbol from kernel
 				// get the referenced segment
 				refSegment  = readShort(rdoff2);
 				labelLength = 0;
@@ -264,6 +289,9 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 				if (rdoff2->version == 1 && type == 7)
 				printf ("    warning: far import not supported in RDOFF1\n");
 
+				objectParserCreateSymbol(&symbol, buf, refSegment, NULL);
+				objectParserAddImport(obj, symbol);
+
 
 				// find the exported symbol, and assign it the segment number
 				/* JWA:
@@ -274,7 +302,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 				break;
 
 			case 3:             /* export record */
-				printf("export: ");
+				//printf("export: ");
 				flags       = readByte(rdoff2);
 				segment     = readByte(rdoff2);
 				offset      = readLong(rdoff2);
@@ -293,7 +321,11 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 					for (; labelLength < recordLength - 6; labelLength++)
 						buf[labelLength] = readByte(rdoff2);
 				}
-				printf("%s %d\n", buf, segment);
+				//printf("%s %d\n", buf, segment);
+
+				objectParserCreateSymbol(&symbol, buf, segment, NULL);
+				objectParserGetSectionById(obj, segment, &section);
+				objectParserAddExport(obj, symbol, section);
 
 				/* what type of export?
 				if (flags & SYM_GLOBAL)
@@ -350,6 +382,13 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 
 				// do nothing for bss yet, just print it...
 				printf("  bss reservation: %8x bytes\n", labelLength);
+
+				if(labelLength)
+				{
+					// TODO: fix hardcoded 3... should be max segment + 1?
+					objectParserCreateSection(&section, ".bss", 3, 0 /*offset*/, labelLength, 2);
+					objectParserAddSection(obj, section);
+				}
 
 				// adjust length for rdoff1 and check for errors
 				if (rdoff2->version == 1)  headerLength -= 5;
@@ -410,13 +449,13 @@ static void rdoff2ParseSegments(Object obj, ObjectRDOFF2 rdoff2)
 
 		switch(segType)
 		{
-			case 0:
+			case 1:
 				name = ".text";
 				break;
-			case 1:
+			case 2:
 				name = ".data";
 				break;
-			case 2:
+			case 3:
 				name = ".bss";
 				break;
 			default:
@@ -424,7 +463,9 @@ static void rdoff2ParseSegments(Object obj, ObjectRDOFF2 rdoff2)
 				break;
 		}
 
-		objectParserCreateSection(&section, name, segType, offset, length, 2);
+		// segment numbers are 0 based, but we wish to be 1 based for sectionId's (0 is the
+		// absense of a sectionId)
+		objectParserCreateSection(&section, name, number+1, offset, length, 2);
 		objectParserAddSection(obj, section);
 
 		printf("Section: Type %d, Number %d, Reserved %d, Length %d, Offset %d\n",
@@ -454,6 +495,41 @@ static void rdoff2ParseSegments(Object obj, ObjectRDOFF2 rdoff2)
 	}
 	*/
 	return;
+}
+
+/* Grab all the sections from the file and align them all into the same
+ * contiguous block of memory
+ */
+static void rdoff2Relocate(Object obj, ObjectRDOFF2 rdoff2)
+{
+	ObjectSection section;
+	ListIterator it;
+	uint32 totalLength = 0;
+	void *newLoc;
+
+	objectGetSectionIterator(obj, &it);
+
+	listIteratorReset(it);
+	while(listIteratorGetNext(it, (void**)&section) == ErrorNoError)
+	{
+		totalLength += section->length;
+	}
+
+	newLoc = (void *)malloc( totalLength );
+
+	totalLength = 0;
+	listIteratorReset(it);
+	while(listIteratorGetNext(it, (void**)&section) == ErrorNoError)
+	{
+		/* copy the section to its new location */
+		memcpy( ((long)newLoc) + totalLength, section->offset, section->length);
+
+		/* and update its location in the section object */
+		section->offset = /*((long)newLoc) +*/ totalLength;
+		totalLength += section->length;
+	}
+
+	objectSetBase(obj, newLoc);
 }
 
 /* The following read a long, short or byte from memory, converting it
@@ -498,7 +574,7 @@ static char volatile readByte(ObjectRDOFF2 rdoff2)
 
 ErrorCode interface(driverInit)(void)
 {
-	objectParserAdd("rdoff2", rdoff2Create, rdoff2Destroy);
+	objectParserAdd(formatName, rdoff2Create, rdoff2Destroy);
 }
 
 ErrorCode interface(driverFinal)(void)

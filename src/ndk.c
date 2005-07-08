@@ -29,6 +29,9 @@
 #include "descgate.h"
 #include "messageQueue.h"
 #include <stddef.h>
+#include <object.h>
+
+#include <objectRDOFF2.h>
 
 // search for VIDINC to make tasks increment video memory again
 
@@ -107,11 +110,13 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   Pointer mbase, kbase;
   uint32 msize, ksize;
 
+  ErrorCode ec;
   Task splashTask;
   Task idleTask;
   Timer testTimer;
   Mutex testMutex;
   MessageQueue splashQueue;
+  module_t *mod;	// multiboot module structure
 
   //stop: goto stop;
 
@@ -340,6 +345,7 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 
 	printf("Message queue is %x\n", splashQueue);
 
+	/*
 	taskCreate(&splashTask,
 				  NULL,
 				  "splashscreen",
@@ -348,12 +354,13 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 				  TaskTypeOS,
 				  4096, // stack size
 				  128); // priority
+	*/
 
 
 	// fake initialization
 	for(i = 0; i <= 100; i+=10)
 	{
-		timerDelay(1000);
+		timerDelay(100);
 		printf("Sending message to queue of %d\n", i);
 		messageQueueSend(splashQueue, (Pointer)i);
 	}
@@ -370,21 +377,44 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 
 	/*
 	timerDelay(2000);
-
+	*/
 	if(testsInit() == ErrorNotAvailable)
 	{
 		printf("Testing N/A\n");
 	}
 	else printf("Testing available\n");
 	testsStart();
-	*/
 
 
   //printf("load thingy 3\n");
-  timerDelay(5000);
+  //timerDelay(5000);
+
+
+	printf("init parsers\n");
+	objectParsersInit();
+	printf("init rdoff2\n");
+	rdoff2_driverInit();
+
+	/* loop through all the modules, and parse/link them
+		* into the kernel
+		*/
+	mod = (module_t *) multibootInfo->mods_addr;
+	for(i = 0; i < multibootInfo->mods_count; i++)
+	{
+		Object obj;
+
+		//obj.mem = (char *)mod[i].mod_start;
+		//obj.end = (char *)mod[i].mod_end;
+		//obj.name = (char *)mod[i].string;
+		ec = objectCreate(&obj, (void*)mod[i].mod_start, mod[i].mod_end - mod[i].mod_start);
+		if(ec == ErrorNoError)
+		{
+			objectDump(obj);
+		}
+	}
   //rZeroSetProgress(180);
 
-  stackTraceTest();
+  //stackTraceTest();
 
   // pause this thread for 5s
   //timerDelay(5000);
@@ -421,10 +451,10 @@ void ndkStart(unsigned long magic, unsigned long addr) {
     //asm("int $0x0\n");
     //rZeroSetProgress(progress++);
   //  goto loopFour;
-  while(1);
-
-
-  asm("stop: \n hlt \n jmp stop\n");
+  while(1)
+  {
+    asm("stop: \n hlt \n jmp stop\n");
+  }
   return;
 }
 
