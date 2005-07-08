@@ -1,0 +1,29 @@
+/* ndk - [ objectKernel.h ]
+ *
+ * Implements an 'Object' class for the kernel
+ *
+ * (c)2004 dcipher / neuraldk
+ *           www.neuraldk.org
+ */
+
+/**
+ * @defgroup ObjectKernel ObjectKernel.h: Kernel object
+ * @ingroup core
+ *
+ * This file defines an object for the kernel interface
+ */
+/** @{ */
+
+#ifndef __ndk_object_kernel__
+#define __ndk_object_kernel__
+
+#include "object.h"
+
+extern Object objectKernel;
+
+ErrorCode objectKernelInit(void);
+ErrorCode objectKernelFinal(void);
+
+#endif
+
+/** @} */
