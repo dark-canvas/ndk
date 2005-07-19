@@ -88,6 +88,7 @@ struct _ObjectParser
  * gather all the appropriate information from it (symbols, sections, etc)
  */
 ErrorCode objectCreate(Object *obj, void *buffer, uint32 length);
+ErrorCode objectCreateEmpty(Object *obj);
 ErrorCode objectDestroy(Object *obj);
 ErrorCode objectGetImportList(Object obj, List *imports);
 ErrorCode objectGetExportList(Object obj, List *exports);

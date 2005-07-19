@@ -111,19 +111,7 @@ ErrorCode objectCreate(Object *obj, void *buffer, uint32 length)
 	Object object;
 	ErrorCode ec;
 
-	object = (Object)malloc(sizeof(struct _Object));
-
-	listCreate(&object->sections);
-	listIteratorCreate(&object->sectionsIterator, object->sections);
-
-	listCreate(&object->imports);
-	listIteratorCreate(&object->importsIterator, object->imports);
-
-	listCreate(&object->exports);
-	listIteratorCreate(&object->exportsIterator, object->exports);
-
-	listCreate(&object->relocations);
-	listIteratorCreate(&object->relocationsIterator, object->relocations);
+	objectCreateEmpty(&object);
 
 	listIteratorReset(objectParserIterator);
 
@@ -139,6 +127,30 @@ ErrorCode objectCreate(Object *obj, void *buffer, uint32 length)
 			break;
 		}
 	}
+
+	*obj = object;
+
+	return ec;
+}
+
+ErrorCode objectCreateEmpty(Object *obj)
+{
+	Object object;
+	ErrorCode ec = ErrorNoError;
+
+	object = (Object)malloc(sizeof(struct _Object));
+
+	listCreate(&object->sections);
+	listIteratorCreate(&object->sectionsIterator, object->sections);
+
+	listCreate(&object->imports);
+	listIteratorCreate(&object->importsIterator, object->imports);
+
+	listCreate(&object->exports);
+	listIteratorCreate(&object->exportsIterator, object->exports);
+
+	listCreate(&object->relocations);
+	listIteratorCreate(&object->relocationsIterator, object->relocations);
 
 	*obj = object;
 

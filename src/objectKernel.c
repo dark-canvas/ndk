@@ -7,6 +7,7 @@
  */
 
 #include "objectKernel.h"
+#include "object.h"
 
 #define addSymbol(sym)	\
 	{ "#sym#", (void*)sym }
@@ -18,6 +19,10 @@ typedef struct _SymbolMapping
 	char *name;
 	void *location;
 } SymbolMapping;
+
+extern void *textEnd;
+extern void *dataEnd;
+extern void *bssEnd;
 
 static const SymbolMapping symMappings[] =
 {
@@ -53,13 +58,26 @@ static const SymbolMapping symMappings[] =
 ErrorCode objectKernelInit(void)
 {
 	uint32 i = 0;
+	ObjectSection text, data, bss;
+	ObjectSymbol symbol;
+
+	objectCreateEmpty(&objectKernel);
 
 	// add .text and .data sections from textStart...End, etc, linker script defines
 	// (remember, multiboot is not portable across arch's)
+	printf("___%x %x %x\n", &textEnd, &dataEnd, &bssEnd);
+	objectParserCreateSection(&text, ".text", 1, 0x00100000, (long)&textEnd - 0x00100000, 2);
+	objectParserCreateSection(&text, ".data", 2, (long)&textEnd, (long)&dataEnd - (long)&textEnd, 2);
+	objectParserCreateSection(&text, ".bss", 3, (long)&dataEnd, (long)&bssEnd - (long)&dataEnd, 2);
 
 	while(symMappings[i].name)
 	{
 		// add symbol in .text section
+		objectParserCreateSymbol(&symbol, symMappings[i].name, i, symMappings[i].location - 0x00100000);
+
+		objectParserAddExport(objectKernel, symbol, text);
+
+		i++;
 	}
 
 	return ErrorNoError;

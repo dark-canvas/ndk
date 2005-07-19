@@ -28,6 +28,7 @@
 #include "console.h"
 #include "descgate.h"
 #include "messageQueue.h"
+#include "objectKernel.h"
 #include <stddef.h>
 #include <object.h>
 
@@ -412,6 +413,8 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 			objectDump(obj);
 		}
 	}
+
+	objectKernelInit();
   //rZeroSetProgress(180);
 
   //stackTraceTest();
