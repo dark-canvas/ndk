@@ -24,6 +24,12 @@ extern Object objectKernel;
 ErrorCode objectKernelInit(void);
 ErrorCode objectKernelFinal(void);
 
+/**
+ * The following define the function imports that the kernel
+ * can expect.
+ */
+extern void (*splashScreen)(void *argument);
+
 #endif
 
 /** @} */

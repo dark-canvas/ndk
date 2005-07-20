@@ -9,8 +9,24 @@
 #include "objectKernel.h"
 #include "object.h"
 
-#define addSymbol(sym)	\
-	{ "#sym#", (void*)sym }
+// for the export declarations
+#include <console.h>
+#include <memory.h>
+#include <mutex.h>
+#include <timer.h>
+#include <messageQueue.h>
+#include <string.h>
+#include <printf.h>
+// TODO: remove i386 dep!!!
+#include <arch/i386/io.h>
+#include <arch/i386/memory.h>
+
+
+#define addExport(sym)	\
+	{ #sym, (void*)sym }
+
+#define addImport(sym)	\
+	{ #sym, (void*)&sym }
 
 Object objectKernel;
 
@@ -20,62 +36,95 @@ typedef struct _SymbolMapping
 	void *location;
 } SymbolMapping;
 
+// TODO: get rid of these externs!
 extern void *textEnd;
 extern void *dataEnd;
 extern void *bssEnd;
 
-static const SymbolMapping symMappings[] =
+// TODO: find a better method to define these imports!
+void (*splashScreen)(void *argument) = 0;
+
+static const SymbolMapping symExports[] =
 {
-	addSymbol("consoleClear"),
-	addSymbol("consoleLockScrollWindow"),
-	addSymbol("printf"),
-	addSymbol("inportb"),
-	addSymbol("memcpy"),
+	addExport(consoleClear),
+	addExport(consoleLockScrollWindow),
+	addExport(printf),
+	addExport(inportb),
+	addExport(memcpy),
 	// TODO: remove memory*
-	addSymbol("memoryAllocPage"),
-	addSymbol("memoryFreePage"),
+	//addExport(memoryAllocPage),
+	//addExport(memoryFreePage),
 	// malloc?
-	addSymbol("memset"),
-	addSymbol("messageQueueCreate"),
-	addSymbol("messageQueueDestroy"),
-	addSymbol("messageQueuePeek"),
-	addSymbol("messageQueueReceive"),
-	addSymbol("messageQueueSend"),
-	addSymbol("mutexCreate"),
-	addSymbol("mutexDestroy"),
-	addSymbol("mutexLock"),
-	addSymbol("mutexUnlock"),
-	addSymbol("outportb"),
-	addSymbol("outportw"),
-	addSymbol("printf"),
+	addExport(memset),
+	addExport(messageQueueCreate),
+	addExport(messageQueueDestroy),
+	addExport(messageQueuePeek),
+	addExport(messageQueueReceive),
+	addExport(messageQueueSend),
+	addExport(mutexCreate),
+	addExport(mutexDestroy),
+	addExport(mutexLock),
+	addExport(mutexUnlock),
+	addExport(outportb),
+	addExport(outportw),
+	addExport(printf),
 	//{ "multibootInfo"  , (long)multibootInfo  , 0 },
-	addSymbol("strcmp"),
-	addSymbol("strncmp"),
-	addSymbol("timerGetTicks"),
+	addExport(strcmp),
+	addExport(strncmp),
+	addExport(timerGetTicks),
 	{ (char *)NULL , NULL }
+};
+
+static const SymbolMapping symImports[] =
+{
+	addImport(splashScreen),
+	{ (char *)NULL, NULL }
 };
 
 ErrorCode objectKernelInit(void)
 {
 	uint32 i = 0;
 	ObjectSection text, data, bss;
+	ObjectRelocation reloc;
 	ObjectSymbol symbol;
 
 	objectCreateEmpty(&objectKernel);
 
+	objectKernel->name = "ndk";
+	objectKernel->base = (uint8*)0x00100000;
+	objectKernel->length = (long)bssEnd - 0x00100000;
+
 	// add .text and .data sections from textStart...End, etc, linker script defines
 	// (remember, multiboot is not portable across arch's)
 	printf("___%x %x %x\n", &textEnd, &dataEnd, &bssEnd);
-	objectParserCreateSection(&text, ".text", 1, 0x00100000, (long)&textEnd - 0x00100000, 2);
-	objectParserCreateSection(&text, ".data", 2, (long)&textEnd, (long)&dataEnd - (long)&textEnd, 2);
-	objectParserCreateSection(&text, ".bss", 3, (long)&dataEnd, (long)&bssEnd - (long)&dataEnd, 2);
+	objectParserCreateSection(&text, ".text", 1,     0x00100000, (long)&textEnd - 0x00100000,     2);
+	objectParserCreateSection(&data, ".data", 2, (long)&textEnd, (long)&dataEnd - (long)&textEnd, 2);
+	objectParserCreateSection(&bss , ".bss",  3, (long)&dataEnd, (long)&bssEnd  - (long)&dataEnd, 2);
 
-	while(symMappings[i].name)
+	// create all the exports
+	while(symExports[i].name)
 	{
 		// add symbol in .text section
-		objectParserCreateSymbol(&symbol, symMappings[i].name, i, symMappings[i].location - 0x00100000);
+		printf("___creating import %s at %x\n", symExports[i].name, (long)symExports[i].location - 0x00100000);
+		objectParserCreateSymbol(&symbol, symExports[i].name, i, (long)symExports[i].location - 0x00100000);
 
 		objectParserAddExport(objectKernel, symbol, text);
+
+		i++;
+	}
+
+	// and then all the imports
+	i = 0;
+	while(symImports[i].name)
+	{
+		// add symbol in .text section
+		printf("___creating export %s at %x\n", symImports[i].name, (long)symImports[i].location - 0x00100000);
+		objectParserCreateSymbol(&symbol, symImports[i].name, i, (long)symImports[i].location - 0x00100000);
+		objectParserAddImport(objectKernel, symbol);
+
+		objectParserCreateRelocation(&reloc, text, symbol,
+			(long)symImports[i].location - 0x00100000, 4, False);
+		objectParserAddRelocation(objectKernel, reloc);
 
 		i++;
 	}
