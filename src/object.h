@@ -54,6 +54,7 @@ typedef struct _ObjectSymbol
 
 typedef struct _ObjectRelocation
 {
+	ObjectSymbol symbol;
 	uint32 symbolId;
 	uint32 sectionId;
 	uint32 location;
@@ -87,7 +88,7 @@ struct _ObjectParser
  * objectCreate() will take the C object code pointed to by 'buffer' and
  * gather all the appropriate information from it (symbols, sections, etc)
  */
-ErrorCode objectCreate(Object *obj, void *buffer, uint32 length);
+ErrorCode objectCreate(Object *obj, char *name, void *buffer, uint32 length);
 ErrorCode objectCreateEmpty(Object *obj);
 ErrorCode objectDestroy(Object *obj);
 ErrorCode objectGetImportList(Object obj, List *imports);

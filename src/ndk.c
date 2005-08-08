@@ -396,9 +396,11 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 	printf("init rdoff2\n");
 	rdoff2_driverInit();
 
+	objectKernelInit();
+
 	/* loop through all the modules, and parse/link them
-		* into the kernel
-		*/
+	 * into the kernel
+	 */
 	mod = (module_t *) multibootInfo->mods_addr;
 	for(i = 0; i < multibootInfo->mods_count; i++)
 	{
@@ -407,14 +409,16 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 		//obj.mem = (char *)mod[i].mod_start;
 		//obj.end = (char *)mod[i].mod_end;
 		//obj.name = (char *)mod[i].string;
-		ec = objectCreate(&obj, (void*)mod[i].mod_start, mod[i].mod_end - mod[i].mod_start);
+		printf("Inspecting boot module %s\n", mod[i].string);
+		ec = objectCreate(&obj, (char *)mod[i].string, (void*)mod[i].mod_start,
+								mod[i].mod_end - mod[i].mod_start);
 		if(ec == ErrorNoError)
 		{
 			objectDump(obj);
+			objectLink(objectKernel, obj);
 		}
 	}
 
-	objectKernelInit();
   //rZeroSetProgress(180);
 
   //stackTraceTest();

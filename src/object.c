@@ -3,6 +3,8 @@
 static List objectParsers;
 static ListIterator objectParserIterator;
 
+static ErrorCode _objectLink(Object obj1, Object obj2);
+
 ErrorCode objectParsersInit(void)
 {
 	listCreate(&objectParsers);
@@ -105,7 +107,7 @@ ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection *secti
 	return err;
 }
 
-ErrorCode objectCreate(Object *obj, void *buffer, uint32 length)
+ErrorCode objectCreate(Object *obj, char *name, void *buffer, uint32 length)
 {
 	ObjectParser objectParser;
 	Object object;
@@ -127,6 +129,8 @@ ErrorCode objectCreate(Object *obj, void *buffer, uint32 length)
 			break;
 		}
 	}
+
+	object->name = name;
 
 	*obj = object;
 
@@ -258,10 +262,42 @@ ErrorCode objectSetBase(Object obj, void *base)
 
 ErrorCode objectLink(Object obj1, Object obj2)
 {
+	printf("Object Link - %s <-> %s\n", obj1->name, obj2->name);
+
+	//_objectLink(obj1, obj2);
+	_objectLink(obj2, obj1);
+}
+
+ErrorCode _objectLink(Object obj1, Object obj2)
+{
+	ObjectRelocation reloc;
+	ObjectSymbol import, export;
+
+	/* loop through all the relocations of obj1, and see if obj2 can satisfy them */
+	listIteratorReset(obj1->relocationsIterator);
+	while(listIteratorGetNext(obj1->relocationsIterator, (void**)&reloc) == ErrorNoError)
+	{
+		import = reloc->symbol;
+		objectParserGetExportById(obj2, reloc->symbolId, &export);
+
+		if(import && export)
+		{
+			printf("Performing relocation for %s\n", import->symbolName);
+		}
+		else
+		{
+			if(import)
+				printf("Cannot link %s %x\n", import ? import->symbolName : "NULL", export);
+		}
+
+		//printf("   %d %d %d %d %d\n", reloc->symbolId, reloc->sectionId, reloc->location,
+		//	reloc->length, reloc->relative);
+	}
 }
 
 ErrorCode objectDump(Object obj)
 {
+	ObjectSymbol symbol;
 	ObjectSection section;
 	ObjectRelocation reloc;
 
@@ -275,15 +311,34 @@ ErrorCode objectDump(Object obj)
 			section->name, section->id, section->offset, section->length, section->alignment);
 	}
 
+	printf("Imports:\n");
+	listIteratorReset(obj->importsIterator);
+	while(listIteratorGetNext(obj->importsIterator, (void**)&symbol) == ErrorNoError)
+	{
+		printf("   %s (%d) @ %d %x\n",
+			symbol->symbolName, symbol->symbolId, symbol->symbolLocation, symbol);
+	}
+
 	/*
+	printf("Exports:\n");
+	listIteratorReset(obj->exportsIterator);
+	while(listIteratorGetNext(obj->exportsIterator, (void**)&symbol) == ErrorNoError)
+	{
+		printf("   %s (%d) @ %d\n",
+			symbol->symbolName, symbol->symbolId, symbol->symbolLocation);
+	}
+	*/
+
 	printf("Relocations:\n");
 	listIteratorReset(obj->relocationsIterator);
 	while(listIteratorGetNext(obj->relocationsIterator, (void**)&reloc) == ErrorNoError)
 	{
-		printf("   %d %d %d %d %d\n", reloc->symbolId, reloc->sectionId, reloc->location,
-			reloc->length, reloc->relative);
+		if(reloc->symbolId)
+		{
+			printf("   %d %d %d %d %d %x\n", reloc->symbolId, reloc->sectionId, reloc->location,
+				reloc->length, reloc->relative, reloc->symbol);
+		}
 	}
-	*/
 }
 
 ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, uint8 *name, uint32 id, uint32 location)
@@ -329,6 +384,27 @@ ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol *symbol)
 	return ec;
 }
 
+ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol *symbol)
+{
+	ErrorCode ec = ErrorNotFound;
+	ObjectSymbol sym;
+
+	*symbol = NULL;
+
+	listIteratorReset(obj->exportsIterator);
+	while(listIteratorGetNext(obj->exportsIterator, (void**)&sym) == ErrorNoError)
+	{
+		if(sym->symbolId == id)
+		{
+			*symbol = sym;
+			ec = ErrorNoError;
+			break;
+		}
+	}
+
+	return ec;
+}
+
 ErrorCode objectParserCreateRelocation(ObjectRelocation *rec, ObjectSection section, ObjectSymbol symbol,
                                        uint32 location, uint8 length, Boolean relative)
 {
@@ -342,6 +418,7 @@ ErrorCode objectParserCreateRelocation(ObjectRelocation *rec, ObjectSection sect
 	{
 		reloc->symbolId = 0;
 	}
+	reloc->symbol = symbol;
 	reloc->sectionId = section->id;
 	reloc->location = location;
 	reloc->length = length;

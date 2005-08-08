@@ -111,6 +111,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 	ObjectSection section;
 	ObjectRelocation reloc;
 	char buf[129], type, segment, length, flags;
+	char *symbolName;
 	unsigned char recordLength;
 	long offset, labelLength;
 	short refSegment;
@@ -175,7 +176,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 				 * 3 sections (ie, .text, .data, .bss, .comment, etc)
 				 * then it's a segment relocation, not a symbol relocation
 				 */
-				if(refSegment < 3)
+				if(refSegment >= 3)
 				{
 					objectParserGetImportById(obj, refSegment, &symbol);
 				}
@@ -280,6 +281,13 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 				}
 				printf("%s %d\n", buf, refSegment);
 
+				/* allocate memory for the symbol name (buf will be obliterated when this
+				 * function exists
+				 */
+				// TODO: need way to free this memory
+				symbolName = (char*)malloc(strlen(buf) + 1);
+				strcpy(symbolName, buf);
+
 				//printf("  %simport: segment %04x = %s\n",t == 7 ? "far " : "",
 				//     rs,buf);
 				// update our length (ie, skip over this record)
@@ -289,7 +297,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 				if (rdoff2->version == 1 && type == 7)
 				printf ("    warning: far import not supported in RDOFF1\n");
 
-				objectParserCreateSymbol(&symbol, buf, refSegment, NULL);
+				objectParserCreateSymbol(&symbol, symbolName, refSegment, NULL);
 				objectParserAddImport(obj, symbol);
 
 
@@ -323,7 +331,11 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 				}
 				//printf("%s %d\n", buf, segment);
 
-				objectParserCreateSymbol(&symbol, buf, segment, NULL);
+				// TODO: need elegant way to free this memory
+				symbolName = (char*)malloc(strlen(buf) + 1);
+				strcpy(symbolName, buf);
+
+				objectParserCreateSymbol(&symbol, symbolName, segment, NULL);
 				objectParserGetSectionById(obj, segment, &section);
 				objectParserAddExport(obj, symbol, section);
 
