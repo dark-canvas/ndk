@@ -103,7 +103,7 @@ static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
 	printf("Header (%d bytes):\n", rdoff2->headerLength);
 	rdoff2ParseHeader(obj, rdoff2);
 
-	//rdoff2Relocate(obj, rdoff2);
+	rdoff2Relocate(obj, rdoff2);
 
 	return ErrorNoError;
 }
