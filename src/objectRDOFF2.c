@@ -23,6 +23,10 @@
 #undef interface
 #define interface(n) rdoff2_##n
 
+/**
+ */
+#define	RDOFF2_SYMBOL_ID		(0x10000000)
+
 // TODO: better method of this... shouldn't have access to
 // the object structure?
 typedef struct _ObjectRDOFF2
@@ -66,6 +70,9 @@ static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
 		printf("RDOFF Version %d.0\n", rdoff2->version);
 	}
 
+	objectSetBase(obj, buffer);
+	obj->length = length;
+
 	// skip past the signature
 	rdoff2->mem = buffer;
 	rdoff2->end = (char*) ((long)buffer + length);
@@ -96,7 +103,7 @@ static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
 	printf("Header (%d bytes):\n", rdoff2->headerLength);
 	rdoff2ParseHeader(obj, rdoff2);
 
-	rdoff2Relocate(obj, rdoff2);
+	//rdoff2Relocate(obj, rdoff2);
 
 	return ErrorNoError;
 }
@@ -108,7 +115,7 @@ static ErrorCode rdoff2Destroy(Object obj)
 static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 {
 	ObjectSymbol symbol;
-	ObjectSection section;
+	ObjectSection section, sectionReloc;	// TODO: rename?
 	ObjectRelocation reloc;
 	char buf[129], type, segment, length, flags;
 	char *symbolName;
@@ -172,21 +179,24 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 				isRelative = ((segment & 64) == 64);
 				segment &= 63;
 
+				// remember, our sectionId's are one off from segment numbers
+				objectParserGetSectionById(obj, segment+1, &section);
+
 				/* If refSegment < 3 (should be maxSegment... rdoff2 states that there can be more then
 				 * 3 sections (ie, .text, .data, .bss, .comment, etc)
 				 * then it's a segment relocation, not a symbol relocation
 				 */
 				if(refSegment >= 3)
 				{
-					objectParserGetImportById(obj, refSegment, &symbol);
+					objectParserGetImportById(obj, refSegment + RDOFF2_SYMBOL_ID, &symbol);
+					objectParserCreateSymbolRelocation(&reloc, section, offset, symbol, length, isRelative);
 				}
 				else
 				{
-					symbol = NULL;
+					// segment relocation... refSegment refers to the begining of a section!
+					objectParserGetSectionById(obj, refSegment+1, &sectionReloc);
+					objectParserCreateSectionRelocation(&reloc, section, offset, sectionReloc, length, isRelative);
 				}
-				// remember, our sectionId's are one off from segment numbers
-				objectParserGetSectionById(obj, segment+1, &section);
-				objectParserCreateRelocation(&reloc, section, symbol, offset, length, isRelative);
 				objectParserAddRelocation(obj, reloc);
 
 				// if this relocation is defined as relative, make sure our
@@ -279,7 +289,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 					for (;labelLength < recordLength - 2; labelLength++)
 						buf[labelLength] = readByte(rdoff2);
 				}
-				printf("%s %d\n", buf, refSegment);
+				//printf("%s %d\n", buf, refSegment);
 
 				/* allocate memory for the symbol name (buf will be obliterated when this
 				 * function exists
@@ -297,7 +307,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 				if (rdoff2->version == 1 && type == 7)
 				printf ("    warning: far import not supported in RDOFF1\n");
 
-				objectParserCreateSymbol(&symbol, symbolName, refSegment, NULL);
+				objectParserCreateSymbol(&symbol, symbolName, RDOFF2_SYMBOL_ID + refSegment, NULL);
 				objectParserAddImport(obj, symbol);
 
 
@@ -335,7 +345,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 				symbolName = (char*)malloc(strlen(buf) + 1);
 				strcpy(symbolName, buf);
 
-				objectParserCreateSymbol(&symbol, symbolName, segment, NULL);
+				objectParserCreateSymbol(&symbol, symbolName, RDOFF2_SYMBOL_ID + segment, offset);
 				objectParserGetSectionById(obj, segment, &section);
 				objectParserAddExport(obj, symbol, section);
 
@@ -437,6 +447,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 static void rdoff2ParseSegments(Object obj, ObjectRDOFF2 rdoff2)
 {
 	ObjectSection section;
+	ObjectSymbol symbol;
 	short segType;
 	int i;
 
@@ -477,8 +488,14 @@ static void rdoff2ParseSegments(Object obj, ObjectRDOFF2 rdoff2)
 
 		// segment numbers are 0 based, but we wish to be 1 based for sectionId's (0 is the
 		// absense of a sectionId)
-		objectParserCreateSection(&section, name, number+1, offset, length, 2);
+		objectParserCreateSection(&section, name, number + 1, offset, length, 2);
 		objectParserAddSection(obj, section);
+
+		// create a symbol that references the beginning of this section as well!
+		// offset == 0, name is the same as the section!
+		// JW_LATE_NIGHT:
+		objectParserCreateSymbol(&symbol, name, number + 1, 0 );
+		objectParserAddExport(obj, symbol, section );
 
 		printf("Section: Type %d, Number %d, Reserved %d, Length %d, Offset %d\n",
 			segType,
@@ -534,7 +551,8 @@ static void rdoff2Relocate(Object obj, ObjectRDOFF2 rdoff2)
 	while(listIteratorGetNext(it, (void**)&section) == ErrorNoError)
 	{
 		/* copy the section to its new location */
-		memcpy( ((long)newLoc) + totalLength, section->offset, section->length);
+		printf("___copying to %d from %d\n", ((long)newLoc) + totalLength, ((long)obj->base) + section->offset);
+		memcpy( ((long)newLoc) + totalLength, ((long)obj->base) + section->offset, section->length);
 
 		/* and update its location in the section object */
 		section->offset = /*((long)newLoc) +*/ totalLength;

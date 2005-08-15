@@ -358,14 +358,6 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 	*/
 
 
-	// fake initialization
-	for(i = 0; i <= 100; i+=10)
-	{
-		timerDelay(100);
-		printf("Sending message to queue of %d\n", i);
-		messageQueueSend(splashQueue, (Pointer)i);
-	}
-
 	/*
 	// task waits to unlock mutex
 	printf("Delay for 4s\n");
@@ -414,12 +406,30 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 								mod[i].mod_end - mod[i].mod_start);
 		if(ec == ErrorNoError)
 		{
-			objectDump(obj);
 			objectLink(objectKernel, obj);
+			objectDump(obj);
+			//printf("___mod %d %d\n", mod[i].mod_start, mod[i].mod_end);
 		}
 	}
 
-  //rZeroSetProgress(180);
+	printf("splash screen is %x\n", splashScreen);
+
+	taskCreate(&splashTask,
+				  NULL,
+				  "splashscreen",
+				  splashScreen,
+				  (void*)splashQueue, //0x11223344,
+				  TaskTypeOS,
+				  4096, // stack size
+				  128); // priority
+
+	// fake initialization
+	for(i = 0; i <= 20; i+=10)
+	{
+		timerDelay(100);
+		//printf("Sending message to queue of %d\n", i);
+		messageQueueSend(splashQueue, (Pointer)i);
+	}
 
   //stackTraceTest();
 

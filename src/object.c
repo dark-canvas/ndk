@@ -1,9 +1,13 @@
 #include "object.h"
+#include <assert.h>
 
 static List objectParsers;
 static ListIterator objectParserIterator;
 
 static ErrorCode _objectLink(Object obj1, Object obj2);
+static ErrorCode _objectParserCreateRelocation(ObjectRelocation *rec, ObjectSection sourceSection,
+															  uint32 offset, ObjectSymbol symbol, ObjectSection section,
+															  uint8 length, Boolean relative);
 
 ErrorCode objectParsersInit(void)
 {
@@ -262,32 +266,95 @@ ErrorCode objectSetBase(Object obj, void *base)
 
 ErrorCode objectLink(Object obj1, Object obj2)
 {
-	printf("Object Link - %s <-> %s\n", obj1->name, obj2->name);
-
-	//_objectLink(obj1, obj2);
+	printf("Object Link - %s <-> %s\n", obj2->name, obj1->name);
 	_objectLink(obj2, obj1);
+	printf("Object Link - %s <-> %s\n", obj1->name, obj2->name);
+	_objectLink(obj1, obj2);
 }
 
 ErrorCode _objectLink(Object obj1, Object obj2)
 {
 	ObjectRelocation reloc;
 	ObjectSymbol import, export;
+	ObjectSection section, sourceSection;
+	char *segmentBase;
+	long offset;
+	PointerType relocation;
 
 	/* loop through all the relocations of obj1, and see if obj2 can satisfy them */
 	listIteratorReset(obj1->relocationsIterator);
 	while(listIteratorGetNext(obj1->relocationsIterator, (void**)&reloc) == ErrorNoError)
 	{
 		import = reloc->symbol;
-		objectParserGetExportById(obj2, reloc->symbolId, &export);
+		section = reloc->section;
+		sourceSection = reloc->sourceSection;
 
-		if(import && export)
+		if(import)
 		{
-			printf("Performing relocation for %s\n", import->symbolName);
+			// symbol relocation
+			printf("  symbol relocation for %x\n", import);
+			objectParserGetExportByName(obj2, import->symbolName, &export);
+
+			relocation = (PointerType)export->symbolLocation;
+			relocation += ((PointerType)obj2->base + (PointerType)export->section->offset);
 		}
 		else
 		{
-			if(import)
-				printf("Cannot link %s %x\n", import ? import->symbolName : "NULL", export);
+			// section relocation
+			relocation = (PointerType)obj1->base + (PointerType)section->offset;
+			printf("  section relocation for %s %x\n", section->name, relocation);
+		}
+
+		if(reloc->relative)
+		{
+			/* TODO: confirm sourceSection in here... section? */
+			relocation -= (PointerType)obj1->base + (PointerType)sourceSection->offset;
+			if(import == NULL)
+			{
+				printf("relative segment reloc!?\n");
+			}
+		}
+
+		segmentBase = (char *)obj1->base + sourceSection->offset;
+		offset = reloc->location;
+
+		/*
+		if(import)
+		{
+			printf("___performing %s relocation %d %d %d %d [ %s ]\n",
+				reloc->relative ? "relative" : "", segmentBase, offset,
+				reloc->length, relocation,
+				import ? (char*)import->symbolName : "");
+		}
+		*/
+
+		switch(reloc->length)
+		{
+			case 1:
+				segmentBase[offset] += (char)relocation;
+				break;
+			case 2:
+				*(short *)(segmentBase + offset) += (short)relocation;
+				break;
+			case 4:
+				if(segmentBase[offset] == relocation)
+				{
+					printf("New relocation == old %x\n", relocation);
+					assert(0);
+				}
+				if(import == NULL)
+					printf("previous (%x %d) ", segmentBase[offset],
+														 segmentBase[offset]);
+				*(long *)(segmentBase + offset) += (long)relocation;
+				if(import == NULL)
+					printf("current (%x %d)\n", segmentBase[offset],
+														 segmentBase[offset]);
+				break;
+			case 8:
+				printf("  8 byte relocation not yet supported");
+			default:
+				printf("  unknown relocation size");
+				assert(0);
 		}
 
 		//printf("   %d %d %d %d %d\n", reloc->symbolId, reloc->sectionId, reloc->location,
@@ -307,10 +374,11 @@ ErrorCode objectDump(Object obj)
 	listIteratorReset(obj->sectionsIterator);
 	while(listIteratorGetNext(obj->sectionsIterator, (void**)&section) == ErrorNoError)
 	{
-		printf("   %s (%d) @ %d for %d bytes with %d alignment\n",
+		printf("   %s (%d) @ %d for %d bytes with %d**2 alignment\n",
 			section->name, section->id, section->offset, section->length, section->alignment);
 	}
 
+	/*
 	printf("Imports:\n");
 	listIteratorReset(obj->importsIterator);
 	while(listIteratorGetNext(obj->importsIterator, (void**)&symbol) == ErrorNoError)
@@ -318,17 +386,19 @@ ErrorCode objectDump(Object obj)
 		printf("   %s (%d) @ %d %x\n",
 			symbol->symbolName, symbol->symbolId, symbol->symbolLocation, symbol);
 	}
+	*/
 
 	/*
 	printf("Exports:\n");
 	listIteratorReset(obj->exportsIterator);
 	while(listIteratorGetNext(obj->exportsIterator, (void**)&symbol) == ErrorNoError)
 	{
-		printf("   %s (%d) @ %d\n",
+		printf("   %s (%d) @ %d\t",
 			symbol->symbolName, symbol->symbolId, symbol->symbolLocation);
 	}
 	*/
 
+	/*
 	printf("Relocations:\n");
 	listIteratorReset(obj->relocationsIterator);
 	while(listIteratorGetNext(obj->relocationsIterator, (void**)&reloc) == ErrorNoError)
@@ -339,6 +409,7 @@ ErrorCode objectDump(Object obj)
 				reloc->length, reloc->relative, reloc->symbol);
 		}
 	}
+	*/
 }
 
 ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, uint8 *name, uint32 id, uint32 location)
@@ -355,11 +426,13 @@ ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, uint8 *name, uint32 id,
 
 ErrorCode objectParserAddImport(Object obj, ObjectSymbol import)
 {
+	import->section = NULL;
 	listAddBack(obj->imports, import);
 }
 
 ErrorCode objectParserAddExport(Object obj, ObjectSymbol export, ObjectSection section)
 {
+	export->section = section;
 	listAddBack(obj->exports, export);
 }
 
@@ -405,22 +478,97 @@ ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol *symbol)
 	return ec;
 }
 
-ErrorCode objectParserCreateRelocation(ObjectRelocation *rec, ObjectSection section, ObjectSymbol symbol,
-                                       uint32 location, uint8 length, Boolean relative)
+ErrorCode objectParserGetImportByName(Object obj, char *name, ObjectSymbol *symbol)
+{
+	ErrorCode ec = ErrorNotFound;
+	ObjectSymbol sym;
+
+	*symbol = NULL;
+
+	listIteratorReset(obj->importsIterator);
+	while(listIteratorGetNext(obj->importsIterator, (void**)&sym) == ErrorNoError)
+	{
+		if(strcmp(sym->symbolName, name) == 0)
+		{
+			*symbol = sym;
+			ec = ErrorNoError;
+			break;
+		}
+	}
+
+	return ec;
+}
+
+ErrorCode objectParserGetExportByName(Object obj, char *name, ObjectSymbol *symbol)
+{
+	ErrorCode ec = ErrorNotFound;
+	ObjectSymbol sym;
+
+	*symbol = NULL;
+
+	listIteratorReset(obj->exportsIterator);
+	while(listIteratorGetNext(obj->exportsIterator, (void**)&sym) == ErrorNoError)
+	{
+		if(strcmp(sym->symbolName, name) == 0)
+		{
+			*symbol = sym;
+			ec = ErrorNoError;
+			break;
+		}
+	}
+
+	return ec;
+}
+
+ErrorCode objectParserCreateSymbolRelocation(ObjectRelocation *rec, ObjectSection sourceSection, uint32 offset,
+															ObjectSymbol symbol, uint8 length, Boolean relative)
+{
+	*rec = NULL;
+
+	return _objectParserCreateRelocation(rec, sourceSection, offset, symbol, NULL, length, relative);
+}
+
+ErrorCode objectParserCreateSectionRelocation(ObjectRelocation *rec, ObjectSection sourceSection, uint32 offset,
+															 ObjectSection section, uint8 length, Boolean relative)
+{
+	*rec = NULL;
+
+	return _objectParserCreateRelocation(rec, sourceSection, offset, NULL, section, length, relative);
+}
+
+
+ErrorCode _objectParserCreateRelocation(ObjectRelocation *rec, ObjectSection sourceSection, uint32 offset,
+													 ObjectSymbol symbol, ObjectSection section, uint8 length, Boolean relative)
 {
 	ObjectRelocation reloc = (ObjectRelocation)malloc(sizeof(struct _ObjectRelocation));
 
+	// must have either a section or a symbol!
+	if((symbol == NULL) && (section == NULL))
+	{
+		assert(0);
+		return ErrorBadParam;
+	}
+
+	// TODO: have a relocation type enum?
 	if(symbol)
 	{
+		// symbol relocation
+		reloc->sectionId = 0;
+		reloc->section = NULL;
 		reloc->symbolId = symbol->symbolId;
+		reloc->symbol = symbol;
 	}
 	else
 	{
+		// section relocation
 		reloc->symbolId = 0;
+		reloc->symbol = NULL;
+		reloc->sectionId = section->id;
+		reloc->section = section;
 	}
-	reloc->symbol = symbol;
-	reloc->sectionId = section->id;
-	reloc->location = location;
+
+	reloc->sourceSection = sourceSection;
+	reloc->location = offset;
 	reloc->length = length;
 	reloc->relative = relative;
 

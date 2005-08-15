@@ -91,7 +91,7 @@ ErrorCode objectKernelInit(void)
 	objectCreateEmpty(&objectKernel);
 
 	objectKernel->name = "ndk";
-	objectKernel->base = (uint8*)0x00100000;
+	objectKernel->base = (uint8*)0x00000000;
 	objectKernel->length = (long)bssEnd - 0x00100000;
 
 	// add .text and .data sections from textStart...End, etc, linker script defines
@@ -105,7 +105,7 @@ ErrorCode objectKernelInit(void)
 	while(symExports[i].name)
 	{
 		// add symbol in .text section
-		printf("___creating import %s at %x\n", symExports[i].name, (long)symExports[i].location - 0x00100000);
+		printf("___creating export %s at %x\n", symExports[i].name, (long)symExports[i].location - 0x00100000);
 		objectParserCreateSymbol(&symbol, symExports[i].name, i, (long)symExports[i].location - 0x00100000);
 
 		objectParserAddExport(objectKernel, symbol, text);
@@ -118,12 +118,12 @@ ErrorCode objectKernelInit(void)
 	while(symImports[i].name)
 	{
 		// add symbol in .text section
-		printf("___creating export %s at %x\n", symImports[i].name, (long)symImports[i].location - 0x00100000);
+		printf("___creating import %s at %x\n", symImports[i].name, (long)symImports[i].location - 0x00100000);
 		objectParserCreateSymbol(&symbol, symImports[i].name, i, (long)symImports[i].location - 0x00100000);
 		objectParserAddImport(objectKernel, symbol);
 
-		objectParserCreateRelocation(&reloc, text, symbol,
-			(long)symImports[i].location - 0x00100000, 4, False);
+		objectParserCreateSymbolRelocation(&reloc, text,
+			(long)symImports[i].location - 0x00100000, symbol, 4, False);
 		objectParserAddRelocation(objectKernel, reloc);
 
 		i++;
@@ -134,5 +134,6 @@ ErrorCode objectKernelInit(void)
 
 ErrorCode objectKernelFinal(void)
 {
+	printf(" --- %s %x\n", symImports[0].name, symImports[0].location);
 	return ErrorNoError;
 }

@@ -26,6 +26,7 @@
 
 typedef struct _Object *Object;
 typedef struct _ObjectParser *ObjectParser;
+typedef struct _ObjectSection *ObjectSection;
 
 struct _Object
 {
@@ -50,19 +51,22 @@ typedef struct _ObjectSymbol
 	uint32 symbolId;
 	uint32 symbolLocation;
 	uint32 sectionNumber;
+	ObjectSection section;
 } *ObjectSymbol;
 
 typedef struct _ObjectRelocation
 {
-	ObjectSymbol symbol;
-	uint32 symbolId;
-	uint32 sectionId;
+	ObjectSymbol symbol;			/* if this is a symbol relocation, this is the import symbol we want */
+	ObjectSection section;		/* if this is a section relocation, this is the section we want */
+	uint32 symbolId;	// remove?
+	uint32 sectionId;	// remove?
+	ObjectSection sourceSection;	/* this is the section where the relocation exists */
 	uint32 location;
 	uint8  length;
 	Boolean relative;
 } *ObjectRelocation;
 
-typedef struct _ObjectSection
+struct _ObjectSection
 {
 	uint8 *name;
 	uint32 id;
@@ -71,7 +75,7 @@ typedef struct _ObjectSection
 	uint8  alignment;  // byteAlignment = pow(2, alignment)
 	List   symbols;
 	ListIterator symbolIterator;
-} *ObjectSection;
+};
 
 // move these into an objectParser file?
 typedef ErrorCode (*ObjectParserCreateFunction)(Object obj, void *buffer, uint32 length);
@@ -120,6 +124,10 @@ ErrorCode objectParserAddExport(Object obj, ObjectSymbol export, ObjectSection s
 ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol *symbol);
 ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol *symbol);
 
+ErrorCode objectParserGetImportByName(Object obj, char *name, ObjectSymbol *symbol);
+ErrorCode objectParserGetExportByName(Object obj, char *name, ObjectSymbol *symbol);
+
+
 /**
  * Create a relocation record for a symbol at a certain location and length.
  * This relocation can be relative, or absolute.
@@ -132,8 +140,14 @@ ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol *symbol)
  * @param relative	True if this relocation is relative to the current instruction, or
  *							false is absolute.
  */
+ /* previous
 ErrorCode objectParserCreateRelocation(ObjectRelocation *reloc, ObjectSection section, ObjectSymbol symbol,
                                        uint32 location, uint8 length, Boolean relative);
+ */
+ErrorCode objectParserCreateSymbolRelocation(ObjectRelocation *reloc, ObjectSection sourceSection, uint32 offset,
+															ObjectSymbol symbol, uint8 length, Boolean relative);
+ErrorCode objectParserCreateSectionRelocation(ObjectRelocation *reloc, ObjectSection sourceSection, uint32 offset,
+															 ObjectSection section, uint8 length, Boolean relative);
 ErrorCode objectParserAddRelocation(Object obj, ObjectRelocation rec);
 
 ErrorCode objectParserSetPrivateData(Object obj, void *privateData);

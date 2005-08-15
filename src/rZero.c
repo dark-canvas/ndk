@@ -92,6 +92,8 @@ void rZeroInit(void) {
   rZeroObj obj;		// rZero module structure
   int i;
 
+  return;
+
   /* Do we have ring zero modules? */
   if( !CHECK_FLAG(multibootInfo->flags, 3)) {
     printf("No rZero Modules Found!!!\n");
