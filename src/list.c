@@ -13,7 +13,7 @@
 
 struct _ListNode {
 	struct _ListNode *prev, *next;
-	void *data;
+	Pointer data;
 };
 
 typedef struct _ListNode *ListNode;
@@ -48,7 +48,7 @@ ErrorCode listDestroy(List *list) {
 	return ErrorNoError;
 }
 
-ErrorCode listAddFront(List list, void *data) {
+ErrorCode listAddFront(List list, Pointer data) {
 	ListNode node;
 
 	node = (ListNode)malloc(sizeof(struct _ListNode));
@@ -72,7 +72,7 @@ ErrorCode listAddFront(List list, void *data) {
 	return ErrorNoError;
 }
 
-ErrorCode listAddBack(List list, void *data) {
+ErrorCode listAddBack(List list, Pointer data) {
 	ListNode node;
 
 	node = (ListNode)malloc(sizeof(struct _ListNode));
@@ -96,7 +96,7 @@ ErrorCode listAddBack(List list, void *data) {
 	return ErrorNoError;
 }
 
-ErrorCode listRemove(List list, void *data) {
+ErrorCode listRemove(List list, Pointer data) {
 	ListNode node = list->head;
 
 	if(list->totalItems)
@@ -136,7 +136,7 @@ ErrorCode listGetLength(List list, uint32 *length) {
 	return ErrorNoError;
 }
 
-ErrorCode listGetFirst(List list, void **data) {
+ErrorCode listGetFirst(List list, Pointer *data) {
 	if(list->head) {
 		*data = list->head->data;
 		return ErrorNoError;
@@ -145,13 +145,33 @@ ErrorCode listGetFirst(List list, void **data) {
 		return ErrorNotFound;
 }
 
-ErrorCode listGetLast(List list, void **data) {
+ErrorCode listGetLast(List list, Pointer *data) {
 	if(list->tail) {
 		*data = list->tail->data;
 		return ErrorNoError;
 	}
 	else
 		return ErrorNotFound;
+}
+
+ErrorCode listFind(List list, ListComparator comparator, Pointer key, Pointer *data)
+{
+	ErrorCode err = ErrorNotFound;
+	ListNode node = list->head;
+
+	*data = NULL;
+	while(node)
+	{
+		if(comparator(key, node->data))
+		{
+			*data = node->data;
+			err = ErrorNoError;
+			break;
+		}
+		node = node->next;
+	}
+
+	return err;
 }
 
 ErrorCode listIteratorCreate(ListIterator *li, List list) {
@@ -166,29 +186,41 @@ ErrorCode listIteratorCreate(ListIterator *li, List list) {
 	return ErrorNoError;
 }
 
-ErrorCode listIteratorReset(ListIterator li) {
+ErrorCode listIteratorReset(ListIterator li)
+{
 	li->current = NULL;
 }
 
-ErrorCode listIteratorGetNext(ListIterator li, void **data) {
-	if(li->current == NULL) {
+ErrorCode listIteratorGetNext(ListIterator li, Pointer *data)
+{
+	if(li->current == NULL)
+	{
 		if(li->list->head == NULL)
+		{
 			return ErrorNotFound;
+		}
 		else
+		{
 			li->current = li->list->head;
-	} else {
+		}
+	}
+	else
+	{
 		li->current = li->current->next;
 	}
 
-	if(li->current) {
+	if(li->current)
+	{
 		*data = li->current->data;
 		return ErrorNoError;
 	}
 	else
+	{
 		return ErrorNotFound;
+	}
 }
 
-ErrorCode listIteratorGetPrevious(ListIterator li, void **data) {
+ErrorCode listIteratorGetPrevious(ListIterator li, Pointer *data) {
 	if(li->current == NULL) {
 		if(li->list->tail == NULL)
 			return ErrorNotFound;
