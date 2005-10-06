@@ -32,6 +32,8 @@
 #define __ndk_driver_h__
 
 #include <types.h>
+#include <errorCodes.h>
+#include <object.h>
 
 typedef struct _DriverItem *DriverItem;
 typedef struct _Driver *Driver;
@@ -67,21 +69,51 @@ typedef struct _DriverParam
 	void *value;
 } *DriverParam;
 
-typedef struct _DriverItem
+struct _DriverItem
 {
 	DriverItemAccessType type;
 	uint8 *name;
 	uint32 numParams;
 	DriverParam *params;
-	struct _DriverItem *subItems;
+	List subItems;
+	ListIterator subItemsIterator;
 	DriverItemQueryFunction func;
 };
 
-typedef struct _Driver
+struct _Driver
 {
-	DriverItem *items;
+	DriverItem rootItem;
 };
 
+// todo: define
+typedef struct _DriverContext
+{
+	DriverItem location;
+	Pointer contextInfo;
+} *DriverContext;
+
+/** TODO: move to driverItem.[h,c] */
+ErrorCode driverItemCreate(DriverItem *dItem, String name, uint32 numParams,
+                           DriverParam *params, DriverItemQueryFunction func);
+ErrorCode driverItemAdd(DriverItem root, DriverItem child);
+
+ErrorCode driverCreate(Driver *driver, DriverItem root);
+ErrorCode driverCreateFromObject(Driver *driver, Object object);
+ErrorCode driverDestroy(Driver *driver);
+
+/** TODO: move to driverManager.[c,h] */
+ErrorCode driverManagerInit(void);
+ErrorCode driverManagerFinal(void);
+ErrorCode driverManagerAdd(Driver driver);
+ErrorCode driverManagerRemove(Driver driver);
+/** Debug function... */
+ErrorCode driverManagerShowTree(void);
+
+/** TODO: move to driverContext.[c,h] */
+ErrorCode driverContextCreate(DriverContext *dc, String url);
+ErrorCode driverContextExecute(DriverContext dc, String url);
+ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String url);
+ErrorCode driverContextDestroy(DriverContext *dc);
 /*
 driverCreateItem(&root, "serial", DriverItemCapabilitiesNoAccess, serialFunction);
 driverAddParam(root, "portNumber", DriverParamInteger16);
