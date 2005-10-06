@@ -31,9 +31,14 @@ typedef   signed long long  int64;
 typedef unsigned int       uint64;
 typedef   signed int        int64;
 #endif
+typedef char *             String;
+typedef unsigned short * String16;
 
-typedef uint32* Pointer;
-typedef uint32  PointerType;
+/** Pointer should allow one to reference all types of objects */
+typedef void*             Pointer;
+/** PointerType should be large enough to hold a pointer, and allow
+    arithmetic to be done on it */
+typedef uint32        PointerType;
 
 /** @todo update all timers/timeouts to be 64-bit, with more then simple ms accuracy? */
 typedef uint32 Timeout;

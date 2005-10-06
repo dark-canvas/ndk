@@ -3,7 +3,7 @@
 #include <console.h>
 
 struct _Queue {
-	Pointer start;
+	Pointer *start;
 	uint32 size;
 	uint32 used;
 	uint32 startIndex;
@@ -14,7 +14,7 @@ ErrorCode queueCreate(Queue *q, uint32 size) {
 	Queue queue;
 
 	queue = (Queue)malloc(sizeof(struct _Queue));
-	queue->start = (Pointer)malloc(sizeof(Pointer)*size);
+	queue->start = (Pointer*)malloc(sizeof(Pointer)*size);
 	queue->size = size;
 	queue->used = 0;
 	queue->startIndex = 0;
