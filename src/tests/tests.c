@@ -38,8 +38,12 @@ ErrorCode testsInit(void)
 	listCreate(&testGroups);
 	listIteratorCreate(&testGroupIterator, testGroups);
 
-	testsBTreeInit(&group);
+	//testsBTreeInit(&group);
+	//listAddBack(testGroups, group);
+
+	testsDriverManagerInit(&group);
 	listAddBack(testGroups, group);
+	
 #if !STANDALONE
 	testsMutexInit(&group);
 	listAddBack(testGroups, group);
