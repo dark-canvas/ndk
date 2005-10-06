@@ -31,6 +31,8 @@
 #include "objectKernel.h"
 #include <stddef.h>
 #include <object.h>
+#include <driver.h>
+//#include <driverManager.h>
 
 #include <objectRDOFF2.h>
 
@@ -130,6 +132,8 @@ void ndkStart(unsigned long magic, unsigned long addr) {
     // what to do here?  No console IO yet... need a method of telling user of an error that
     // doesn't rely on initialization...
   }
+
+  driverManagerInit();
 
   /*
   printf("Allocating a physical page!\n");
@@ -371,12 +375,6 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 	/*
 	timerDelay(2000);
 	*/
-	if(testsInit() == ErrorNotAvailable)
-	{
-		printf("Testing N/A\n");
-	}
-	else printf("Testing available\n");
-	testsStart();
 
 
   //printf("load thingy 3\n");
@@ -424,12 +422,19 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 				  128); // priority
 
 	// fake initialization
-	for(i = 0; i <= 20; i+=10)
+	for(i = 0; i <= 100; i+=10)
 	{
-		timerDelay(100);
+		timerDelay(1000);
 		//printf("Sending message to queue of %d\n", i);
 		messageQueueSend(splashQueue, (Pointer)i);
 	}
+
+	if(testsInit() == ErrorNotAvailable)
+	{
+		printf("Testing N/A\n");
+	}
+	else printf("Testing available\n");
+	testsStart();
 
   //stackTraceTest();
 
