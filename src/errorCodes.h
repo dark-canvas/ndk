@@ -26,14 +26,15 @@
 typedef enum _ErrorCode {
    // no error...
    ErrorNoError = 0,
-   // generic error codes!
+   // generic error codes
    ErrorNotSupported = 0x01000000,
    ErrorNotImplemented,
    ErrorNotAvailable,
    ErrorNotOwner,
    ErrorNotFound,
+   ErrorBadObject,
    ErrorBadParam,
-   ErrorResourceBusy,
+   ErrorResourceInUse,
    ErrorTimedOut,
    ErrorOutOfMemory,
    ErrorOutOfBounds,
