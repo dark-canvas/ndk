@@ -224,7 +224,7 @@
 			<!-- this should really include all objects, and the source files that cannot be build as a standalone should
 			     have #if !STANDALONE ... #end's around them!
 			  -->
-			<fileset dir="${path.built}" includes="obj/debug.o,obj/array.o,obj/binaryTree.o,obj/expandingQueue.o,obj/list.o,obj/queue.o,obj/stack.o"/>
+			<fileset dir="${path.built}" includes="obj/debug.o,obj/array.o,obj/binaryTree.o,obj/expandingQueue.o,obj/list.o,obj/queue.o,obj/stack.o,obj/driver.o,obj/object.o,obj/klibc/assert.o"/>
 			<fileset dir="${path.built}" includes="obj/tests/**.o"/>
 		</ld>
 	</target>
