@@ -31,4 +31,9 @@ public class IntegerGroup
 	{
 		return high;
 	}
+	
+	public String toString()
+	{
+		return "(" + low + " - " + high + ")";
+	}
 }

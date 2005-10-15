@@ -16,13 +16,12 @@ class TokenIterator implements Iterator
 		strTok.ordinaryChar('{');
 		strTok.ordinaryChar('}');
 		strTok.ordinaryChar(':');
-		strTok.ordinaryChar('\'');
-		strTok.ordinaryChar('"');
 		strTok.parseNumbers();
-		//strTok.quoteChar('\'');
-		//strTok.quoteChar('"');
+		strTok.quoteChar('\'');
+		strTok.quoteChar('"');
 		strTok.slashSlashComments( true );
 		strTok.slashStarComments( true );
+		strTok.eolIsSignificant( false );
 		
 		hasNextToken = getToken();
 	}
@@ -41,13 +40,13 @@ class TokenIterator implements Iterator
 		getToken();
 		
 		// if result == 0 and nextString starts with 'x', concatenate into a 
-		// hex string and parse as a number
+		// hex string and parse as a number (ie, 0x3f8)
 		if( (previousTokenType == StreamTokenizer.TT_NUMBER) &&
 			 (currentTokenType == StreamTokenizer.TT_WORD) &&
 		    (Character.toLowerCase( ((String)currentToken).charAt(0) ) == 'x'))
 		{
 			//previousToken = "0" + ((String)currentToken).toLowerCase();
-			previousToken = new Integer( Integer.parseInt( ((String)currentToken).substring(1), 16) );
+			previousToken = new Double( Integer.parseInt( ((String)currentToken).substring(1), 16) );
 			getToken();
 		}
 		
@@ -58,6 +57,11 @@ class TokenIterator implements Iterator
 	public void remove()
 	{
 		throw new UnsupportedOperationException();
+	}
+	
+	public int getLineNum()
+	{
+		return strTok.lineno();
 	}
 	
 	private boolean getToken()
@@ -73,6 +77,13 @@ class TokenIterator implements Iterator
 					currentToken = new Double(strTok.nval);
 					break;
 				case StreamTokenizer.TT_WORD:
+					currentToken = strTok.sval;
+					break;
+					/* string and character handling */
+				case '\'':
+					currentToken = new Character(strTok.sval.charAt(0));
+					break;
+				case '"':
 					currentToken = strTok.sval;
 					break;
 				default:
