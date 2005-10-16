@@ -61,7 +61,7 @@ public class TextFile
 	static public void write(File aFile, String aContents)
 		throws FileNotFoundException, IOException
 	{
-		checkFile(aFile);
+		//checkFile(aFile);
 	
 		//declared here only to make visible to finally clause; generic reference
 		Writer output = null;
