@@ -7,11 +7,11 @@
  */
 
 /**
- * @defgroup Object ObjectRDOFF2.h: RDOFF2 Object Parser
- * @ingroup core
- *
- * This file defines an object parser for the RDOFF2 object format
- */
+* @defgroup Object objectRDOFF2.h: RDOFF2 Object Parser
+* @ingroup core
+*
+* This file defines an object parser for the RDOFF2 object format
+*/
 /** @{ */
 
 #undef interface

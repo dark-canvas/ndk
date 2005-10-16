@@ -7,11 +7,11 @@
  */
 
 /**
- * @defgroup ObjectKernel ObjectKernel.h: Kernel object
- * @ingroup core
- *
- * This file defines an object for the kernel interface
- */
+* @defgroup ObjectKernel objectKernel.h: Kernel object
+* @ingroup core
+*
+* This file defines an object for the kernel interface
+*/
 /** @{ */
 
 #ifndef __ndk_object_kernel__
