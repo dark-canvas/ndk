@@ -42,6 +42,7 @@ class TokenIterator implements Iterator
 		// if result == 0 and nextString starts with 'x', concatenate into a 
 		// hex string and parse as a number (ie, 0x3f8)
 		if( (previousTokenType == StreamTokenizer.TT_NUMBER) &&
+			 (((Double)(previousToken)).intValue() == 0) &&
 			 (currentTokenType == StreamTokenizer.TT_WORD) &&
 		    (Character.toLowerCase( ((String)currentToken).charAt(0) ) == 'x'))
 		{
@@ -57,6 +58,11 @@ class TokenIterator implements Iterator
 	public void remove()
 	{
 		throw new UnsupportedOperationException();
+	}
+	
+	public Object peek()
+	{
+		return currentToken;
 	}
 	
 	public int getLineNum()
