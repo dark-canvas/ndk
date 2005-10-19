@@ -233,7 +233,7 @@
 		<taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
 		<taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
 
-		<ld outputDir="${path.bin}" script="${path.src}/ldscript">
+		<ld outputDir="${path.bin}" outputfile="ndk.${platform.architecture}.kernel" script="${path.src}/ldscript">
 			<!-- <flag name="-s"/> do not strip! -->
 			<flag name="-nostdlib"/>
 			<flag name="-nostartfiles"/>
