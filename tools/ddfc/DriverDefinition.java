@@ -101,6 +101,11 @@ public class DriverDefinition
 		group.add(values);
 	}
 	
+	public void setRoot(Vector root)
+	{
+		this.root = root;
+	}
+	
 	private boolean getExpected(String searchToken)
 	{
 		boolean gotExpected = false;
@@ -155,6 +160,10 @@ public class DriverDefinition
 		reserveResources(text, "ports");
 		reserveResources(text, "memory");
 		
+		text.append("\n\n");
+		
+		writeDriverItems(text, root);
+		
 		text.append("\t}\n");
 		text.append("\treturn err\n");
 		text.append("}\n\n");
@@ -181,14 +190,6 @@ public class DriverDefinition
 		StringBuffer text = new StringBuffer();
 		File file = new File( getString("driver") + "Interface.h" );
 		
-		/**
-		* @defgroup list list.h: linked list routines
-		* @ingroup core
-		*
-		* Defines interfaces for working with lists of data
-		
-		/** @{ */
-		
 		writeHeader(text, "Interface.h");
 
 		text.append("#include <errorCodes.h>\n");
@@ -197,6 +198,9 @@ public class DriverDefinition
 		
 		text.append("ErrorCode driverInit(Driver drv);\n");
 		text.append("ErrorCode driverFinal(Driver drv);\n");
+		
+		text.append("\n/* driver node handler functions... */\n");
+		writePrototypes(text, root);
 		
 		try
 		{
@@ -246,6 +250,61 @@ public class DriverDefinition
 				}
 			}
 		}
+	}
+	
+	private void writePrototypes(StringBuffer text, Vector items)
+	{
+		if(items != null)
+		{
+			Iterator it = items.iterator();
+			
+			while(it.hasNext())
+			{
+				DriverItem di = (DriverItem)it.next();
+				
+				writePrototype(text, di);
+				
+				Vector subItems = di.getSubItems();
+				writePrototypes(text, subItems);
+			}
+		}
+	}
+	
+	private void writePrototype(StringBuffer text, DriverItem di)
+	{
+		if(di.isParameter())
+		{
+			text.append("DriverParam " + di.getGetFunction() + "(Driver drv, ...);\n");
+			text.append("DriverParam " + di.getSetFunction() + "(Driver drv, ...);\n");
+		}
+		else
+		{
+			text.append("DriverParam " + di.getHandlerFunction() + "(Driver drv, ...);\n");
+		}
+	}
+	
+	private void writeDriverItems(StringBuffer text, Vector items)
+	{
+		if(items != null)
+		{
+			Iterator it = items.iterator();
+			
+			/* construct a list to hold these items? */
+			while(it.hasNext())
+			{
+				DriverItem di = (DriverItem)it.next();
+				
+				writeDriverItem(text, di);
+				
+				Vector subItems = di.getSubItems();
+				writeDriverItems(text, subItems);
+			}
+		}
+	}
+	
+	private void writeDriverItem(StringBuffer text, DriverItem di)
+	{
+		text.append("\t\t/* add " + di.getName() + " handler */\n");
 	}
 	
 	/* Returns a singular (not plural) resource name with only the first 

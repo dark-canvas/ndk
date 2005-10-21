@@ -18,6 +18,7 @@ class HierarchyHandler implements SectionHandler
 		if(getExpected("{", it, false) != null)
 		{
 			parseGroup(rootNode, it);
+			ddf.setRoot(rootNode);
 		}
 	}
 	

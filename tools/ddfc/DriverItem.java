@@ -9,7 +9,7 @@ class DriverItem
 	String type;
 	String getFunction, setFunction;	// for parameters
 	String handlerFunction;			// for functions
-	Vector subItems;
+	Vector subItems = null;
 	
 	public DriverItem( String functionName, Vector parameterTypes, String returnType)
 	{
@@ -31,7 +31,7 @@ class DriverItem
 		this.getFunction = getFunction;
 	}
 	
-	public void setSetFunction(String getFunction)
+	public void setSetFunction(String setFunction)
 	{
 		this.setFunction = setFunction;
 	}
@@ -39,6 +39,19 @@ class DriverItem
 	public void setHandlerFunction( String function )
 	{
 		handlerFunction = function;
+	}
+	
+	public boolean isParameter()
+	{
+		/* if the handler function is null, then it's a parameter.  Parameters 
+		 * set both setFunction and getFunction
+		 */
+		return (handlerFunction == null);
+	}
+	
+	public String getName()
+	{
+		return name;
 	}
 	
 	public int getNumParams()
@@ -51,15 +64,29 @@ class DriverItem
 		return (String)paramTypes.get(paramNum);
 	}
 	
-	public String getFunctionHandler()
+	public String getGetFunction()
+	{
+		return getFunction;
+	}
+	
+	public String getSetFunction()
+	{
+		return setFunction;
+	}
+	
+	public String getHandlerFunction()
 	{
 		return handlerFunction;
 	}
 	
 	public Vector getSubItems()
 	{
-		/* only create the vector when we actually need it */
-		subItems = new Vector();
+		if(subItems == null)
+		{
+			/* only create the vector when we actually need it */
+			subItems = new Vector();
+		}
+		
 		return subItems;
 	}
 	
