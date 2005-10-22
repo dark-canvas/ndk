@@ -47,6 +47,7 @@ Make consoleOut a regular function, not a function pointer.
   Make portable... printf should use consolePuts()  -- done.  Removed consoleOut, use printf
 Make timer use 64-bit long integers to track timerTicks
 Update List.c/h to use Pointer types instead of void*
+Update ALL items to use Pointer and String types instead of void* and uint8*
 
 /* the new API, and coding style:
  *   indent 3 spaces (tab?)
