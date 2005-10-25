@@ -47,6 +47,7 @@ class HierarchyHandler implements SectionHandler
 	private void parseFunctionCall(String name, Vector node, Iterator it)
 	{
 		Vector paramTypes = new Vector();
+		Vector paramNames = new Vector();
 		String symbol, returnType = null;
 		String functionName;
 		DriverItem di = null;
@@ -56,7 +57,7 @@ class HierarchyHandler implements SectionHandler
 		if(symbol.equals("("))
 		{
 			/* function call defintion... */
-			parseParameters(paramTypes, it);
+			parseParameters(paramNames, paramTypes, it);
 			System.out.println("got parameters " + paramTypes);
 			
 			if(peekAtNext(it).toString().equals(":"))
@@ -65,7 +66,7 @@ class HierarchyHandler implements SectionHandler
 				returnType = (String)getExpectedType(String.class, it, true);
 			}
 			
-			di = new DriverItem(name, paramTypes, returnType);
+			di = new DriverItem(name, paramNames, paramTypes, returnType);
 			
 			functionName = (String)getExpectedType(String.class, it, true);
 			di.setHandlerFunction(functionName);
@@ -92,7 +93,7 @@ class HierarchyHandler implements SectionHandler
 		node.add(di);
 	}
 	
-	private void parseParameters(Vector paramTypes, Iterator it)
+	private void parseParameters(Vector paramNames, Vector paramTypes, Iterator it)
 	{
 		String paramName, paramType, symbol;
 		do
@@ -107,6 +108,7 @@ class HierarchyHandler implements SectionHandler
 			paramType = (String)getExpectedType(String.class, it, false);
 			// confirmType( paramType );
 			
+			paramNames.add(paramName);
 			paramTypes.add(paramType);
 			
 			symbol = it.next().toString();

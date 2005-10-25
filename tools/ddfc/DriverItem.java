@@ -3,18 +3,18 @@ import java.util.*;
 
 class DriverItem
 {
-	int numParams;
-	Vector paramTypes;
+	Vector paramTypes, paramNames;
 	String name;
 	String type;
 	String getFunction, setFunction;	// for parameters
-	String handlerFunction;			// for functions
+	String handlerFunction;				// for functions
 	Vector subItems = null;
 	
-	public DriverItem( String functionName, Vector parameterTypes, String returnType)
+	public DriverItem( String functionName, Vector parameterNames, Vector parameterTypes, String returnType)
 	{
 		name = functionName;
 		paramTypes = parameterTypes;
+		paramNames = parameterNames;
 		type = returnType;
 		
 		System.out.println(this);
@@ -54,8 +54,20 @@ class DriverItem
 		return name;
 	}
 	
+	public String getType()
+	{
+		return type;
+	}
+	
 	public int getNumParams()
 	{
+		int numParams = 0;
+		
+		if(paramTypes != null)
+		{
+			numParams = paramTypes.size();
+		}
+		
 		return numParams;
 	}
 	
@@ -63,6 +75,11 @@ class DriverItem
 	{
 		return (String)paramTypes.get(paramNum);
 	}
+	
+	public String getParamName(int paramNum)
+	{
+		return (String)paramNames.get(paramNum);
+	}	
 	
 	public String getGetFunction()
 	{

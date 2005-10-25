@@ -7,12 +7,14 @@ public class DriverDefinition
 	boolean compiled = false;
 	IntegerGroup irqs, memory, ports;
 	Vector root;
-	Hashtable sectionHandlers, groupings, strings;
+	Hashtable sectionHandlers, groupings, strings, types;
 	TokenIterator tokIt;
 	String ddfContents;
+	boolean reuseStaticVars;
 	
 	public DriverDefinition(String fName)
 	{
+		types = new Hashtable();
 		strings = new Hashtable();
 		groupings = new Hashtable();
 		sectionHandlers = new Hashtable();
@@ -25,6 +27,22 @@ public class DriverDefinition
 		sectionHandlers.put("ports", new SimpleListHandler("ports"));
 		sectionHandlers.put("memory", new SimpleListHandler("memory"));
 		sectionHandlers.put("hierarchy", new HierarchyHandler());
+		reuseStaticVars = true;
+		
+		types.put("char",      "DriverParamCharacter");
+		types.put("string",    "DriverParamString");
+		types.put("stringUtf", "DriverParamStringUtf");
+		types.put("int64",     "DriverParamInteger64");
+		types.put("int32",     "DriverParamInteger32");
+		types.put("int16",     "DriverParamInteger16");
+		types.put("int8",      "DriverParamInteger8");
+		types.put("uint64",    "DriverParamUnsignedInteger64");
+		types.put("uint32",    "DriverParamUnsignedInteger32");
+		types.put("uint16",    "DriverParamUnsignedInteger16");
+		types.put("uint8",     "DriverParamUnsignedInteger8");
+		types.put("boolean",   "DriverParamBoolean");
+		types.put("pointer",   "DriverParamPointer");
+		types.put("void",      "DriverParamVoid");
 		
 		try
 		{
@@ -137,6 +155,7 @@ public class DriverDefinition
 		String driverName = getString("driver");
 		File file = new File( driverName + "Interface.c" );
 		
+		
 		writeHeader(text, "Interface.c");
 		
 		Iterator keys = strings.keySet().iterator();
@@ -147,6 +166,20 @@ public class DriverDefinition
 			
 			text.append("const String " + key + " = \"" + value + "\";\n");
 		}
+		
+		text.append("\n/* the following is used to avoid a bunch of malloc calls per each \n" +
+				      " * function call.  Instead, they're all allocated from this static \n" + 
+				      " * pool. \n" +
+				" */\n");
+		if(reuseStaticVars)
+		{
+			text.append("static DriverParam params[" + getMostParameters(root, 0) + "];\n");
+		}
+		else
+		{
+			text.append("static DriverParam params[" + countParameters(root) + "];\n");
+		}
+		text.append("static DriverParam *paramPointer\n");
 		
 		text.append("\n");
 		text.append("ErrorCode driverInit(Driver drv)\n");
@@ -162,6 +195,7 @@ public class DriverDefinition
 		
 		text.append("\n\n");
 		
+		text.append("\t\tparamPointer = &params[0];\n");
 		writeDriverItems(text, root);
 		
 		text.append("\t}\n");
@@ -304,7 +338,92 @@ public class DriverDefinition
 	
 	private void writeDriverItem(StringBuffer text, DriverItem di)
 	{
-		text.append("\t\t/* add " + di.getName() + " handler */\n");
+		if(di.isParameter())
+		{
+			text.append("\t\tif(!err) err = driverItemCreateParameter(" +
+					"driverItem, \"" +
+					di.getName() + "\", " + 
+					getParameterType(di.getType()) + ", " +
+					di.getGetFunction() + ", " + 
+					di.getSetFunction() + ");\n");
+		}
+		else
+		{
+			//text.append("\t\t/* add " + di.getName() + " handler */\n");
+			if(di.getNumParams() != 0)
+			{
+				writeDriverParams(text, di);
+			}
+			
+			text.append("\t\tif(!err) err = driverItemCreateFunction(" +
+					"driverItem, \"" +
+					di.getName() + "\", " + 
+					getParameterType(di.getType()) + ", " +
+					di.getNumParams() + ", " +
+					"paramPointer, " + 	/** TODO */
+					di.getHandlerFunction() + ");\n");
+			
+			if((di.getNumParams() != 0) && (!reuseStaticVars))
+			{
+				text.append("\t\tparamPointer += " + di.getNumParams());
+			}
+		}
+	}
+	
+	private void writeDriverParams(StringBuffer text, DriverItem di)
+	{
+		int i;
+		
+		for(i = 0; i < di.getNumParams(); i++)
+		{
+			//text.append("\t\tparamPointer[" + i + "].type = " + getParameterType(di.getParamType(i)) + ";\n");
+			//text.append("\t\tparamPointer[" + i + "].name = \"\"; /** TODO: fix */\n");
+			text.append("\t\tdriverParamCreate(&paramPointer[" + i + "], \"" + 
+					di.getParamName(i) + "\", " + 
+					getParameterType(di.getParamType(i)) + ");\n");
+		}
+	}
+	
+	private int getMostParameters(Vector list, int currentHighest)
+	{
+		if(list != null)
+		{
+			Iterator it = list.iterator();
+			
+			while(it.hasNext())
+			{
+				DriverItem di = (DriverItem)it.next();
+				
+				if(di.getNumParams() > currentHighest)
+				{
+					currentHighest = di.getNumParams();
+				}
+				
+				currentHighest = getMostParameters(di.getSubItems(), currentHighest);
+			}
+		}
+		
+		return currentHighest;
+	}
+	
+	private int countParameters(Vector list)
+	{
+		int numParams = 0;
+		
+		if(list != null)
+		{
+			Iterator it = list.iterator();
+			
+			while(it.hasNext())
+			{
+				DriverItem di = (DriverItem)it.next();
+				
+				numParams += di.getNumParams();
+				numParams += countParameters(di.getSubItems());
+			}
+		}
+		
+		return numParams;
 	}
 	
 	/* Returns a singular (not plural) resource name with only the first 
@@ -319,8 +438,23 @@ public class DriverDefinition
 			firstCap = firstCap.substring(0, firstCap.length()-1);
 		}
 		
-		//System.out.println("cap " + firstCap);
 		return firstCap;
+	}
+	
+	private String getParameterType(String paramType)
+	{
+		String param;
+		
+		if(paramType != null)
+		{
+			param = (String)types.get(paramType);
+		}
+		else
+		{
+			param = "DriverParamVoid";
+		}
+		
+		return param;
 	}
 
 }
