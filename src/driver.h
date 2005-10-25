@@ -7,10 +7,10 @@
  */
 
 /**
- * @defgroup Drivers driver.h: Driver interface
- * @ingroup core
- *
- * This file defines the interface for creating and using drivers
+* @defgroup Drivers driver.h: Driver interface
+* @ingroup core
+*
+* This file defines the interface for creating and using drivers
  *
  * This specification must be general enough to allow easy use of
  * the drivers both from a programmers perspective, and from a user's
@@ -40,33 +40,38 @@ typedef struct _Driver *Driver;
 
 typedef DriverItem (*DriverItemQueryFunction)(Driver driver, void **retVal, uint32 numParams, ...);
 
+typedef DriverVariable (*DriverItemHandlerFunction)(Driver driver, DriverVariable vars[]);
+
 typedef enum _DriverParamType
 {
+	DriverParamCharacter,
 	DriverParamString,
+	DriverParamStringUtf,
 	DriverParamInteger64,
 	DriverParamInteger32,
 	DriverParamInteger16,
 	DriverParamInteger8,
-	DriverParamBit,
-	DriverParamIntegerU64,
-	DriverParamIntegerU32,
-	DriverParamIntegerU16,
-	DriverParamIntegerU8,
+	DriverParamUnsignedInteger64,
+	DriverParamUnsignedInteger32,
+	DriverParamUnsignedInteger16,
+	DriverParamUnsignedInteger8,
+	DriverParamBoolean,
+	DriverParamPointer
 } DriverParamType;
 
-typedef enum _DriverItemAccessType
+typedef union _DriverVariable
 {
-	DriverItemAccessReadOnly,
-	DriverItemAccessWriteOnly,
-	DriverItemAccessReadWrite,
-	DriverItemAccessNoAccess
-} DriverItemAccessType;
+	uint64  longInteger;
+	uint32  integer;
+	String  string;
+	Pointer pointer;
+	Boolean boolean;
+} DriverVariable;
 
 typedef struct _DriverParam
 {
 	DriverParamType type;
-	uint8 *name;
-	void *value;
+	String name;
 } *DriverParam;
 
 struct _DriverItem
@@ -93,9 +98,21 @@ typedef struct _DriverContext
 } *DriverContext;
 
 /** TODO: move to driverItem.[h,c] */
+/*
 ErrorCode driverItemCreate(DriverItem *dItem, String name, uint32 numParams,
                            DriverParam *params, DriverItemQueryFunction func);
+                           */
+ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType, 
+											  uint32 numParams, DriverParam params[],
+											  DriverItemFunctionHandler func);
+ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamType type,
+												DriverItemFunctionHandler getHandler,
+												DriverItemFunctionHandler setHandler);
 ErrorCode driverItemAdd(DriverItem root, DriverItem child);
+
+/** TODO: mode to driverParam.[h,c] */
+ErrorCode driverParamCreate(DriverParam *param, String name, DriverParamType type);
+ErrorCode driverParamDestroy(DriverParam *param);
 
 ErrorCode driverCreate(Driver *driver, DriverItem root);
 ErrorCode driverCreateFromObject(Driver *driver, Object object);
