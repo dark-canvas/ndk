@@ -3,6 +3,9 @@ import java.io.*;
 
 public class TextFile
 {
+	static boolean REPLACE_TABS = true;
+	static int     NUMBER_OF_SPACES_IN_TAB = 3;
+	
 	static public String read(File aFile)
 		throws FileNotFoundException, IOException
 	{
@@ -62,6 +65,13 @@ public class TextFile
 		throws FileNotFoundException, IOException
 	{
 		//checkFile(aFile);
+		String tab = "        ";	// 8 spaces (note that this will break if there's more then 8 spaces in a tab)
+		
+		// replace all tabs with spaces if requested
+		if(REPLACE_TABS)
+		{
+			aContents = aContents.replaceAll("\t", tab.substring(0,NUMBER_OF_SPACES_IN_TAB));
+		}
 	
 		//declared here only to make visible to finally clause; generic reference
 		Writer output = null;
