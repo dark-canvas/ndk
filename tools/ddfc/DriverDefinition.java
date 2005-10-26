@@ -329,9 +329,25 @@ public class DriverDefinition
 				DriverItem di = (DriverItem)it.next();
 				
 				writeDriverItem(text, di);
+				if(items == root)
+				{
+					text.append("\t\tdriverRoot = driverItem;\n");
+				}
+				else
+				{
+					text.append("\t\tif(!err) err = driverItemAdd(currentHub, driverItem);\n");
+				}
 				
 				Vector subItems = di.getSubItems();
-				writeDriverItems(text, subItems);
+				if(subItems != null)
+				{
+					text.append("\t\tcurrentHub = driverItem;\n\n");
+					writeDriverItems(text, subItems);
+				}
+				else
+				{
+					text.append("\n");
+				}
 			}
 		}
 	}
@@ -378,7 +394,7 @@ public class DriverDefinition
 		{
 			//text.append("\t\tparamPointer[" + i + "].type = " + getParameterType(di.getParamType(i)) + ";\n");
 			//text.append("\t\tparamPointer[" + i + "].name = \"\"; /** TODO: fix */\n");
-			text.append("\t\tdriverParamCreate(&paramPointer[" + i + "], \"" + 
+			text.append("\t\tif(!err) err = driverParamCreate(&paramPointer[" + i + "], \"" + 
 					di.getParamName(i) + "\", " + 
 					getParameterType(di.getParamType(i)) + ");\n");
 		}
