@@ -40,8 +40,6 @@ typedef struct _Driver *Driver;
 
 typedef DriverItem (*DriverItemQueryFunction)(Driver driver, void **retVal, uint32 numParams, ...);
 
-typedef DriverVariable (*DriverItemHandlerFunction)(Driver driver, DriverVariable vars[]);
-
 typedef enum _DriverParamType
 {
 	DriverParamCharacter,
@@ -76,7 +74,6 @@ typedef struct _DriverParam
 
 struct _DriverItem
 {
-	DriverItemAccessType type;
 	uint8 *name;
 	uint32 numParams;
 	DriverParam *params;
@@ -97,6 +94,8 @@ typedef struct _DriverContext
 	Pointer contextInfo;
 } *DriverContext;
 
+typedef DriverVariable (*DriverItemHandlerFunction)(Driver driver, DriverVariable vars[]);
+
 /** TODO: move to driverItem.[h,c] */
 /*
 ErrorCode driverItemCreate(DriverItem *dItem, String name, uint32 numParams,
@@ -104,10 +103,10 @@ ErrorCode driverItemCreate(DriverItem *dItem, String name, uint32 numParams,
                            */
 ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType, 
 											  uint32 numParams, DriverParam params[],
-											  DriverItemFunctionHandler func);
+											  DriverItemHandlerFunction func);
 ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamType type,
-												DriverItemFunctionHandler getHandler,
-												DriverItemFunctionHandler setHandler);
+												DriverItemHandlerFunction getHandler,
+												DriverItemHandlerFunction setHandler);
 ErrorCode driverItemAdd(DriverItem root, DriverItem child);
 
 /** TODO: mode to driverParam.[h,c] */

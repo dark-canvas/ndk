@@ -27,7 +27,6 @@ ErrorCode driverItemCreate(DriverItem *dItem, String name, uint32 numParams,
 
 	if(di)
 	{
-		di->type = 0;	// ???
 		di->name = name;
 		di->numParams = numParams;
 		di->params = params;
