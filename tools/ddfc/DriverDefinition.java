@@ -63,7 +63,7 @@ public class DriverDefinition
 		while(tokIt.hasNext())
 		{
 			String token = (String)(tokIt.next()).toString();
-			System.out.println(token);
+			System.out.println("-> " + token);
 			
 			handler = (SectionHandler)sectionHandlers.get(token);
 			if(handler != null)
@@ -196,7 +196,7 @@ public class DriverDefinition
 		text.append("\n\n");
 		
 		text.append("\t\tparamPointer = &params[0];\n");
-		writeDriverItems(text, root);
+		writeDriverItems(text, root, 0);
 		
 		text.append("\t}\n");
 		text.append("\treturn err\n");
@@ -317,46 +317,56 @@ public class DriverDefinition
 		}
 	}
 	
-	private void writeDriverItems(StringBuffer text, Vector items)
+	private void writeDriverItems(StringBuffer text, Vector items, int indentationLevels)
 	{
 		if(items != null)
 		{
 			Iterator it = items.iterator();
+			String indentation = "\t\t";	// start with two levels
+			int i;
+			
+			for(i = 0; i < indentationLevels; i++) indentation = indentation + "\t";
 			
 			/* construct a list to hold these items? */
 			while(it.hasNext())
 			{
 				DriverItem di = (DriverItem)it.next();
 				
-				writeDriverItem(text, di);
+				writeDriverItem(text, di, indentation);
 				if(items == root)
 				{
-					text.append("\t\tdriverRoot = driverItem;\n");
+					text.append(indentation + "driverRoot = driverItem;\n");
 				}
 				else
 				{
-					text.append("\t\tif(!err) err = driverItemAdd(currentHub, driverItem);\n");
+					text.append(indentation + "if(!err) err = driverItemAdd(currentHub, driverItem);\n");
 				}
 				
 				Vector subItems = di.getSubItems();
-				if(subItems != null)
+				if((subItems != null) && (subItems.size() > 0))
 				{
-					text.append("\t\tcurrentHub = driverItem;\n\n");
-					writeDriverItems(text, subItems);
+					text.append(indentation + "{\n");
+					text.append(indentation + "\tcurrentHub = driverItem;\n\n");
+					writeDriverItems(text, subItems, indentationLevels+1);
 				}
 				else
 				{
 					text.append("\n");
 				}
 			}
+			
+			if(items != root)
+			{
+				text.append(indentation.substring(0,indentation.length()-1) + "}\n");
+			}
 		}
 	}
 	
-	private void writeDriverItem(StringBuffer text, DriverItem di)
+	private void writeDriverItem(StringBuffer text, DriverItem di, String indentation)
 	{
 		if(di.isParameter())
 		{
-			text.append("\t\tif(!err) err = driverItemCreateParameter(" +
+			text.append(indentation + "if(!err) err = driverItemCreateParameter(" +
 					"driverItem, \"" +
 					di.getName() + "\", " + 
 					getParameterType(di.getType()) + ", " +
@@ -368,10 +378,10 @@ public class DriverDefinition
 			//text.append("\t\t/* add " + di.getName() + " handler */\n");
 			if(di.getNumParams() != 0)
 			{
-				writeDriverParams(text, di);
+				writeDriverParams(text, di, indentation);
 			}
 			
-			text.append("\t\tif(!err) err = driverItemCreateFunction(" +
+			text.append(indentation + "if(!err) err = driverItemCreateFunction(" +
 					"driverItem, \"" +
 					di.getName() + "\", " + 
 					getParameterType(di.getType()) + ", " +
@@ -381,12 +391,12 @@ public class DriverDefinition
 			
 			if((di.getNumParams() != 0) && (!reuseStaticVars))
 			{
-				text.append("\t\tparamPointer += " + di.getNumParams());
+				text.append(indentation + "paramPointer += " + di.getNumParams());
 			}
 		}
 	}
 	
-	private void writeDriverParams(StringBuffer text, DriverItem di)
+	private void writeDriverParams(StringBuffer text, DriverItem di, String indentation)
 	{
 		int i;
 		
@@ -394,7 +404,7 @@ public class DriverDefinition
 		{
 			//text.append("\t\tparamPointer[" + i + "].type = " + getParameterType(di.getParamType(i)) + ";\n");
 			//text.append("\t\tparamPointer[" + i + "].name = \"\"; /** TODO: fix */\n");
-			text.append("\t\tif(!err) err = driverParamCreate(&paramPointer[" + i + "], \"" + 
+			text.append(indentation + "if(!err) err = driverParamCreate(&paramPointer[" + i + "], \"" + 
 					di.getParamName(i) + "\", " + 
 					getParameterType(di.getParamType(i)) + ");\n");
 		}

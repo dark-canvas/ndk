@@ -29,19 +29,25 @@ class HierarchyHandler implements SectionHandler
 		do
 		{
 			functionName = (String)it.next().toString();
-			if(!functionName.equals("{") && !functionName.equals("}"))
+			
+			if(functionName.equals("{"))
+			{
+				/* the last function/parameter defined a new level of heirarchy... */
+				DriverItem di = (DriverItem)node.lastElement();
+			
+				parseGroup(di.getSubItems(), it);
+			}
+			else if(functionName.equals("}"))
+			{
+				// nothing to do here?
+			}
+			else
 			{
 				parseFunctionCall(functionName, node, it);
 			}
-		} while(!functionName.equals("{") && !functionName.equals("}"));
 		
-		if(functionName.equals("{"))
-		{
-			/* the last function/parameter defined a new level of heirarchy... */
-			DriverItem di = (DriverItem)node.lastElement();
-			
-			parseGroup(di.getSubItems(), it);
-		}
+		} while(!functionName.equals("}"));
+		
 	}
 	
 	private void parseFunctionCall(String name, Vector node, Iterator it)
