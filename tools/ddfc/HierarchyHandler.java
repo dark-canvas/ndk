@@ -31,7 +31,7 @@ class HierarchyHandler implements SectionHandler
 			functionName = (String)it.next().toString();
 			if(!functionName.equals("{") && !functionName.equals("}"))
 			{
-				parseFunctionCall(functionName, rootNode, it);
+				parseFunctionCall(functionName, node, it);
 			}
 		} while(!functionName.equals("{") && !functionName.equals("}"));
 		
