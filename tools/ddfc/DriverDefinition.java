@@ -10,6 +10,7 @@ public class DriverDefinition
 	Hashtable sectionHandlers, groupings, strings, types;
 	TokenIterator tokIt;
 	String ddfContents;
+	String basePath;
 	boolean reuseStaticVars;
 	
 	public DriverDefinition(String fName)
@@ -79,10 +80,11 @@ public class DriverDefinition
 		compiled = true;
 	}
 	
-	public void write()
+	public void write(String basePath)
 	{
 		if(compiled)
 		{
+			this.basePath = basePath;
 			writeInterfaceDotC();
 			writeInterfaceDotH();
 		}
@@ -153,10 +155,14 @@ public class DriverDefinition
 	{
 		StringBuffer text = new StringBuffer();
 		String driverName = getString("driver");
-		File file = new File( driverName + "Interface.c" );
+		File file = new File( basePath + driverName + "Interface.c" );
 		
 		
 		writeHeader(text, "Interface.c");
+		
+		text.append("#include <types.h>\n");
+		text.append("#include <driver.h>\n");
+		text.append("#include <" + getString("driver") + "Interface.h>\n\n");
 		
 		Iterator keys = strings.keySet().iterator();
 		while(keys.hasNext())
@@ -179,13 +185,15 @@ public class DriverDefinition
 		{
 			text.append("static DriverParam params[" + countParameters(root) + "];\n");
 		}
-		text.append("static DriverParam *paramPointer\n");
+		text.append("static DriverParam *paramPointer;\n");
 		
 		text.append("\n");
 		text.append("ErrorCode driverInit(Driver drv)\n");
 		text.append("{\n");
-		text.append("\tErrorCode err = ErrorNoError;\n\n");
-		text.append("\terr = " + driverName + "Detect(drv)\n");
+		text.append("\tErrorCode err = ErrorNoError;\n");
+		text.append("\tDriverItem driverItem, driverRoot, currentHub;\n\n");
+		
+		text.append("\terr = " + driverName + "Detect(drv);\n");
 		text.append("\tif(err == ErrorNoError)\n");
 		text.append("\t{\n");
 		
@@ -199,14 +207,14 @@ public class DriverDefinition
 		writeDriverItems(text, root, 0);
 		
 		text.append("\t}\n");
-		text.append("\treturn err\n");
+		text.append("\treturn err;\n");
 		text.append("}\n\n");
 		
-		text.append("ErrorCode driverFinal(Driver drv);\n");
+		text.append("ErrorCode driverFinal(Driver drv)\n");
 		text.append("{\n");
 		text.append("\tErrorCode err = ErrorNoError;\n\n");
-		text.append("\terr = " + driverName + "Final(drv)\n\n");
-		text.append("\treturn err\n");
+		text.append("\terr = " + driverName + "Final(drv);\n\n");
+		text.append("\treturn err;\n");
 		text.append("}\n");
 		
 		try
@@ -222,7 +230,7 @@ public class DriverDefinition
 	private void writeInterfaceDotH()
 	{
 		StringBuffer text = new StringBuffer();
-		File file = new File( getString("driver") + "Interface.h" );
+		File file = new File( basePath + getString("driver") + "Interface.h" );
 		
 		writeHeader(text, "Interface.h");
 
@@ -308,12 +316,12 @@ public class DriverDefinition
 	{
 		if(di.isParameter())
 		{
-			text.append("DriverParam " + di.getGetFunction() + "(Driver drv, ...);\n");
-			text.append("DriverParam " + di.getSetFunction() + "(Driver drv, ...);\n");
+			text.append("DriverVariable " + di.getGetFunction() + "(Driver drv, DriverVariable vars[]);\n");
+			text.append("DriverVariable " + di.getSetFunction() + "(Driver drv, DriverVariable vars[]);\n");
 		}
 		else
 		{
-			text.append("DriverParam " + di.getHandlerFunction() + "(Driver drv, ...);\n");
+			text.append("DriverVariable " + di.getHandlerFunction() + "(Driver drv, DriverVariable vars[]);\n");
 		}
 	}
 	
@@ -367,7 +375,7 @@ public class DriverDefinition
 		if(di.isParameter())
 		{
 			text.append(indentation + "if(!err) err = driverItemCreateParameter(" +
-					"driverItem, \"" +
+					"&driverItem, \"" +
 					di.getName() + "\", " + 
 					getParameterType(di.getType()) + ", " +
 					di.getGetFunction() + ", " + 
@@ -382,7 +390,7 @@ public class DriverDefinition
 			}
 			
 			text.append(indentation + "if(!err) err = driverItemCreateFunction(" +
-					"driverItem, \"" +
+					"&driverItem, \"" +
 					di.getName() + "\", " + 
 					getParameterType(di.getType()) + ", " +
 					di.getNumParams() + ", " +

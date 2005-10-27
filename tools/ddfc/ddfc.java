@@ -14,7 +14,7 @@ class ddfc
 			
 			ddf = new DriverDefinition(inputFilename);
 			ddf.compile();
-			ddf.write();
+			ddf.write("./");
 		}
 		else
 		{
