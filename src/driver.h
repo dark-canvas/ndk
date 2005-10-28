@@ -42,6 +42,7 @@ typedef DriverItem (*DriverItemQueryFunction)(Driver driver, void **retVal, uint
 
 typedef enum _DriverParamType
 {
+	DriverParamVoid,
 	DriverParamCharacter,
 	DriverParamString,
 	DriverParamStringUtf,
