@@ -57,43 +57,49 @@ class HierarchyHandler implements SectionHandler
 		String symbol, returnType = null;
 		String functionName;
 		DriverItem di = null;
-				
-		//getExpected("(", it, true);
-		symbol = (String)getExpectedType(String.class, it, true);
-		if(symbol.equals("("))
+		
+		if(peekAtNext(it).toString().equals("{"))
 		{
-			/* function call defintion... */
-			parseParameters(paramNames, paramTypes, it);
-			System.out.println("got parameters " + paramTypes);
-			
-			if(peekAtNext(it).toString().equals(":"))
-			{
-				getExpected(":", it, true);
-				returnType = (String)getExpectedType(String.class, it, true);
-			}
-			
-			di = new DriverItem(name, paramNames, paramTypes, returnType);
-			
-			functionName = (String)getExpectedType(String.class, it, true);
-			di.setHandlerFunction(functionName);
-		}
-		else if(symbol.equals(":"))
-		{
-			/* parameter definition... */
-			returnType = (String)getExpectedType(String.class, it, true);
-			
-			di = new DriverItem( name, returnType );
-			
-			functionName = (String)getExpectedType(String.class, it, true);
-			di.setGetFunction(functionName);
-			
-			functionName = (String)getExpectedType(String.class, it, true);
-			di.setSetFunction(functionName);
+			di = new DriverItem(name, null, null, null);
 		}
 		else
 		{
-			System.out.println("Unknown symbol - " + symbol);
-			System.exit(-1);
+			symbol = (String)getExpectedType(String.class, it, true);
+			if(symbol.equals("("))
+			{
+				/* function call defintion... */
+				parseParameters(paramNames, paramTypes, it);
+				System.out.println("got parameters " + paramTypes);
+				
+				if(peekAtNext(it).toString().equals(":"))
+				{
+					getExpected(":", it, true);
+					returnType = (String)getExpectedType(String.class, it, true);
+				}
+				
+				di = new DriverItem(name, paramNames, paramTypes, returnType);
+				
+				functionName = (String)getExpectedType(String.class, it, true);
+				di.setHandlerFunction(functionName);
+			}
+			else if(symbol.equals(":"))
+			{
+				/* parameter definition... */
+				returnType = (String)getExpectedType(String.class, it, true);
+				
+				di = new DriverItem( name, returnType );
+				
+				functionName = (String)getExpectedType(String.class, it, true);
+				di.setGetFunction(functionName);
+				
+				functionName = (String)getExpectedType(String.class, it, true);
+				di.setSetFunction(functionName);
+			}
+			else
+			{
+				System.out.println("Unknown symbol - " + symbol);
+				System.exit(-1);
+			}
 		}
 		
 		node.add(di);

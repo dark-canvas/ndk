@@ -46,7 +46,17 @@ class DriverItem
 		/* if the handler function is null, then it's a parameter.  Parameters 
 		 * set both setFunction and getFunction
 		 */
-		return (handlerFunction == null);
+		return (handlerFunction == null) && (setFunction != null);
+	}
+	
+	public boolean isFunction()
+	{
+		return (handlerFunction != null);
+	}
+	
+	public boolean isNamespace()
+	{
+		return (handlerFunction == null) && (setFunction == null);
 	}
 	
 	public String getName()

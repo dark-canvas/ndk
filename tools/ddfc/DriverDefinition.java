@@ -230,7 +230,8 @@ public class DriverDefinition
 	private void writeInterfaceDotH()
 	{
 		StringBuffer text = new StringBuffer();
-		File file = new File( basePath + getString("driver") + "Interface.h" );
+		String name = getString("driver");
+		File file = new File( basePath + name + "Interface.h" );
 		
 		writeHeader(text, "Interface.h");
 
@@ -238,8 +239,13 @@ public class DriverDefinition
 		text.append("#include <driver.h>\n");
 		text.append("#include <types.h>\n\n");
 		
+		text.append("\n/* defined by ddfc... */\n");
 		text.append("ErrorCode driverInit(Driver drv);\n");
-		text.append("ErrorCode driverFinal(Driver drv);\n");
+		text.append("ErrorCode driverFinal(Driver drv);\n\n");
+		
+		text.append("\n/* used by ddfc... */\n");
+		text.append("ErrorCode " + name + "Detect(Driver drv);\n");
+		text.append("ErrorCode " + name + "Final(Driver drv);\n\n");
 		
 		text.append("\n/* driver node handler functions... */\n");
 		writePrototypes(text, root);
@@ -319,10 +325,11 @@ public class DriverDefinition
 			text.append("DriverVariable " + di.getGetFunction() + "(Driver drv, DriverVariable vars[]);\n");
 			text.append("DriverVariable " + di.getSetFunction() + "(Driver drv, DriverVariable vars[]);\n");
 		}
-		else
+		else if(di.isFunction())
 		{
 			text.append("DriverVariable " + di.getHandlerFunction() + "(Driver drv, DriverVariable vars[]);\n");
 		}
+		/* nothing to do for namespaces... no function handlers */
 	}
 	
 	private void writeDriverItems(StringBuffer text, Vector items, int indentationLevels)
@@ -381,7 +388,7 @@ public class DriverDefinition
 					di.getGetFunction() + ", " + 
 					di.getSetFunction() + ");\n");
 		}
-		else
+		else if(di.isFunction())
 		{
 			//text.append("\t\t/* add " + di.getName() + " handler */\n");
 			if(di.getNumParams() != 0)
@@ -401,6 +408,12 @@ public class DriverDefinition
 			{
 				text.append(indentation + "paramPointer += " + di.getNumParams());
 			}
+		}
+		else
+		{
+			text.append(indentation + "if(!err) err = driverItemCreateNamespace(" +
+					"&driverItem, \"" +
+					di.getName() + "\");\n");
 		}
 	}
 	
