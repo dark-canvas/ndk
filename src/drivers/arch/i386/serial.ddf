@@ -1,0 +1,50 @@
+/* ndk - [ serial.ddf ]
+ *
+ * The ndk serial port driver definition file
+ *
+ * (c)2004 dcipher / neuraldk
+ *           www.neuraldk.org
+ */
+
+driver: "serial"
+namespace: "driver.io"
+description: "Serial port"
+author: "dcipher / neuraldk"
+
+irqs:
+{
+	3, 4 // interrupt 0x23 and 0x24
+}
+
+memory:
+{
+	// currently none
+}
+
+ports:
+{
+	0X3f8 - 0x3ff,		// for serial0/com1
+	0X2f8 - 0x2ff,		// for serial1/com2
+	0x3e8 - 0x3ef,		// for serial2/com3
+	0x2e8 - 0x2ef		// for serial3/com4
+}
+
+hierarchy:
+{
+	serial(n:uint32) driverSerialRoot
+	{
+		get():uint8 driverSerialGet
+		put(c:uint8) driverSerialPut
+		
+		read(n:uint32):pointer driverSerialRead
+		write(n:uint32, buf:pointer) driverSerialWrite
+		
+		communication
+		{
+			baud:uint32 driverSerialGetBaud driverSerialSetBaud
+			dataBits:uint8 driverSerialGetDataBits driverSerialSetDataBits /* { 7, 8 } */
+			stopBits:uint8 driverSerialGetStopBits driverSerialSetStopBits /* { 0, 1 } */
+			parity:uint8   driverSerialGetParity driverSerialSetParity /* { 'O', 'N', 'E', 'o', 'n', 'e' }	*/
+		}
+	}
+}
