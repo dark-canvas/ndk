@@ -8,12 +8,6 @@
 		Copyright 2005 dcipher, http://www.neuraldk.org
 	</description>
 
-	<!-- define the custom ndk task classes -->
-	<!--
-	  init
-	  prepare
-	  -->
-
 	<!-- Basic ant methods -->
 	<target name="all" depends="init, ant.tasks, compile, assemble, link">
 	</target>
@@ -98,7 +92,10 @@
 
 	<target name="modules" depends="init, splash">
 	</target>
-
+	
+	<target name="tools" depends="init, ddfc">
+	</target>
+	
 	<target name="splash" depends="init">
 		<taskdef name="cc"   classname="org.neuraldk.ant.CCompiler"/>
 		<taskdef name="asm"  classname="org.neuraldk.ant.Assembler"/>
@@ -126,10 +123,30 @@
 			<fileset dir="${path.built}" includes="obj/rZero/splash/**.o"/>
 		</ld>
 	</target>
+	
+	<target name="ddfc" depends="directories.init">
+		<!-- TODO: move source of ddfc to tools/ddfc/src/org/neuraldk/ddfc/ in order to prevent all classes 
+			        having to be recompiled each time (javac isn't smart enough to tell which file creates which 
+					  class, and therefore recompiles them all
+		-->
+		<javac srcdir="tools/ddfc/" destdir="${path.built}/tools/ddfc" includes="*.java" deprecation="on"/>
+		<jar  basedir="${path.built}/tools/ddfc" destfile="${path.built}/tools/ddfc/ddfc.jar" 
+				includes="org/neuraldk/ddfc/*.class" manifest="${path.tools}/ddfc/manifest.mf"/>
+	</target>
+
 
 	<target name="compile.drivers" depends="init, assemble">
 		<taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
 		<taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
+		<taskdef name="ddfc"    classname="org.neuraldk.ant.DCompiler"/>
+		
+		<ddfc output="${path.src}/drivers">
+			<fileset dir="${path.src}/" includes="drivers/**.ddf" />
+		</ddfc>
+		
+		<ddfc output="${path.src}/drivers/arch/${platform.architecture}">
+			<fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.ddf" />
+		</ddfc>
 
 		<cc compiler="lcc" output="${path.built}">
 			<fileset dir="${path.src}/" includes="drivers/**.c" />
@@ -142,6 +159,17 @@
 				<include name="klibc"/>
 			</dirset>
 		</cc>
+	</target>
+	
+	<target name="link.drivers" depends="compile.drivers,driver.serial">
+	</target>
+	
+	<target name="driver.serial" depends="compile.drivers">
+		<taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
+		
+		<ld linker="ldrdf" outputDir="${path.built}/drivers/arch/i386/" outputFile="driverSerial.o">
+			<fileset dir="${path.built}" includes="drivers/arch/i386/serialInterface.o drivers/arch/i386/serialImplementation.o"/>
+		</ld>
 	</target>
 
 	<target name="compile.standalone" depends="init, assemble">
@@ -259,6 +287,7 @@
 		<property name="path.docs" value="docs"/>
 		<property name="path.src" value="src"/>
 		<property name="path.props" value="props"/>
+		<property name="path.tools" value="tools"/>
 		<property name="compile.debug" value="true"/>
 		<property name="compile.optimize" value="true"/>
 		<property file="props/build.properties"/>
@@ -281,6 +310,8 @@
 		<mkdir dir="${path.built}/drivers"/>
 		<mkdir dir="${path.built}/drivers/arch"/>
 		<mkdir dir="${path.built}/drivers/arch/${platform.architecture}"/>
+		<mkdir dir="${path.built}/tools"/>
+		<mkdir dir="${path.built}/tools/ddfc"/>
 		<mkdir dir="${path.built}/bin"/>
 	</target>
 
