@@ -80,6 +80,24 @@ size_t strlen(const char *s)
 	return i;
 }
 
+char *strchr(const char *s, int c)
+{
+	int i = 0;
+	char *ret = NULL;
+	
+	while(s[i])
+	{
+		if(s[i] == c) 
+		{
+			ret = &s[i];
+			break;
+		}
+	}
+	
+	return ret;
+}
+
+
 void *memcpy(void *dst0, void *src0, long length) {
 //        void *dst0;
 //        const void *src0;
