@@ -83,7 +83,7 @@ size_t strlen(const char *s)
 char *strchr(const char *s, int c)
 {
 	int i = 0;
-	char *ret = NULL;
+	char *ret = (char *)0;
 	
 	while(s[i])
 	{
