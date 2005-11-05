@@ -12,6 +12,7 @@
 #include "mutex.h"
 #include "queue.h"
 #include <console.h>
+#include <stdarg.h>
 
 struct _MessageQueue
 {
@@ -33,6 +34,16 @@ struct _MessageQueue
 	Mutex mutex;
 
 	Semaphore sem;
+};
+
+struct _Message
+{
+	uint32 code;
+	uint32 numArgs;
+	MessageDestroyFunction destroy;
+	MessageQueue responseQueue;
+	
+	Pointer arg[1];
 };
 
 ErrorCode messageQueueCreate(MessageQueue *msgq, uint32 size)
@@ -141,4 +152,154 @@ ErrorCode messageQueueDestroy(MessageQueue *mq)
 	*mq = 0;
 	
 	return ErrorNoError;
+}
+
+ErrorCode messageCreate(Message *msg, MessageDestroyFunction destroy, MessageQueue responseQueue,
+								uint32 code, uint32 numArgs, ... )
+{
+	ErrorCode err = ErrorNoError;
+	uint32 i;
+	Message m;
+	va_list ap;
+	
+	va_start(ap, numArgs);
+	
+	if(msg)
+	{
+		m = (Message)malloc(sizeof(struct _Message) + (numArgs-1) * sizeof(Pointer));
+		if(m)
+		{
+			m->code = code;
+			m->numArgs = numArgs;
+			m->destroy = destroy;
+			m->responseQueue = responseQueue;
+			
+			for(i = 0; i < numArgs; i++)
+			{
+				m->arg[i] = va_arg(ap, Pointer);
+			}
+		}
+		else
+		{
+			err = ErrorOutOfMemory;
+		}
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	va_end(ap);
+	
+	*msg = m;
+	
+	return err;
+}
+
+ErrorCode messageGetArgument(Message msg, uint32 num, Pointer *arg)
+{
+	ErrorCode err = ErrorNoError;
+	
+	if(msg)
+	{
+		if(num <= msg->numArgs)
+		{
+			*arg = msg->arg[num];
+		}
+		else
+		{
+			err = ErrorBadParam;
+		}
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;
+}
+
+ErrorCode messageGetArgumentCount(Message msg, uint32 *total)
+{
+	ErrorCode err = ErrorNoError;
+	
+	if(msg)
+	{
+		*total = msg->numArgs;
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;
+}
+
+ErrorCode messageGetArgumentList(Message msg, Pointer *top, uint32 *total)
+{
+	ErrorCode err = ErrorNoError;
+	
+	if(msg)
+	{
+		*top = &msg->arg[0];
+		*total = msg->numArgs;
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;	
+}
+
+ErrorCode messageGetCode(Message msg, uint32 *code)
+{
+	ErrorCode err = ErrorNoError;
+	
+	if(msg)
+	{
+		*code = msg->code;
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;
+}
+
+ErrorCode messageRespond(Message source, Message response)
+{
+	ErrorCode err = ErrorNoError;
+	
+	if(source && source->responseQueue)
+	{
+		err = messageQueueSend(source->responseQueue, (Pointer)response);
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;
+}
+
+ErrorCode messageDestroy(Message *msg)
+{
+	ErrorCode err = ErrorNoError;
+	
+	if(msg)
+	{
+		if((*msg)->destroy)
+		{
+			(*msg)->destroy( (*msg) );
+		}
+		free( (*msg) );
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;
 }
