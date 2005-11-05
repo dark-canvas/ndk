@@ -7,10 +7,10 @@
  */
 
 /**
-* @defgroup Drivers driver.h: Driver interface
-* @ingroup core
-*
-* This file defines the interface for creating and using drivers
+ * @defgroup Drivers driver.h: Driver interface
+ * @ingroup core
+ *
+ * This file defines the interface for creating and using drivers
  *
  * This specification must be general enough to allow easy use of
  * the drivers both from a programmers perspective, and from a user's
@@ -33,6 +33,7 @@
 
 #include <types.h>
 #include <errorCodes.h>
+#include <messageQueue.h>
 #include <object.h>
 
 typedef struct _DriverItem *DriverItem;
@@ -86,6 +87,8 @@ struct _DriverItem
 struct _Driver
 {
 	DriverItem rootItem;
+	String baseLoc;
+	MessageQueue queue;
 };
 
 // todo: define
@@ -98,24 +101,24 @@ typedef struct _DriverContext
 typedef DriverVariable (*DriverItemHandlerFunction)(Driver driver, DriverVariable vars[]);
 
 /** TODO: move to driverItem.[h,c] */
-/*
-ErrorCode driverItemCreate(DriverItem *dItem, String name, uint32 numParams,
-                           DriverParam *params, DriverItemQueryFunction func);
-                           */
 ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType, 
 											  uint32 numParams, DriverParam params[],
 											  DriverItemHandlerFunction func);
 ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamType type,
 												DriverItemHandlerFunction getHandler,
 												DriverItemHandlerFunction setHandler);
+ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name);
 ErrorCode driverItemAdd(DriverItem root, DriverItem child);
 
 /** TODO: mode to driverParam.[h,c] */
 ErrorCode driverParamCreate(DriverParam *param, String name, DriverParamType type);
 ErrorCode driverParamDestroy(DriverParam *param);
 
-ErrorCode driverCreate(Driver *driver, DriverItem root);
+ErrorCode driverCreate(Driver *driver);
 ErrorCode driverCreateFromObject(Driver *driver, Object object);
+ErrorCode driverSetRoot(Driver driver, String loc, DriverItem root);
+ErrorCode driverSetMetaData(Driver driver, String key, String value);
+ErrorCode driverGetQueue(Driver driver, MessageQueue *queue);
 ErrorCode driverDestroy(Driver *driver);
 
 /** TODO: move to driverManager.[c,h] */

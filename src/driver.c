@@ -7,17 +7,37 @@
  */
 
 #include <driver.h>
+#include <task.h>
+
+typedef enum _DriverEvent
+{
+	DriverEventBase		= 0,	/* this event is private, it can start anywhere */
+	DriverEventExecuteHandler,
+	DriverEventHandlerResponse,
+	DriverEventQuit
+} DriverEvent;
 
 /** hierarchy of DriverItem's from driver.* */
-static List driverRoot = NULL;
-static ListIterator driverRootIterator = NULL;
+//static List driverRoot = NULL;
+//static ListIterator driverRootIterator = NULL;
+static DriverItem driverRoot = NULL;
 static List driverCollection = NULL;
 static ListIterator driverCollectionIterator = NULL;
-static struct _DriverContext rootContext;
+static struct _DriverContext rootContext;	// needed?
 
 static ErrorCode _driverManagerAdd(List children, DriverItem item);
+static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *end);
+static ErrorCode _driverManagerFindOrAdd(String loc, uint32 len, DriverItem from, DriverItem *end);
 static Boolean _driverManagerListComparator(Pointer key, Pointer data);
 static ErrorCode _driverManagerShowTree(DriverItem item, uint32 level);
+static ErrorCode _driverEntryPointer(void *arg);
+
+ErrorCode DriverItemCreateNamespace(DriverItem *dItem, String name)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	return err;
+}
 
 ErrorCode driverItemCreate(DriverItem *dItem, String name, uint32 numParams,
                            DriverParam *params, DriverItemQueryFunction func)
@@ -66,14 +86,15 @@ ErrorCode driverItemAdd(DriverItem root, DriverItem child)
 	return err;
 }
 
-ErrorCode driverCreate(Driver *driver, DriverItem root)
+ErrorCode driverCreate(Driver *driver)
 {
 	ErrorCode err = ErrorNoError;
 	Driver drv = (Driver)malloc(sizeof( struct _Driver ) );
 
 	if(driver)
 	{
-		drv->rootItem = root;
+		drv->rootItem = NULL;
+		drv->baseLoc = NULL;
 	}
 	else
 	{
@@ -122,6 +143,48 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
 	return err;
 }
 
+ErrorCode driverSetRoot(Driver drv, String loc, DriverItem root)
+{
+	ErrorCode err = ErrorNoError;
+	
+	if(drv)
+	{
+		drv->rootItem = root;
+		/** TODO: copy it in?  Copying pointer is not safe! */
+		drv->baseLoc = loc;
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;
+}
+
+ErrorCode driverGetQueue(Driver drv, MessageQueue *queue)
+{
+	ErrorCode err = ErrorNoError;
+	
+	if(drv)
+	{
+		if(drv->queue)
+		{
+			*queue = drv->queue;
+		}
+		else
+		{
+			/** TODO: better error code */
+			err = ErrorBadParam;
+		}
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;
+}
+
 ErrorCode driverDestroy(Driver *driver)
 {
 	ErrorCode err = ErrorNoError;
@@ -141,10 +204,11 @@ ErrorCode driverDestroy(Driver *driver)
 
 ErrorCode driverManagerInit(void)
 {
-	listCreate(&driverRoot);
+	DriverItemCreateNamespace(&driverRoot, "driver");
+	//listCreate(&driverRoot);
 	listCreate(&driverCollection);
 
-	listIteratorCreate(&driverRootIterator, driverRoot);
+	//listIteratorCreate(&driverRootIterator, driverRoot);
 	listIteratorCreate(&driverCollectionIterator, driverCollection);
 }
 
@@ -158,21 +222,24 @@ ErrorCode driverManagerFinal(void)
 ErrorCode driverManagerAdd(Driver driver)
 {
 	ErrorCode err = ErrorNoError;
+	DriverItem addTo;
 	uint32 size;
 
 	if(driver && driver->rootItem)
 	{
-		// add driver->rootItem to driverRoot (ensure not to duplicate DriverItem's)
-		listGetLength(driverRoot, &size);
-		if(size == 0)
+		if(driver->baseLoc)
 		{
-			listAddBack(driverRoot, driver->rootItem);
+			_driverManagerEnsure(driver->baseLoc, driverRoot, &addTo);
 		}
 		else
 		{
-			err = _driverManagerAdd(driverRoot, driver->rootItem);
+			addTo = driverRoot;
 		}
-
+		
+		/* add this driver to the hierarchy */
+		driverItemAdd(addTo, driver->rootItem);
+		
+		/* and add it to the collection of drivers that make up the hierarchy */
 		listAddFront(driverCollection, driver);
 	}
 	else
@@ -183,6 +250,42 @@ ErrorCode driverManagerAdd(Driver driver)
 	return err;
 }
 
+/* ensure the url described by 'loc' exists, and return the ending DriverItem of it */
+static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *end)
+{
+	ErrorCode err = ErrorNoError;
+	DriverItem nextFrom;
+	uint32 i, len;
+	String endLoc;
+	
+	/* find the location of the next . or end-line */
+	endLoc = strchr(loc, '.');
+	if(end == NULL)
+	{
+		/* at the end of the url, so save off the result in end */
+		err = _driverManagerFindOrAdd(loc, strlen(loc), from, end);
+	}
+	else
+	{
+		_driverManagerFindOrAdd(loc, endLoc - loc, from, &nextFrom);
+		err = _driverManagerEnsure(++endLoc, nextFrom, end);
+	}
+	
+	return err;
+}
+
+static ErrorCode _driverManagerFindOrAdd(String loc, uint32 len, DriverItem from, DriverItem *end)
+{
+	ErrorCode err = ErrorNoError;
+	
+	/* loop through subItems until we find one coresponding to 'loc.'  If not found, 
+	 * add a new one
+	 */
+	
+	return err;
+}
+
+/** TODO: check if required?  I don't think so, anymore */
 ErrorCode _driverManagerAdd(List children, DriverItem item)
 {
 	ErrorCode err = ErrorNoError;
@@ -240,11 +343,7 @@ ErrorCode driverManagerShowTree(void)
 	DriverItem item;
 	ErrorCode ec = ErrorNoError;
 
-	listIteratorReset(driverRootIterator);
-	while(listIteratorGetNext(driverRootIterator, (Pointer*)&item) == ErrorNoError)
-	{
-		ec = _driverManagerShowTree(item, 0);
-	}
+	ec = _driverManagerShowTree(driverRoot, 0);
 
 	return ec;
 }
@@ -286,4 +385,54 @@ ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String ur
 ErrorCode driverContextDestroy(DriverContext *dc)
 {
 	return ErrorNotSupported;
+}
+
+static ErrorCode _driverEntryPointer(void *arg)
+{
+	ErrorCode err = ErrorNoError;
+	
+	DriverItemHandlerFunction function;
+	Boolean running = True;
+	Driver drv = (Driver)arg;
+	DriverVariable returnVar;
+	DriverItem drvItem;
+	MessageQueue queue;
+	Pointer message;
+	Pointer list;
+	uint32 numArgs;
+	uint32 code;
+	Task task;
+	
+	taskGetCurrent(&task);
+	
+	/* call the init function */
+	taskGetMessageQueue(task, &queue);
+	do
+	{
+		messageQueueReceive(queue, TimeoutInfinite, &message);
+		
+		messageGetCode(message, &code);
+		switch(code)
+		{
+			case 0/*get*/:
+				messageGetArgument(message, 1, (Pointer*)&function);
+				messageGetArgument(message, 2, (Pointer*)&drvItem);
+				messageGetArgumentList(message, &list, &numArgs);
+				
+				returnVar = function(drv, &list[2]);
+				
+				/*
+				 * construct a response message
+				 * messageResponse(message, response);
+				 */
+				break;
+			case 1/*quit*/:
+				running = False;
+				break;
+		}
+		messageDestroy(message);
+		
+	} while(running);
+	
+	return err;
 }
