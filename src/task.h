@@ -7,11 +7,11 @@
  */
 
 /**
- * @defgroup Task task.h: Task/Process operations
- * @ingroup core
- *
- * This file defines the portable interface to the platforms timer hardware.
- */
+* @defgroup Task task.h: Task/Process operations
+* @ingroup core
+*
+* This file defines the portable interface to the platforms timer hardware.
+*/
 /** @{ */
 
 #ifndef __ndk_tss_h__
@@ -27,6 +27,7 @@
 #include "descgate.h"
 #include <errorCodes.h>
 #include <types.h>
+#include <messageQueue.h>
 
 // new API!
 typedef enum _TaskType
@@ -108,6 +109,14 @@ ErrorCode taskGetState(Task task, TaskState *state);
  * @param state  The state to change it to
  */
 ErrorCode taskSetState(Task task, TaskState state);
+
+/**
+ * Get this task's message queue
+ *
+ * @param task  The task to query
+ * @param queue A pointer to where the queue will be returned
+ */
+ErrorCode taskGetMessageQueue(Task task, MessageQueue *queue);
 
 /**
  * Returns the task structure of the first active task created

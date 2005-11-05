@@ -18,6 +18,7 @@
 #include <malloc.h>
 #include <pmode.h>
 #include <timer.h>
+#include <messageQueue.h>
 
 #include <string.h>
 
@@ -73,7 +74,7 @@ typedef struct
 			ldtr;
 	short trace,
 			io_map_addr;
-} TSS __attribute__ ((packed));
+}  __attribute__ ((packed)) TSS;
 
 typedef struct
 {        /* TSS for 386+ */
@@ -105,12 +106,12 @@ typedef struct
 	short trace,
 			io_map_addr;
 	char  io_map[8192];
-} TSSWithIOMap __attribute__ ((packed));
+} __attribute__ ((packed)) TSSWithIOMap;
 
 typedef struct
 {
 	char port[8192];
-} IOMap __attribute__ ((packed));
+} __attribute__ ((packed)) IOMap;
 
 struct _Task
 {
@@ -142,6 +143,7 @@ struct _Task
 	Pointer p3Stack;
 	uint8 priority;
 	uint8 name[64];
+	MessageQueue queue;
 } /*_Task __attribute__ ((packed))*/;
 
 
@@ -242,7 +244,7 @@ ErrorCode taskCreate(Task *task,
 	newTask->timeout = 0;
 	// concatenate name to 63 characters with a null terminator
 	if(strlen(name) > 63)
-		name[63] = '/0';
+		name[63] = '\0';
 	strcpy(newTask->name, name);
 
 	// p0 stack always 4kb?
@@ -263,6 +265,7 @@ ErrorCode taskCreate(Task *task,
 			taskFillTSSOS(tss, (long)taskCommonEntry, (long)p0_stack + 4096);
 			break;
 	}
+	messageQueueCreate(&newTask->queue, 0);
 
 	*task = newTask;
 	taskAdd(*task, tss);
@@ -299,6 +302,23 @@ ErrorCode taskSetState(Task task, TaskState state)
 {
 	task->state = state;
 	return ErrorNoError;
+}
+
+ErrorCode taskGetMessageQueue(Task task, MessageQueue *queue)
+{
+	ErrorCode err = ErrorNoError;
+	
+	if(task)
+	{
+		*queue = task->queue;
+	}
+	else
+	{
+		err = ErrorNoError;
+		*queue = NULL;
+	}
+	
+	return err;
 }
 
 // \TODO remove or private?
@@ -363,7 +383,7 @@ ErrorCode taskPrintStackTrace(Task task)
 	uint32 stackSize;
 	// if used in an interrupt, this wont be true!  This will be the task's
 	// p0 stack, but we want the p3 stack, usually!
-	Pointer stackPtr = (Pointer)&task;
+	Pointer *stackPtr = (Pointer *)&task;
 	Pointer stackBase;
 
 	// register print out goes here
@@ -381,7 +401,7 @@ ErrorCode taskPrintStackTrace(Task task)
 	taskGetStackPointer(task, &stackPtr);
 
 	printf("Stacktrace %x %x %d %d:\n", stackBase, stackPtr, stackSize, stackDirection);
-	if(stackSize > 128) stackSize = 128;	// limit ourselves for now
+	if(stackSize > 48) stackSize = 48;	// limit ourselves for now
 	for(i = 0; i < stackSize; i++)
 	{
 		//printf("0x%8x  ", stackBase + stackOffset + (i * stackDirection);
