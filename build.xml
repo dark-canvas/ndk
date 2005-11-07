@@ -155,6 +155,7 @@
 			<dirset dir="${path.src}/">
 				<include name="."/>
 				<include name="drivers/arch/${platform.architecture}"/>
+				<include name="arch/${platform.architecture}"/>
 				<include name="src"/>
 				<include name="klibc"/>
 			</dirset>
