@@ -35,11 +35,15 @@
 #include <errorCodes.h>
 #include <messageQueue.h>
 #include <object.h>
+#include <task.h>
 
 typedef struct _DriverItem *DriverItem;
 typedef struct _Driver *Driver;
 
 typedef DriverItem (*DriverItemQueryFunction)(Driver driver, void **retVal, uint32 numParams, ...);
+
+typedef ErrorCode (*DriverInitFunction)(Driver drv);
+typedef ErrorCode (*DriverFinalFunction)(Driver drv);
 
 typedef enum _DriverParamType
 {
@@ -89,6 +93,9 @@ struct _Driver
 	DriverItem rootItem;
 	String baseLoc;
 	MessageQueue queue;
+	DriverInitFunction init;
+	DriverFinalFunction final;
+	Task task;
 };
 
 // todo: define

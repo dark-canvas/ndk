@@ -30,9 +30,27 @@ static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *e
 static ErrorCode _driverManagerFindOrAdd(String loc, uint32 len, DriverItem from, DriverItem *end);
 static Boolean _driverManagerListComparator(Pointer key, Pointer data);
 static ErrorCode _driverManagerShowTree(DriverItem item, uint32 level);
-static ErrorCode _driverEntryPointer(void *arg);
+static ErrorCode _driverCommonEntry(void *arg);
 
-ErrorCode DriverItemCreateNamespace(DriverItem *dItem, String name)
+ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType, 
+											  uint32 numParams, DriverParam params[],
+											  DriverItemHandlerFunction func)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	return err;
+}
+
+ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamType type,
+												DriverItemHandlerFunction getHandler,
+												DriverItemHandlerFunction setHandler)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	return err;
+}
+
+ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name)
 {
 	ErrorCode err = ErrorNotImplemented;
 	
@@ -86,6 +104,20 @@ ErrorCode driverItemAdd(DriverItem root, DriverItem child)
 	return err;
 }
 
+ErrorCode driverParamCreate(DriverParam *param, String name, DriverParamType type)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	return err;
+}
+
+ErrorCode driverParamDestroy(DriverParam *param)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	return err;
+}
+
 ErrorCode driverCreate(Driver *driver)
 {
 	ErrorCode err = ErrorNoError;
@@ -110,23 +142,46 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
 	ErrorCode err = ErrorNoError;
 	ObjectSymbol symbol;
 	Driver drv = (Driver)malloc(sizeof( struct _Driver ) );
+	Task task;
 
 	if(driver)
 	{
 		drv->rootItem = NULL;
+		drv->init = NULL;
+		drv->final = NULL;
 
 		if(object)
 		{
 			if(objectParserGetExportByName(object, "driverInit", &symbol) == ErrorNoError)
 			{
-				/**
-				 * TODO: execute symbol
-				 * driverInit(drv);
-				 */
-				if(objectParserGetExportByName(object, "driverFinal", &symbol) == ErrorNoError)
-				{
-					/** TODO: store finalize function? */
-				}
+				drv->init = (Pointer)((PointerType)object->base + 
+											 (PointerType)symbol->section->offset + 
+											 (PointerType)symbol->symbolLocation);
+			}
+			
+			if(objectParserGetExportByName(object, "driverFinal", &symbol) == ErrorNoError)
+			{
+				drv->final = (Pointer)((PointerType)object->base + 
+											  (PointerType)symbol->section->offset + 
+											  (PointerType)symbol->symbolLocation);
+			}
+			
+			if(drv->init && drv->final)
+			{
+				/* all's good, create the task for this driver */
+				printf("___creating task for driver %x\n", drv);
+				taskCreate(&task,
+							  NULL,
+							  "driverTask",
+							  _driverCommonEntry,
+							  drv,
+							  TaskTypeOS,	/** TODO: move to user space! */
+							  4096,
+							  128);
+			}
+			else
+			{
+				err = ErrorBadParam;
 			}
 		}
 		else
@@ -157,6 +212,15 @@ ErrorCode driverSetRoot(Driver drv, String loc, DriverItem root)
 	{
 		err = ErrorBadObject;
 	}
+	
+	return err;
+}
+
+ErrorCode driverSetMetaData(Driver driver, String key, String value)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	// TODO: use hashtable to store meta data about driver
 	
 	return err;
 }
@@ -204,7 +268,7 @@ ErrorCode driverDestroy(Driver *driver)
 
 ErrorCode driverManagerInit(void)
 {
-	DriverItemCreateNamespace(&driverRoot, "driver");
+	driverItemCreateNamespace(&driverRoot, "driver");
 	//listCreate(&driverRoot);
 	listCreate(&driverCollection);
 
@@ -387,7 +451,7 @@ ErrorCode driverContextDestroy(DriverContext *dc)
 	return ErrorNotSupported;
 }
 
-static ErrorCode _driverEntryPointer(void *arg)
+static ErrorCode _driverCommonEntry(void *arg)
 {
 	ErrorCode err = ErrorNoError;
 	
@@ -403,36 +467,51 @@ static ErrorCode _driverEntryPointer(void *arg)
 	uint32 code;
 	Task task;
 	
-	taskGetCurrent(&task);
+	printf("In driverCommonEntry, driver is %x\n", drv);
 	
-	/* call the init function */
-	taskGetMessageQueue(task, &queue);
-	do
+	taskGetCurrent(&task);
+	drv->task = task;
+	
+	printf("DriverInit: %x\n", drv->init);
+	if(drv->init(drv) == ErrorNoError)
 	{
-		messageQueueReceive(queue, TimeoutInfinite, &message);
-		
-		messageGetCode(message, &code);
-		switch(code)
+		printf("___back from init\n");
+		/* call the init function */
+		taskGetMessageQueue(task, &queue);
+		do
 		{
-			case 0/*get*/:
-				messageGetArgument(message, 1, (Pointer*)&function);
-				messageGetArgument(message, 2, (Pointer*)&drvItem);
-				messageGetArgumentList(message, &list, &numArgs);
-				
-				returnVar = function(drv, &list[2]);
-				
-				/*
-				 * construct a response message
-				 * messageResponse(message, response);
-				 */
-				break;
-			case 1/*quit*/:
-				running = False;
-				break;
-		}
-		messageDestroy(message);
-		
-	} while(running);
+			messageQueueReceive(queue, TimeoutInfinite, &message);
+			
+			messageGetCode(message, &code);
+			switch(code)
+			{
+				case 0/*get*/:
+					messageGetArgument(message, 1, (Pointer*)&function);
+					messageGetArgument(message, 2, (Pointer*)&drvItem);
+					messageGetArgumentList(message, &list, &numArgs);
+					
+					returnVar = function(drv, &list[2]);
+					
+					/*
+					* construct a response message
+					* messageResponse(message, response);
+					*/
+					break;
+				case 1/*quit*/:
+					running = False;
+					break;
+			}
+			messageDestroy(message);
+			
+		} while(running);
+	
+		printf("DriverFinal: %x\n", drv->final);
+		drv->final(drv);
+	}
+	else
+	{
+		err = ErrorNotFound; // TODO: real error code!
+	}
 	
 	return err;
 }

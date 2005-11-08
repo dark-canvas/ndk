@@ -395,6 +395,7 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 	for(i = 0; i < multibootInfo->mods_count; i++)
 	{
 		Object obj;
+		Driver drv;
 
 		//obj.mem = (char *)mod[i].mod_start;
 		//obj.end = (char *)mod[i].mod_end;
@@ -406,12 +407,26 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 		{
 			objectLink(objectKernel, obj);
 			objectDump(obj);
+			
+			/* perhaps this is a driver object? */
+			ec = driverCreateFromObject(&drv, obj);
+			if(ec == ErrorNoError)
+			{
+				/* cool, we've got a driver, add it to the manager */
+				printf("___got a driver\n");
+				driverManagerAdd(drv);
+			}
+			else
+			{
+				printf("___no driver\n");
+			}
 			//printf("___mod %d %d\n", mod[i].mod_start, mod[i].mod_end);
 		}
 	}
 
 	printf("splash screen is %x\n", splashScreen);
 
+	/*
 	taskCreate(&splashTask,
 				  NULL,
 				  "splashscreen",
@@ -420,6 +435,7 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 				  TaskTypeOS,
 				  4096, // stack size
 				  128); // priority
+	*/
 
 	// fake initialization
 	for(i = 0; i <= 100; i+=10)
