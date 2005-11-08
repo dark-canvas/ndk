@@ -15,6 +15,10 @@
 */
 
 #include "task.h"
+#include "gdt.h"
+#include "idt.h"
+#include "pager.h"
+#include "descgate.h"
 #include <malloc.h>
 #include <pmode.h>
 #include <timer.h>

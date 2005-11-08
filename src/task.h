@@ -20,11 +20,7 @@
 // TODO: all this crap has to be made portable... move to task.c in arch!!!
 
 #include "ndk.h"
-#include "gdt.h"
-#include "idt.h"
-#include "pager.h"
 #include "array.h"
-#include "descgate.h"
 #include <errorCodes.h>
 #include <types.h>
 #include <messageQueue.h>
