@@ -7,11 +7,11 @@
  */
 
 /**
- * @defgroup pager pager.h: Intel pager functions
- * @ingroup i386
- *
+* @defgroup pager pager.h: Intel pager functions
+* @ingroup i386
+*
  * Contains functions for working with the pager
- */
+*/
 /** @{ */
 
 #ifndef __ndk_pager_h__
@@ -48,11 +48,11 @@
 
 typedef struct {
   long pageTable[1024];
-} PageDirectory __attribute__ ((packed));
+}  __attribute__ ((packed)) PageDirectory;
 
 typedef struct {
   long pageAddr[1024];
-} PageTable __attribute__ ((packed));
+} __attribute__ ((packed)) PageTable;
 
 typedef void* PhysicalAddress;
 typedef void* LinearAddress;
