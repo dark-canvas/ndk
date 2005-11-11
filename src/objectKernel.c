@@ -60,6 +60,12 @@ static const SymbolMapping symExports[] =
 	addExport(driverSetRoot),
 	addExport(driverSetMetaData),
 	addExport(driverGetQueue),
+	addExport(driverReserveIrq),
+	addExport(driverReservePort),
+	addExport(driverReserveMemory),
+	addExport(driverReserveIrqRange),
+	addExport(driverReservePortRange),
+	addExport(driverReserveMemoryRange),
 			
 	addExport(printf),
 	addExport(inportb),

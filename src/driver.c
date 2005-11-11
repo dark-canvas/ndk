@@ -36,7 +36,39 @@ ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamTy
 											  uint32 numParams, DriverParam params[],
 											  DriverItemHandlerFunction func)
 {
-	ErrorCode err = ErrorNotImplemented;
+	ErrorCode err = ErrorNoError;
+	DriverItem item;
+	 
+	if(dItem)
+	{
+		item = malloc(sizeof(struct _DriverItem));
+	
+		if(item)
+		{
+			/* TODO: copy */
+			item->name = name;
+			item->numParams = numParams;
+			item->params = params;
+			item->returnType = returnType;
+			
+			item->getHandlerFunc = NULL;
+			item->setHandlerFunc = NULL;
+			item->handlerFunc = func;
+			
+			listCreate(&item->subItems);
+			listIteratorCreate(&item->subItemsIterator, item->subItems);
+			
+			*dItem = item;
+		}
+		else
+		{
+			err = ErrorOutOfMemory;
+		}
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
 	
 	return err;
 }
@@ -45,39 +77,79 @@ ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamT
 												DriverItemHandlerFunction getHandler,
 												DriverItemHandlerFunction setHandler)
 {
-	ErrorCode err = ErrorNotImplemented;
+	ErrorCode err = ErrorNoError;
+	DriverItem item;
+	 
+	if(dItem)
+	{
+		item = malloc(sizeof(struct _DriverItem));
+	
+		if(item)
+		{
+			/* TODO: copy */
+			item->name = name;
+			item->numParams = 0;
+			item->params = NULL;
+			item->returnType = type;
+			
+			item->handlerFunc = NULL;
+			item->getHandlerFunc = getHandler;
+			item->setHandlerFunc = setHandler;
+			
+			listCreate(&item->subItems);
+			listIteratorCreate(&item->subItemsIterator, item->subItems);
+			
+			*dItem = item;
+		}
+		else
+		{
+			err = ErrorOutOfMemory;
+		}
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
 	
 	return err;
 }
 
 ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name)
 {
-	ErrorCode err = ErrorNotImplemented;
-	
-	return err;
-}
-
-ErrorCode driverItemCreate(DriverItem *dItem, String name, uint32 numParams,
-                           DriverParam *params, DriverItemQueryFunction func)
-{
-	DriverItem di = (DriverItem)malloc(sizeof( struct _DriverItem ) );
 	ErrorCode err = ErrorNoError;
-
-	if(di)
+	DriverItem item;
+	 
+	if(dItem)
 	{
-		di->name = name;
-		di->numParams = numParams;
-		di->params = params;
-		listCreate(&di->subItems);
-		listIteratorCreate(&di->subItemsIterator, di->subItems);
-		di->func = func;
+		item = malloc(sizeof(struct _DriverItem));
+	
+		if(item)
+		{
+			/* TODO: copy */
+			item->name = name;
+			item->numParams = 0;
+			item->params = NULL;
+			item->returnType = DriverParamVoid;
+			
+			item->handlerFunc = NULL;
+			item->getHandlerFunc = NULL;
+			item->setHandlerFunc = NULL;
+			
+			listCreate(&item->subItems);
+			listIteratorCreate(&item->subItemsIterator, item->subItems);
+			
+			*dItem = item;
+		}
+		else
+		{
+			err = ErrorOutOfMemory;
+		}
 	}
 	else
 	{
-		err = ErrorOutOfMemory;
+		err = ErrorBadObject;
 	}
-
-	*dItem = di;
+	
 	return err;
 }
 
@@ -104,16 +176,49 @@ ErrorCode driverItemAdd(DriverItem root, DriverItem child)
 	return err;
 }
 
-ErrorCode driverParamCreate(DriverParam *param, String name, DriverParamType type)
+ErrorCode driverParamCreate(DriverParam *dParam, String name, DriverParamType type)
 {
-	ErrorCode err = ErrorNotImplemented;
+	ErrorCode err = ErrorNoError;
+	DriverParam param;
+	
+	if(param)
+	{
+		param = (DriverParam)malloc(sizeof( struct _DriverParam ));
+		
+		if(param)
+		{
+			/** TODO: copy, not set */
+			param->name = name;
+			param->type = type;
+			
+			*dParam = param;
+		}
+		else
+		{
+			err = ErrorOutOfMemory;
+		}
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
 	
 	return err;
 }
 
 ErrorCode driverParamDestroy(DriverParam *param)
 {
-	ErrorCode err = ErrorNotImplemented;
+	ErrorCode err = ErrorNoError;
+	
+	if(param)
+	{
+		free(*param);
+		*param = NULL;
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
 	
 	return err;
 }
@@ -245,6 +350,61 @@ ErrorCode driverGetQueue(Driver drv, MessageQueue *queue)
 	{
 		err = ErrorBadObject;
 	}
+	
+	return err;
+}
+
+
+ErrorCode driverReserveIrq(Driver drv, uint32 irq)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	printf("reserving irq %d\n", irq);
+	
+	return err;
+}
+
+ErrorCode driverReservePort(Driver drv, uint32 port)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	printf("reserving port %d\n", port);
+	
+	return err;
+}
+
+ErrorCode driverReserveMemory(Driver drv, uint32 page)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	printf("reserving memory page %d\n", page);
+	
+	return err;
+}
+
+ErrorCode driverReserveIrqRange(Driver drv, uint32 lowest, uint32 highest)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	printf("reserving irq range %d to %d\n", lowest, highest);
+	
+	return err;
+}
+
+ErrorCode driverReservePortRange(Driver drv, uint32 lowest, uint32 highest)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	printf("reserving port range %d to %d\n", lowest, highest);
+
+	return err;
+}
+
+ErrorCode driverReserveMemoryRange(Driver drv, uint32 lowest, uint32 highest)
+{
+	ErrorCode err = ErrorNotImplemented;
+	
+	printf("reserving memory range %d to %d\n", lowest, highest);
 	
 	return err;
 }

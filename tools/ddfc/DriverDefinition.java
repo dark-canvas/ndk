@@ -206,6 +206,8 @@ public class DriverDefinition
 		text.append("\t\tparamPointer = &params[0];\n");
 		writeDriverItems(text, root, 0);
 		
+		text.append("\t\tif(!err) err = DriverSetRoot(drv, driverRoot);\n");
+		
 		text.append("\t}\n");
 		text.append("\treturn err;\n");
 		text.append("}\n\n");
@@ -288,12 +290,12 @@ public class DriverDefinition
 				text.append("\t\tif(!err) err = ");
 				if(ig.isRange())
 				{
-					text.append("driverReserve" + capitalizedResource(resource) + "Range(" + 
+					text.append("driverReserve" + capitalizedResource(resource) + "Range(drv," + 
 							ig.getLow() + ", " + ig.getHigh() + ");\n");
 				}
 				else
 				{
-					text.append("driverReserve" + capitalizedResource(resource) + "(" + 
+					text.append("driverReserve" + capitalizedResource(resource) + "(drv," + 
 							ig.getLow() + ");\n");
 				}
 			}

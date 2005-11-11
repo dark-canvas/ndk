@@ -40,7 +40,7 @@
 typedef struct _DriverItem *DriverItem;
 typedef struct _Driver *Driver;
 
-typedef DriverItem (*DriverItemQueryFunction)(Driver driver, void **retVal, uint32 numParams, ...);
+//typedef DriverItem (*DriverItemQueryFunction)(Driver driver, void **retVal, uint32 numParams, ...);
 
 typedef ErrorCode (*DriverInitFunction)(Driver drv);
 typedef ErrorCode (*DriverFinalFunction)(Driver drv);
@@ -78,6 +78,8 @@ typedef struct _DriverParam
 	String name;
 } *DriverParam;
 
+typedef DriverVariable (*DriverItemHandlerFunction)(Driver driver, DriverVariable vars[]);
+
 struct _DriverItem
 {
 	uint8 *name;
@@ -85,7 +87,12 @@ struct _DriverItem
 	DriverParam *params;
 	List subItems;
 	ListIterator subItemsIterator;
-	DriverItemQueryFunction func;
+	DriverParamType returnType;
+	//DriverItemQueryFunction func;
+	// TODO: union halder and get? (or set?  can set be NULL?)
+	DriverItemHandlerFunction handlerFunc;
+	DriverItemHandlerFunction getHandlerFunc;
+	DriverItemHandlerFunction setHandlerFunc;
 };
 
 struct _Driver
@@ -104,8 +111,6 @@ typedef struct _DriverContext
 	DriverItem location;
 	Pointer contextInfo;
 } *DriverContext;
-
-typedef DriverVariable (*DriverItemHandlerFunction)(Driver driver, DriverVariable vars[]);
 
 /** TODO: move to driverItem.[h,c] */
 ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType, 
@@ -126,6 +131,12 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object);
 ErrorCode driverSetRoot(Driver driver, String loc, DriverItem root);
 ErrorCode driverSetMetaData(Driver driver, String key, String value);
 ErrorCode driverGetQueue(Driver driver, MessageQueue *queue);
+ErrorCode driverReserveIrq(Driver drv, uint32 irq);
+ErrorCode driverReservePort(Driver drv, uint32 port);
+ErrorCode driverReserveMemory(Driver drv, uint32 port);
+ErrorCode driverReserveIrqRange(Driver drv, uint32 lowest, uint32 highest);
+ErrorCode driverReservePortRange(Driver drv, uint32 lowest, uint32 highest);
+ErrorCode driverReserveMemoryRange(Driver drv, uint32 lowest, uint32 highest);
 ErrorCode driverDestroy(Driver *driver);
 
 /** TODO: move to driverManager.[c,h] */
