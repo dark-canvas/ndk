@@ -94,7 +94,8 @@ void stackTest2(void)
 	systemAssert(__LINE__, __FILE__);
 }
 
-void ndkStart(unsigned long magic, unsigned long addr) {
+void ndkStart(unsigned long magic, unsigned long addr)
+{
   /* div by zero test! */
   void (*rZeroFunction)(void*);
   void (*rZeroSetProgress)(long);
@@ -119,217 +120,25 @@ void ndkStart(unsigned long magic, unsigned long addr) {
   Timer testTimer;
   Mutex testMutex;
   MessageQueue splashQueue;
+  DriverContext drvCtx;
   module_t *mod;	// multiboot module structure
-
-  //stop: goto stop;
 
   /* for the time being, I'll keep this here */
   //mb_main(magic, addr);
 
   // soon enough, all the architecture dependant stuff will be in the
   // archetectureInit() function... there's x86 stuff all over the place right now!!!
-  if(architectureInit(magic, addr) != ErrorNoError) {
+  if(architectureInit(magic, addr) != ErrorNoError)
+  {
     // what to do here?  No console IO yet... need a method of telling user of an error that
     // doesn't rely on initialization...
   }
 
   driverManagerInit();
 
-  /*
-  printf("Allocating a physical page!\n");
-  physAddr = (long)memoryAllocUnmappedPage();
-  printf("physical address: 0x%8x\n", physAddr);
-  physAddr = (long)memoryAllocUnmappedPage();
-  printf("physical address: 0x%8x\n", physAddr);
-  physAddr = (long)memoryAllocUnmappedPage();
-  printf("physical address: 0x%8x\n", physAddr);
-  physAddr = (long)memoryAllocUnmappedPage();
-  printf("physical address: 0x%8x\n", physAddr);
-  memoryStackSpecs(&appStack);
-  */
-
-  // allocate 5 pages
-  /*
-  for(i = 0; i < 5; i++) {
-    linearAddr = (long)memoryAllocPage();
-    //linearAddr = 0x80000000;
-    printf("linear addr: 0x%8x\n", linearAddr);
-
-    physAddr = (long)pagerLinToPhys((void *)(linearAddr + 4));
-    printf("from pagerLinToPhys: 0x%8x\n", physAddr);
-  }
-  */
-
-  //printf("Writting to page!\n");
-  //*(long *)linearAddr = 0xffffff;
-
-  //printf("Allocating another page!\n");
-  //linearAddr = (long)memoryAllocPage();
-  //printf("linear addr: 0x%8x\n", linearAddr);
-
-  //stackDisplay(&appStack.used);
-
-  //printf("Deallocating first page!\n");
-  //memoryFreePage((void *)0x80000000);
-  //memoryFreePage(linearAddr);
-
-  //stackDisplay(&appStack.used);
-
-  // will cause a page fault :)
-  //printf("Trying to write to page again!\n");
-  //*(long *)linearAddr = 0xffffffff;
-
-  /*
-  printf("Allocating another page!\n");
-  linearAddr = (long)memoryAllocPage();
-  printf("linear addr:   0x%8x\n", linearAddr);
-  physAddr = (long)pagerLinToPhys((void *)linearAddr);
-  printf("physical addr: 0x%8x\n", physAddr);
-  */
-
-  //memoryFreePage(0x80000000);
-
-  /*
-  for(i = 0; i < 4095; i++)
-    printf("0x%x ", pages[i]);
-  */
-
-  //linearAddr = memoryAllocatePages(1);
-  //printf("Newly allocate space: 0x%8x\n", linearAddr);
-  //printf("bssCheck: 0x%x\n", &bssCheck);
-
-  // enable alignment flag for kernel
-  /*
-  asm(
-    "pushf\n"
-    "pop %eax\n"
-    "or $262144, %eax\n"
-//  IOPL 3
-//    "or $0x3000, %eax\n"
-    "push %eax\n"
-    "popf\n"
-  );
-  */
-
-  //printf("main: %x\n", rZeroImports[0].symbolLocation);
-  //printf("splashScreen: %x\n", rZeroImports[4].symbolLocation);
-  //printf("rZero...\n");
   // NOTE: these are hardcoded, and should be changed!!!
   rZeroFunction = (void (*)(void*))rZeroImports[4].symbolLocation;
   rZeroSetProgress = (void (*)(long))rZeroImports[3].symbolLocation;
-
-  //x = x / y;
-  /*
-  c = 0;
-  for(i = 0; i < 0x11; i++) {
-    eip  = rmIDT[i*2];
-    cs = rmIDT[i*2+1];
-    printf("%x, %x:%x\n", i, (long)(cs & 0x0000ffff), (long)(eip & 0x0000ffff));
-  }
-  */
-  //printf("0x%x\n", vm86IntHandler);
-  //printf("0x%x\n", &iretInstruction);
-  //vm86Test();
-  //rZeroFunction();
-  //for(;;) {
-  //printf("%d\n", timerGetTicks());
-  //}
-
-  /* Exception handler tests... :)
-  //x = x / y;
-
-  // test
-  createDescriptor(&GDT, 4, 0x0, 0xffffff, D_NOT_PRESENT);
-  asm(
-    "mov $0x11111111, %eax\n"
-    "mov $0x22222222, %ebx\n"
-    "mov $0x33333333, %ecx\n"
-    "mov $0x44444444, %edx\n"
-    "mov $0x12345678, %esi\n"
-    "mov $0x87654321, %edi\n"
-    "ljmp $0x28, $0x87654321");
-  */
-
-  //taskFillTSS(&tss[0], 0, 0);
-  /*
-  tss[0].ldtr = 0;
-  tss[0].fs = tss[0].gs = 0;
-  tss[0].ds = tss[0].es = SEL_P0_DATA;
-  tss[0].ss = SEL_P0_STACK;
-  tss[0].cs = SEL_P0_CODE;
-  tss[0].eflags = 0x202L | 1 << 18;  // IOPL0, STI, Alignment Check
-  tss[0].esp = 0;
-  tss[0].eip = 0;
-  tss[0].cr3 = getCR3();
-  taskCreate(&task[0], &tss[0]);
-  //printf("Task Main: 0x%x\n", task[0].selector);
-
-  //printf("CR3: 0x%x\n", getCR3());
-
-  //printf("Loading TR\n");
-  loadTaskReg(task[0].selector);
-  */
-
-  /*
-  taskFillTSS(&tss[3], (long)temp,
-              (long)p0_stack[3] + TASK_STACK_SIZE,
-	      (long)p3_stack[3] + TASK_STACK_SIZE);
-  tss->eflags = 0x202L | 1 << 18;  // PL0, STI, Alignment Check
-  tss[3].ds = tss[3].es = SEL_P0_DATA | 3;
-  tss[3].ss = SEL_P0_STACK | 3;
-  tss[3].cs = SEL_P0_CODE | 3;
-
-  //taskCreate(&taskGateTask, &tssGateTask);
-  taskCreateSelector(&task[3]);
-  createGate(&IDT, 128, 0, task[3].selector/8, D_TASK);
-  */
-
-  //printf("Creating task #1\n");
-  //taskFillTSS(&tss[1], (long)jobOne, (long)p0_stack[1] + TASK_STACK_SIZE,
-  //                                   (long)p3_stack[1] + TASK_STACK_SIZE);
-  //taskCreate(&task[1], &tss[1]);
-
-  //printf("Malloc test\n");
-  //printf("Got address: 0x%x\n", (long)malloc(10));
-
-  //taskNew((void *)jobOne, NULL, 0);
-  //printf("Task 1: 0x%x\n", task[1].selector);
-
-
-  //printf("Creating task #2\n");
-  //taskFillTSS(&tss[2], (long)jobTwo, (long)p0_stack[2] + TASK_STACK_SIZE,
-  //                                   (long)p3_stack[2] + TASK_STACK_SIZE);
-  //taskCreate(&task[2], &tss[2]);
-
-  //printf("Task 2: 0x%x\n", task[2].selector);
-
-  // make a call gate
-  //printf("Creating task gate\n");
-  /*
-  taskFillTSS(&tss[3], (long)temp, (long)p0_stack[3] + TASK_STACK_SIZE,
-                                     (long)p3_stack[3] + TASK_STACK_SIZE);
-  //taskCreate(&task[3], &tss[3]);
-  taskCreateTaskGate(&task[3], &tss[3]);
-  */
-  //rZeroSetProgress(128);
-
-  /*
-  printf("0x%8x\n", rZeroSetProgress);
-  asm volatile (
-    "pushl $128\n"
-    "call *%%eax\n"
-    "popl %%eax\n"
-    :
-    : "a" (rZeroSetProgress)
-  );
-  */
-
-  //rZeroSetProgress(128);
-  //timerDelay(5000);
-  //rZeroFunction();
-  //taskNew((void *)*rZeroFunction, NULL, /*TASK_P0*/1);
-
-  //rZeroFunction((void*)0x11223344);
 
   mutexCreate(&testMutex, MutexTypeRecursive | MutexTypeFIFO);
   printf("Creating mutex %x\n", testMutex);
@@ -349,37 +158,6 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 				 255); // lowest priority
 
 	printf("Message queue is %x\n", splashQueue);
-
-	/*
-	taskCreate(&splashTask,
-				  NULL,
-				  "splashscreen",
-				  *rZeroFunction,
-				  (void*)splashQueue, //0x11223344,
-				  TaskTypeOS,
-				  4096, // stack size
-				  128); // priority
-	*/
-
-
-	/*
-	// task waits to unlock mutex
-	printf("Delay for 4s\n");
-	timerDelay(4000);
-	printf("Done delay\n");
-	mutexUnlock(testMutex);
-	*/
-
-	//messageQueueDestroy(&splashQueue);
-
-	/*
-	timerDelay(2000);
-	*/
-
-
-  //printf("load thingy 3\n");
-  //timerDelay(5000);
-
 
 	printf("init parsers\n");
 	objectParsersInit();
@@ -438,57 +216,28 @@ void ndkStart(unsigned long magic, unsigned long addr) {
 	*/
 
 	// fake initialization
+	/*
 	for(i = 0; i <= 100; i+=10)
 	{
 		timerDelay(1000);
 		//printf("Sending message to queue of %d\n", i);
 		messageQueueSend(splashQueue, (Pointer)i);
 	}
-
+	
 	if(testsInit() == ErrorNotAvailable)
 	{
 		printf("Testing N/A\n");
 	}
 	else printf("Testing available\n");
 	testsStart();
-
-  //stackTraceTest();
-
-  // pause this thread for 5s
-  //timerDelay(5000);
-
-
-  /* timer test */
-  /*
-	timerCreate(&testTimer, 5000, testTimerFunc, NULL);
-	printf("Got timer %x\n", testTimer);
-	timerSetRepeat(testTimer, True);
-	printf("Start timer\n");
-	timerStart(testTimer);
 	*/
 
-  /*
-  printf("Video loop\n");
-
-  printf("Malloc test\n");
-  printf("Got address: 0x%x\n", (long)malloc(10));
-
-  printf("Malloc test\n");
-  printf("Got address: 0x%x\n", (long)malloc(10));
-
-  memoryGetKernelBase(&kbase);
-  memoryGetKernelSize(&ksize);
-  memoryGetModulesBase(&mbase);
-  memoryGetModulesSize(&msize);
-  printf("kernel base 0x%x size %d\n", (long)kbase, (long)ksize);
-  printf("moduels base 0x%x size %d\n", (long)mbase, (long)msize);
-  */
-
-  //loopFour:
-    //VIDINC (*videoFour)++;
-    //asm("int $0x0\n");
-    //rZeroSetProgress(progress++);
-  //  goto loopFour;
+	printf("DriverManager tree is:\n");
+	driverManagerShowTree();
+	
+	driverContextCreate(&drvCtx, "driver.serial(0)");
+	driverContextExecute(drvCtx, "get()");
+	
   while(1)
   {
     asm("stop: \n hlt \n jmp stop\n");

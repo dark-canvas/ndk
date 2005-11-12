@@ -12,7 +12,9 @@
 typedef enum _DriverEvent
 {
 	DriverEventBase		= 0,	/* this event is private, it can start anywhere */
-	DriverEventExecuteHandler,
+	DriverEventExecuteFunction,
+	DriverEventQueryParameter,
+	DriverEventSetParameter,
 	DriverEventHandlerResponse,
 	DriverEventQuit
 } DriverEvent;
@@ -28,9 +30,9 @@ static struct _DriverContext rootContext;	// needed?
 static ErrorCode _driverManagerAdd(List children, DriverItem item);
 static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *end);
 static ErrorCode _driverManagerFindOrAdd(String loc, uint32 len, DriverItem from, DriverItem *end);
-static Boolean _driverManagerListComparator(Pointer key, Pointer data);
 static ErrorCode _driverManagerShowTree(DriverItem item, uint32 level);
 static ErrorCode _driverCommonEntry(void *arg);
+static Boolean _driverManagerListComparator(Pointer key, Pointer data);
 
 ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType, 
 											  uint32 numParams, DriverParam params[],
@@ -70,6 +72,7 @@ ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamTy
 		err = ErrorBadObject;
 	}
 	
+	//printf("driverItemCreateFunction %x\n", err);	
 	return err;
 }
 
@@ -111,6 +114,7 @@ ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamT
 		err = ErrorBadObject;
 	}
 	
+	//printf("driverItemCreateParameter %x\n", err);
 	return err;
 }
 
@@ -150,6 +154,7 @@ ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name)
 		err = ErrorBadObject;
 	}
 	
+	printf("driverItemCreateNamespace %x\n", err);
 	return err;
 }
 
@@ -157,10 +162,12 @@ ErrorCode driverItemAdd(DriverItem root, DriverItem child)
 {
 	ErrorCode err = ErrorNoError;
 
+	printf("driverItemAdd %x %x\n", root, child);
 	if(root)
 	{
 		if(child)
 		{
+			printf("___adding %s\n", child->name);
 			listAddFront(root->subItems, child);
 		}
 		else
@@ -173,6 +180,7 @@ ErrorCode driverItemAdd(DriverItem root, DriverItem child)
 		err = ErrorBadObject;
 	}
 
+	printf("driverItemAdd %x\n", err);
 	return err;
 }
 
@@ -181,7 +189,9 @@ ErrorCode driverParamCreate(DriverParam *dParam, String name, DriverParamType ty
 	ErrorCode err = ErrorNoError;
 	DriverParam param;
 	
-	if(param)
+	//printf("creating param %s\n", name);
+	
+	if(dParam)
 	{
 		param = (DriverParam)malloc(sizeof( struct _DriverParam ));
 		
@@ -203,6 +213,7 @@ ErrorCode driverParamCreate(DriverParam *dParam, String name, DriverParamType ty
 		err = ErrorBadObject;
 	}
 	
+	//printf("driverParamCreate %x\n", err);
 	return err;
 }
 
@@ -232,6 +243,8 @@ ErrorCode driverCreate(Driver *driver)
 	{
 		drv->rootItem = NULL;
 		drv->baseLoc = NULL;
+		drv->init = NULL;
+		drv->final = NULL;
 	}
 	else
 	{
@@ -246,14 +259,13 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
 {
 	ErrorCode err = ErrorNoError;
 	ObjectSymbol symbol;
-	Driver drv = (Driver)malloc(sizeof( struct _Driver ) );
+	Driver drv;
 	Task task;
 
 	if(driver)
 	{
-		drv->rootItem = NULL;
-		drv->init = NULL;
-		drv->final = NULL;
+		driverCreate(driver);
+		drv = *driver;
 
 		if(object)
 		{
@@ -307,6 +319,7 @@ ErrorCode driverSetRoot(Driver drv, String loc, DriverItem root)
 {
 	ErrorCode err = ErrorNoError;
 	
+	printf("___DriverSetRoot %x %x\n", drv, root);
 	if(drv)
 	{
 		drv->rootItem = root;
@@ -338,6 +351,7 @@ ErrorCode driverGetQueue(Driver drv, MessageQueue *queue)
 	{
 		if(drv->queue)
 		{
+			/* queue is set in _driverCommonEntry */
 			*queue = drv->queue;
 		}
 		else
@@ -357,7 +371,7 @@ ErrorCode driverGetQueue(Driver drv, MessageQueue *queue)
 
 ErrorCode driverReserveIrq(Driver drv, uint32 irq)
 {
-	ErrorCode err = ErrorNotImplemented;
+	ErrorCode err = ErrorNoError;
 	
 	printf("reserving irq %d\n", irq);
 	
@@ -366,7 +380,7 @@ ErrorCode driverReserveIrq(Driver drv, uint32 irq)
 
 ErrorCode driverReservePort(Driver drv, uint32 port)
 {
-	ErrorCode err = ErrorNotImplemented;
+	ErrorCode err = ErrorNoError;
 	
 	printf("reserving port %d\n", port);
 	
@@ -375,7 +389,7 @@ ErrorCode driverReservePort(Driver drv, uint32 port)
 
 ErrorCode driverReserveMemory(Driver drv, uint32 page)
 {
-	ErrorCode err = ErrorNotImplemented;
+	ErrorCode err = ErrorNoError;
 	
 	printf("reserving memory page %d\n", page);
 	
@@ -384,7 +398,7 @@ ErrorCode driverReserveMemory(Driver drv, uint32 page)
 
 ErrorCode driverReserveIrqRange(Driver drv, uint32 lowest, uint32 highest)
 {
-	ErrorCode err = ErrorNotImplemented;
+	ErrorCode err = ErrorNoError;
 	
 	printf("reserving irq range %d to %d\n", lowest, highest);
 	
@@ -393,7 +407,7 @@ ErrorCode driverReserveIrqRange(Driver drv, uint32 lowest, uint32 highest)
 
 ErrorCode driverReservePortRange(Driver drv, uint32 lowest, uint32 highest)
 {
-	ErrorCode err = ErrorNotImplemented;
+	ErrorCode err = ErrorNoError;
 	
 	printf("reserving port range %d to %d\n", lowest, highest);
 
@@ -402,7 +416,7 @@ ErrorCode driverReservePortRange(Driver drv, uint32 lowest, uint32 highest)
 
 ErrorCode driverReserveMemoryRange(Driver drv, uint32 lowest, uint32 highest)
 {
-	ErrorCode err = ErrorNotImplemented;
+	ErrorCode err = ErrorNoError;
 	
 	printf("reserving memory range %d to %d\n", lowest, highest);
 	
@@ -448,15 +462,19 @@ ErrorCode driverManagerAdd(Driver driver)
 	ErrorCode err = ErrorNoError;
 	DriverItem addTo;
 	uint32 size;
+	
+	printf("driverManagerAdd %x %x\n", driver, driver ? driver->rootItem : 0);
 
 	if(driver && driver->rootItem)
 	{
 		if(driver->baseLoc)
 		{
+			printf("***Ensuring %s\n", driver->baseLoc);
 			_driverManagerEnsure(driver->baseLoc, driverRoot, &addTo);
 		}
 		else
 		{
+			printf("***Adding directly to root\n");
 			addTo = driverRoot;
 		}
 		
@@ -498,13 +516,27 @@ static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *e
 	return err;
 }
 
-static ErrorCode _driverManagerFindOrAdd(String loc, uint32 len, DriverItem from, DriverItem *end)
+static ErrorCode _driverManagerFindOrAdd(String name, uint32 len, DriverItem from, DriverItem *end)
 {
 	ErrorCode err = ErrorNoError;
+	DriverItem match, namespace;
 	
 	/* loop through subItems until we find one coresponding to 'loc.'  If not found, 
 	 * add a new one
 	 */
+	
+	printf("___find or add %s\n", name);
+	// does this item already exist?
+	if(listFind(from->subItems, _driverManagerListComparator, name, (Pointer*)&match) == ErrorNoError)
+	{
+		*end = match;
+	}
+	else
+	{
+		driverItemCreateNamespace(namespace, name);
+		*end = namespace;
+	}
+	
 	
 	return err;
 }
@@ -645,7 +677,7 @@ static ErrorCode _driverCommonEntry(void *arg)
 			messageGetCode(message, &code);
 			switch(code)
 			{
-				case 0/*get*/:
+				case 0:
 					messageGetArgument(message, 1, (Pointer*)&function);
 					messageGetArgument(message, 2, (Pointer*)&drvItem);
 					messageGetArgumentList(message, &list, &numArgs);
@@ -653,11 +685,11 @@ static ErrorCode _driverCommonEntry(void *arg)
 					returnVar = function(drv, &list[2]);
 					
 					/*
-					* construct a response message
-					* messageResponse(message, response);
-					*/
+					 * construct a response message
+					 * messageResponse(message, response);
+					 */
 					break;
-				case 1/*quit*/:
+				case 1:
 					running = False;
 					break;
 			}
