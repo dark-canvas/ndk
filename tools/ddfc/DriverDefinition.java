@@ -177,21 +177,21 @@ public class DriverDefinition
 				      " * function call.  Instead, they're all allocated from this static \n" + 
 				      " * pool. \n" +
 				" */\n");
-		if(reuseStaticVars)
-		{
-			text.append("static DriverParam params[" + getMostParameters(root, 0) + "];\n");
-		}
-		else
-		{
-			text.append("static DriverParam params[" + countParameters(root) + "];\n");
-		}
-		text.append("static DriverParam *paramPointer;\n");
 		
 		text.append("\n");
 		text.append("ErrorCode driverInit(Driver drv)\n");
 		text.append("{\n");
 		text.append("\tErrorCode err = ErrorNoError;\n");
-		text.append("\tDriverItem driverItem, driverRoot, currentHub;\n\n");
+		text.append("\tDriverItem driverItem, driverRoot, currentHub;\n");
+		if(reuseStaticVars)
+		{
+			text.append("\tDriverParam params[" + getMostParameters(root, 0) + "];\n");
+		}
+		else
+		{
+			text.append("\tDriverParam params[" + countParameters(root) + "];\n");
+		}
+		text.append("\tDriverParam *paramPointer;\n\n");
 		
 		text.append("\terr = " + driverName + "Detect(drv);\n");
 		text.append("\tif(err == ErrorNoError)\n");
@@ -206,7 +206,7 @@ public class DriverDefinition
 		text.append("\t\tparamPointer = &params[0];\n");
 		writeDriverItems(text, root, 0);
 		
-		text.append("\t\tif(!err) err = DriverSetRoot(drv, driverRoot);\n");
+		text.append("\t\tif(!err) err = driverSetRoot(drv, namespace, driverRoot);\n");
 		
 		text.append("\t}\n");
 		text.append("\treturn err;\n");
