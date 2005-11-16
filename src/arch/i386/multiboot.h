@@ -9,11 +9,11 @@
  */
 
 /**
- * @defgroup multiboot multiboot.h: IDT functions
- * @ingroup i386
- *
+* @defgroup multiboot multiboot.h: IDT functions
+* @ingroup i386
+*
  * Contains code for multiboot/grub startup
- */
+*/
 /** @{ */
 
 #ifndef __ndk_multiboot_h__
@@ -83,7 +83,7 @@ typedef struct multiboot_header
   unsigned long load_end_addr;
   unsigned long bss_end_addr;
   unsigned long entry_addr;
-} multiboot_header_t __attribute__ ((packed));
+} __attribute__ ((packed)) multiboot_header_t;
 
 /* The symbol table for a.out. */
 typedef struct aout_symbol_table
@@ -92,7 +92,7 @@ typedef struct aout_symbol_table
   unsigned long strsize;
   unsigned long addr;
   unsigned long reserved;
-} aout_symbol_table_t __attribute__ ((packed));
+}  __attribute__ ((packed)) aout_symbol_table_t;
 
 /* The section header table for ELF. */
 typedef struct elf_section_header_table
@@ -101,7 +101,7 @@ typedef struct elf_section_header_table
   unsigned long size;
   unsigned long addr;
   unsigned long shndx;
-} elf_section_header_table_t __attribute__ ((packed));
+} __attribute__ ((packed)) elf_section_header_table_t;
 
 /* The Multiboot information. */
 typedef struct multiboot_info
@@ -120,7 +120,7 @@ typedef struct multiboot_info
   } u;
   unsigned long mmap_length;
   unsigned long mmap_addr;
-} multiboot_info_t __attribute__ ((packed));
+} __attribute__ ((packed)) multiboot_info_t;
 
 /* The module structure. */
 typedef struct module
@@ -129,7 +129,7 @@ typedef struct module
   unsigned long mod_end;
   unsigned long string;
   unsigned long reserved;
-} module_t __attribute__ ((packed));
+} __attribute__ ((packed)) module_t;
 
 /* The memory map. Be careful that the offset 0 is base_addr_low
    but no size. */
@@ -141,7 +141,7 @@ typedef struct memory_map
   unsigned long length_low;
   unsigned long length_high;
   unsigned long type;
-} memory_map_t __attribute__ ((packed));
+} __attribute__ ((packed)) memory_map_t;
 
 extern multiboot_info_t *multibootInfo;
 #endif /* ! ASM */

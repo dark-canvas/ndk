@@ -82,7 +82,7 @@ typedef DriverVariable (*DriverItemHandlerFunction)(Driver driver, DriverVariabl
 
 struct _DriverItem
 {
-	uint8 *name;
+	String name;
 	uint32 numParams;
 	DriverParam *params;
 	List subItems;

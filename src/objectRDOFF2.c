@@ -7,11 +7,11 @@
  */
 
 /**
- * @defgroup Object ObjectRDOFF2.h: RDOFF2 Object Parser
- * @ingroup core
- *
- * This file defines an object parser for the RDOFF2 object format
- */
+* @defgroup Object ObjectRDOFF2.h: RDOFF2 Object Parser
+* @ingroup core
+*
+* This file defines an object parser for the RDOFF2 object format
+*/
 /** @{ */
 
 #include "object.h"
@@ -75,7 +75,7 @@ static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
 
 	// skip past the signature
 	rdoff2->mem = buffer;
-	rdoff2->end = (char*) ((long)buffer + length);
+	rdoff2->end = (uint8*) ((long)buffer + length);
 	rdoff2->pos = 6;
 
 	// this length read doesn't work properly!
@@ -568,7 +568,7 @@ static void rdoff2Relocate(Object obj, ObjectRDOFF2 rdoff2)
  */
 static long volatile readLong(ObjectRDOFF2 rdoff2)
 {
-  char *start = &rdoff2->mem[rdoff2->pos];
+  uint8 *start = &rdoff2->mem[rdoff2->pos];
   long r = 0;
 
   /*
@@ -586,7 +586,7 @@ static long volatile readLong(ObjectRDOFF2 rdoff2)
 
 static short volatile readShort(ObjectRDOFF2 rdoff2)
 {
-  char *start = &rdoff2->mem[rdoff2->pos];
+  uint8 *start = &rdoff2->mem[rdoff2->pos];
   short r = 0;
 
   //r = (start[1] << 8) + *start;

@@ -110,6 +110,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
 
   long linearAddr;
   long physAddr;
+  void *temp;
 
   Pointer mbase, kbase;
   uint32 msize, ksize;
@@ -165,6 +166,8 @@ void ndkStart(unsigned long magic, unsigned long addr)
 	rdoff2_driverInit();
 
 	objectKernelInit();
+	
+	temp = splashScreen;
 
 	/* loop through all the modules, and parse/link them
 	 * into the kernel
@@ -201,10 +204,10 @@ void ndkStart(unsigned long magic, unsigned long addr)
 			//printf("___mod %d %d\n", mod[i].mod_start, mod[i].mod_end);
 		}
 	}
-
+	
 	printf("splash screen is %x\n", splashScreen);
+	printf("orig splash screen is -> %x\n", temp);
 
-	/*
 	taskCreate(&splashTask,
 				  NULL,
 				  "splashscreen",
@@ -213,10 +216,8 @@ void ndkStart(unsigned long magic, unsigned long addr)
 				  TaskTypeOS,
 				  4096, // stack size
 				  128); // priority
-	*/
 
 	// fake initialization
-	/*
 	for(i = 0; i <= 100; i+=10)
 	{
 		timerDelay(1000);
@@ -230,7 +231,6 @@ void ndkStart(unsigned long magic, unsigned long addr)
 	}
 	else printf("Testing available\n");
 	testsStart();
-	*/
 
 	printf("DriverManager tree is:\n");
 	driverManagerShowTree();
@@ -240,7 +240,8 @@ void ndkStart(unsigned long magic, unsigned long addr)
 	
   while(1)
   {
-    asm("stop: \n hlt \n jmp stop\n");
+	  printf("main task is finished\n");
+     asm("stop: \n hlt \n jmp stop\n");
   }
   return;
 }
@@ -252,7 +253,7 @@ void idleEntry(void *arg) {
 		// tight inner loops aren't good for idle threads... this
 		// should really do something... that's a TODO! :)
 		i++;
-		if((i % 10000) == 0) i/=2;//printf("idle %d\n", i);
+		if((i % 10000) == 0) /*i/=2;//*/printf("idle %d\n", i);
 		asm("hlt");
 	}
 }

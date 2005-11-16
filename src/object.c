@@ -20,7 +20,7 @@ ErrorCode objectParsersFinal(void)
 	listDestroy(&objectParsers);
 }
 
-ErrorCode objectParserAdd(char *formatName, ObjectParserCreateFunction create,
+ErrorCode objectParserAdd(String formatName, ObjectParserCreateFunction create,
                                             ObjectParserDestroyFunction destroy)
 {
 	ObjectParser parser = (ObjectParser)malloc(sizeof(struct _ObjectParser));
@@ -46,7 +46,7 @@ ErrorCode objectParserGetPrivateData(Object obj, void **privateData)
 	return ErrorNoError;
 }
 
-ErrorCode objectParserCreateSection(ObjectSection *objSection, uint8 *name, uint32 id, uint32 offset, uint32 length, uint32 alignment)
+ErrorCode objectParserCreateSection(ObjectSection *objSection, String name, uint32 id, uint32 offset, uint32 length, uint32 alignment)
 {
 	ObjectSection section = (ObjectSection)malloc(sizeof(struct _ObjectSection));
 
@@ -71,7 +71,7 @@ ErrorCode objectParserAddSection(Object obj, ObjectSection section)
 	return ErrorNoError;
 }
 
-ErrorCode objectParserGetSection(Object obj, uint8 *name, ObjectSection *section)
+ErrorCode objectParserGetSection(Object obj, String name, ObjectSection *section)
 {
 	ErrorCode err = ErrorNotFound;
 	ObjectSection asection;
@@ -111,7 +111,7 @@ ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection *secti
 	return err;
 }
 
-ErrorCode objectCreate(Object *obj, char *name, void *buffer, uint32 length)
+ErrorCode objectCreate(Object *obj, String name, void *buffer, uint32 length)
 {
 	ObjectParser objectParser;
 	Object object;
@@ -292,11 +292,18 @@ ErrorCode _objectLink(Object obj1, Object obj2)
 		if(import)
 		{
 			// symbol relocation
-			printf("  symbol relocation for %x\n", import);
-			objectParserGetExportByName(obj2, import->symbolName, &export);
-
-			relocation = (PointerType)export->symbolLocation;
-			relocation += ((PointerType)obj2->base + (PointerType)export->section->offset);
+			printf("  symbol relocation for %s\n", import->symbolName);
+			if(objectParserGetExportByName(obj2, import->symbolName, &export) == ErrorNoError)
+			{
+				relocation = (PointerType)export->symbolLocation;
+				relocation += ((PointerType)obj2->base + (PointerType)export->section->offset);
+				printf("  relocation = %x\n", relocation);
+			}
+			else
+			{
+				printf("  no matching symbol, continuing\n");
+				continue;
+			}
 		}
 		else
 		{
@@ -412,7 +419,7 @@ ErrorCode objectDump(Object obj)
 	*/
 }
 
-ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, uint8 *name, uint32 id, uint32 location)
+ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, String name, uint32 id, uint32 location)
 {
 	ObjectSymbol sym = (ObjectSymbol)malloc(sizeof(struct _ObjectSymbol));
 
@@ -478,7 +485,7 @@ ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol *symbol)
 	return ec;
 }
 
-ErrorCode objectParserGetImportByName(Object obj, char *name, ObjectSymbol *symbol)
+ErrorCode objectParserGetImportByName(Object obj, String name, ObjectSymbol *symbol)
 {
 	ErrorCode ec = ErrorNotFound;
 	ObjectSymbol sym;
@@ -499,7 +506,7 @@ ErrorCode objectParserGetImportByName(Object obj, char *name, ObjectSymbol *symb
 	return ec;
 }
 
-ErrorCode objectParserGetExportByName(Object obj, char *name, ObjectSymbol *symbol)
+ErrorCode objectParserGetExportByName(Object obj, String name, ObjectSymbol *symbol)
 {
 	ErrorCode ec = ErrorNotFound;
 	ObjectSymbol sym;

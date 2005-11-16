@@ -7,11 +7,11 @@
  */
 
 /**
- * @defgroup Queue queue.h: Abstract queue class
- * @ingroup core
- *
- * This file defines a interface for working with simple queues
- */
+* @defgroup Queue queue.h: Abstract queue class
+* @ingroup core
+*
+* This file defines a interface for working with simple queues
+*/
 /** @{ */
 
 /** \TODO: cleanup this header!  Divide it into Object and ObjectParser,
@@ -30,7 +30,7 @@ typedef struct _ObjectSection *ObjectSection;
 
 struct _Object
 {
-	const uint8 *name;
+	String name;
 	uint8 *base;
 	uint32 length;
 	ObjectParser parser;
@@ -47,7 +47,7 @@ struct _Object
 
 typedef struct _ObjectSymbol
 {
-	uint8 *symbolName;
+	String symbolName;
 	uint32 symbolId;
 	uint32 symbolLocation;
 	uint32 sectionNumber;
@@ -68,7 +68,7 @@ typedef struct _ObjectRelocation
 
 struct _ObjectSection
 {
-	uint8 *name;
+	String name;
 	uint32 id;
 	uint32 offset;
 	uint32 length;
@@ -83,7 +83,7 @@ typedef ErrorCode (*ObjectParserDestroyFunction)(Object obj);
 
 struct _ObjectParser
 {
-	const uint8 *name;
+	String name;
 	ObjectParserCreateFunction create;
 	ObjectParserDestroyFunction destroy;
 };
@@ -92,7 +92,7 @@ struct _ObjectParser
  * objectCreate() will take the C object code pointed to by 'buffer' and
  * gather all the appropriate information from it (symbols, sections, etc)
  */
-ErrorCode objectCreate(Object *obj, char *name, void *buffer, uint32 length);
+ErrorCode objectCreate(Object *obj, String name, void *buffer, uint32 length);
 ErrorCode objectCreateEmpty(Object *obj);
 ErrorCode objectDestroy(Object *obj);
 ErrorCode objectGetImportList(Object obj, List *imports);
@@ -105,16 +105,16 @@ ErrorCode objectDump(Object obj);
 
 ErrorCode objectParserInit(void);
 ErrorCode objectParserFinal(void);
-ErrorCode objectParserAdd(char *formatName, ObjectParserCreateFunction create,
+ErrorCode objectParserAdd(String formatName, ObjectParserCreateFunction create,
                                             ObjectParserDestroyFunction destroy);
 ErrorCode objectParserRemove(ObjectParser parser);
 
-ErrorCode objectParserCreateSection(ObjectSection *section, uint8 *name, uint32 id, uint32 offset, uint32 length, uint32 alignment);
+ErrorCode objectParserCreateSection(ObjectSection *section, String name, uint32 id, uint32 offset, uint32 length, uint32 alignment);
 ErrorCode objectParserAddSection(Object obj, ObjectSection section);
-ErrorCode objectParserGetSection(Object obj, uint8 *name, ObjectSection *section);
+ErrorCode objectParserGetSection(Object obj, String name, ObjectSection *section);
 ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection *section);
 
-ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, uint8 *name, uint32 id, uint32 location);
+ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, String name, uint32 id, uint32 location);
 //ErrorCode objectParsetSymbolSetSection(ObjectSymbol symbol, ObjectSection section);
 //ErrorCode objectParserAddSymbol(ObjectSection section, ObjectSymbol symbol);
 // above, or below...
@@ -124,8 +124,8 @@ ErrorCode objectParserAddExport(Object obj, ObjectSymbol export, ObjectSection s
 ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol *symbol);
 ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol *symbol);
 
-ErrorCode objectParserGetImportByName(Object obj, char *name, ObjectSymbol *symbol);
-ErrorCode objectParserGetExportByName(Object obj, char *name, ObjectSymbol *symbol);
+ErrorCode objectParserGetImportByName(Object obj, String name, ObjectSymbol *symbol);
+ErrorCode objectParserGetExportByName(Object obj, String name, ObjectSymbol *symbol);
 
 
 /**

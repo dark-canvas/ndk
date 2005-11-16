@@ -43,7 +43,7 @@ ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamTy
 	 
 	if(dItem)
 	{
-		item = malloc(sizeof(struct _DriverItem));
+		item = (DriverItem)malloc(sizeof(struct _DriverItem));
 	
 		if(item)
 		{
@@ -85,7 +85,7 @@ ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamT
 	 
 	if(dItem)
 	{
-		item = malloc(sizeof(struct _DriverItem));
+		item = (DriverItem)malloc(sizeof(struct _DriverItem));
 	
 		if(item)
 		{
@@ -125,7 +125,7 @@ ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name)
 	 
 	if(dItem)
 	{
-		item = malloc(sizeof(struct _DriverItem));
+		item = (DriverItem)malloc(sizeof(struct _DriverItem));
 	
 		if(item)
 		{
@@ -154,7 +154,7 @@ ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name)
 		err = ErrorBadObject;
 	}
 	
-	printf("driverItemCreateNamespace %x\n", err);
+	//printf("driverItemCreateNamespace %x\n", err);
 	return err;
 }
 
@@ -162,12 +162,12 @@ ErrorCode driverItemAdd(DriverItem root, DriverItem child)
 {
 	ErrorCode err = ErrorNoError;
 
-	printf("driverItemAdd %x %x\n", root, child);
+	//printf("driverItemAdd %x %x\n", root, child);
 	if(root)
 	{
 		if(child)
 		{
-			printf("___adding %s\n", child->name);
+			//printf("___adding %s\n", child->name);
 			listAddFront(root->subItems, child);
 		}
 		else
@@ -180,7 +180,7 @@ ErrorCode driverItemAdd(DriverItem root, DriverItem child)
 		err = ErrorBadObject;
 	}
 
-	printf("driverItemAdd %x\n", err);
+	//printf("driverItemAdd %x\n", err);
 	return err;
 }
 
@@ -293,8 +293,9 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
 							  _driverCommonEntry,
 							  drv,
 							  TaskTypeOS,	/** TODO: move to user space! */
-							  4096,
+							  4096*2,
 							  128);
+				printf("___got task %x\n", task);
 			}
 			else
 			{
@@ -319,7 +320,7 @@ ErrorCode driverSetRoot(Driver drv, String loc, DriverItem root)
 {
 	ErrorCode err = ErrorNoError;
 	
-	printf("___DriverSetRoot %x %x\n", drv, root);
+	//printf("___DriverSetRoot %x %x\n", drv, root);
 	if(drv)
 	{
 		drv->rootItem = root;
@@ -373,7 +374,7 @@ ErrorCode driverReserveIrq(Driver drv, uint32 irq)
 {
 	ErrorCode err = ErrorNoError;
 	
-	printf("reserving irq %d\n", irq);
+	//printf("reserving irq %d\n", irq);
 	
 	return err;
 }
@@ -382,7 +383,7 @@ ErrorCode driverReservePort(Driver drv, uint32 port)
 {
 	ErrorCode err = ErrorNoError;
 	
-	printf("reserving port %d\n", port);
+	//printf("reserving port %d\n", port);
 	
 	return err;
 }
@@ -391,7 +392,7 @@ ErrorCode driverReserveMemory(Driver drv, uint32 page)
 {
 	ErrorCode err = ErrorNoError;
 	
-	printf("reserving memory page %d\n", page);
+	//printf("reserving memory page %d\n", page);
 	
 	return err;
 }
@@ -400,7 +401,7 @@ ErrorCode driverReserveIrqRange(Driver drv, uint32 lowest, uint32 highest)
 {
 	ErrorCode err = ErrorNoError;
 	
-	printf("reserving irq range %d to %d\n", lowest, highest);
+	//printf("reserving irq range %d to %d\n", lowest, highest);
 	
 	return err;
 }
@@ -409,7 +410,7 @@ ErrorCode driverReservePortRange(Driver drv, uint32 lowest, uint32 highest)
 {
 	ErrorCode err = ErrorNoError;
 	
-	printf("reserving port range %d to %d\n", lowest, highest);
+	//printf("reserving port range %d to %d\n", lowest, highest);
 
 	return err;
 }
@@ -418,7 +419,7 @@ ErrorCode driverReserveMemoryRange(Driver drv, uint32 lowest, uint32 highest)
 {
 	ErrorCode err = ErrorNoError;
 	
-	printf("reserving memory range %d to %d\n", lowest, highest);
+	//printf("reserving memory range %d to %d\n", lowest, highest);
 	
 	return err;
 }
@@ -463,18 +464,18 @@ ErrorCode driverManagerAdd(Driver driver)
 	DriverItem addTo;
 	uint32 size;
 	
-	printf("driverManagerAdd %x %x\n", driver, driver ? driver->rootItem : 0);
+	//printf("driverManagerAdd %x %x\n", driver, driver ? driver->rootItem : 0);
 
 	if(driver && driver->rootItem)
 	{
 		if(driver->baseLoc)
 		{
-			printf("***Ensuring %s\n", driver->baseLoc);
+			//printf("***Ensuring %s\n", driver->baseLoc);
 			_driverManagerEnsure(driver->baseLoc, driverRoot, &addTo);
 		}
 		else
 		{
-			printf("***Adding directly to root\n");
+			//printf("***Adding directly to root\n");
 			addTo = driverRoot;
 		}
 		
@@ -525,7 +526,7 @@ static ErrorCode _driverManagerFindOrAdd(String name, uint32 len, DriverItem fro
 	 * add a new one
 	 */
 	
-	printf("___find or add %s\n", name);
+	//printf("___find or add %s\n", name);
 	// does this item already exist?
 	if(listFind(from->subItems, _driverManagerListComparator, name, (Pointer*)&match) == ErrorNoError)
 	{
@@ -664,14 +665,14 @@ static ErrorCode _driverCommonEntry(void *arg)
 	taskGetCurrent(&task);
 	drv->task = task;
 	
-	printf("DriverInit: %x\n", drv->init);
+	//printf("DriverInit: %x\n", drv->init);
 	if(drv->init(drv) == ErrorNoError)
 	{
-		printf("___back from init\n");
 		/* call the init function */
 		taskGetMessageQueue(task, &queue);
 		do
 		{
+			printf("Waiting for driver event\n");
 			messageQueueReceive(queue, TimeoutInfinite, &message);
 			
 			messageGetCode(message, &code);
