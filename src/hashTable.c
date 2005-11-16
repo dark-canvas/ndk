@@ -18,16 +18,86 @@ struct _HashTable
 };
 
 static uint32 hashTableDefaultFunc(void *key, uint32 keySize);
+static uint32 getBytes(void *from, uint32 size);
 
 static uint32 hashTableDefaultFunc(void *key, uint32 keySize)
 {
-	return 0;
+	uint32 index = 0;
+	uint32 *key4Byte = (uint32*)key;
+	uint32 num4Bytes = keySize / 4;
+	uint32 remaining = keySize - num4Bytes*4;
+	uint32 currentKey = 0;
+	uint32 temp;
+	
+	if(keySize < 4)
+	{
+		/*
+		 * This hashing function isn't too great with hashes less then
+		 * 4 bytes... the result is identical to the input, in uint32
+		 * form.
+		 */
+		currentKey = getBytes(key, keySize);
+	}
+	else
+	{
+		/* chop the key into 4-byte chunks, and shift and 'or' them together iteratively */
+		currentKey = getBytes(key, 4);
+		index++;
+		num4Bytes--;
+		
+		while( num4Bytes )
+		{
+			temp = getBytes(&key4Byte[index], 4);
+			
+			temp <<= 1;
+			currentKey |= temp;
+			
+			index++;
+			num4Bytes--;
+		}
+		
+		/* remember to get the remaining (sub 4 pixel) chunk if there is any */
+		if(remaining)
+		{
+			temp = getBytes(&key4Byte[index], remaining);
+			temp <<= 1;
+			currentKey |= temp;
+		}
+	}
+	
+	return currentKey;
+}
+
+static uint32 getBytes(void *from, uint32 size)
+{
+	uint32 result = 0;
+	
+	switch(size)
+	{
+		case 1:
+			result = ((uint8*)from)[0];
+			break;
+		case 2:
+			result = ((uint16*)from)[0];
+			break;
+		case 3:
+				/*
+			* we're effectively making a 3-byte integer here out of a 16-bit 
+			* and an 8-bit integer
+				*/
+			result = (((uint16*)from)[0] << 8) + ((uint8*)from)[3];
+			break;
+		case 4:
+			result = ((uint32*)from)[0];
+	}
+	
+	return result;
 }
 
 ErrorCode hashTableCreate(HashTable *table, uint32 size, HashFunction hashFunction)
 {
 	ErrorCode err = ErrorNoError;
-	HashTable tbl = malloc(sizeof(struct _HashTable));
+	HashTable tbl = (HashTable)malloc(sizeof(struct _HashTable));
 	
 	if(size == 0)
 	{
