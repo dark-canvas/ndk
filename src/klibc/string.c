@@ -75,26 +75,25 @@ size_t strlen(const char *s)
 {
 	int i = 0;
 
-	while(s[i++]) ;
+	while(s[i])
+	{
+		i++;
+	}
 
 	return i;
 }
 
 char *strchr(const char *s, int c)
 {
-	int i = 0;
-	char *ret = (char *)0;
-	
-	while(s[i])
+	do
 	{
-		if(s[i] == c) 
+		if(*s == (char)c)
 		{
-			ret = &s[i];
-			break;
+			return (char *)s;
 		}
-	}
+	} while(*s++);
 	
-	return ret;
+	return 0;
 }
 
 
