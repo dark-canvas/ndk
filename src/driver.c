@@ -245,6 +245,8 @@ ErrorCode driverCreate(Driver *driver)
 		drv->baseLoc = NULL;
 		drv->init = NULL;
 		drv->final = NULL;
+		drv->initSemaphore = NULL;
+		drv->initReturnCode = ErrorNotImplemented;
 	}
 	else
 	{
@@ -283,9 +285,18 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
 											  (PointerType)symbol->symbolLocation);
 			}
 			
+			/* check if we have the proper functions defined in this object (therefore making a valid 
+			 * driver object)
+			 */
 			if(drv->init && drv->final)
 			{
-				/* all's good, create the task for this driver */
+				/* create a semaphore to sync the driver task with this one.  We want the driver's init() function 
+				 * to be run within the driver's task, but we also don't want this function to wait until that's 
+				 * finished so that it can return a proper error code 
+				 */
+				
+				semaphoreCreate(&drv->initSemaphore, SemaphoreTypeFIFO, 0);
+				
 				printf("___creating task for driver %x\n", drv);
 				taskCreate(&task,
 							  NULL,
@@ -295,7 +306,15 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
 							  TaskTypeOS,	/** TODO: move to user space! */
 							  4096*2,
 							  128);
-				printf("___got task %x\n", task);
+				printf("___got task %x, waiting on init\n", task);
+				
+				semaphoreDown(drv->initSemaphore, TimeoutInfinite);
+				
+				/* single use semaphore... no longer needed, so get rid of it */
+				semaphoreDestroy(&drv->initSemaphore);
+				
+				printf("___init done, errCode == %x\n", drv->initReturnCode);
+				err = drv->initReturnCode;
 			}
 			else
 			{
@@ -320,7 +339,7 @@ ErrorCode driverSetRoot(Driver drv, String loc, DriverItem root)
 {
 	ErrorCode err = ErrorNoError;
 	
-	//printf("___DriverSetRoot %x %x\n", drv, root);
+	printf("___DriverSetRoot %x %x %s\n", drv, root, loc);
 	if(drv)
 	{
 		drv->rootItem = root;
@@ -464,18 +483,18 @@ ErrorCode driverManagerAdd(Driver driver)
 	DriverItem addTo;
 	uint32 size;
 	
-	//printf("driverManagerAdd %x %x\n", driver, driver ? driver->rootItem : 0);
+	printf("driverManagerAdd %x %x\n", driver, driver ? driver->rootItem : -1);
 
 	if(driver && driver->rootItem)
 	{
 		if(driver->baseLoc)
 		{
-			//printf("***Ensuring %s\n", driver->baseLoc);
+			printf("***Ensuring %s, root is \n", driver->baseLoc, driverRoot);
 			_driverManagerEnsure(driver->baseLoc, driverRoot, &addTo);
 		}
 		else
 		{
-			//printf("***Adding directly to root\n");
+			printf("***Adding directly to root\n");
 			addTo = driverRoot;
 		}
 		
@@ -502,14 +521,17 @@ static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *e
 	String endLoc;
 	
 	/* find the location of the next . or end-line */
+	printf("___ensure %s ->", loc);
 	endLoc = strchr(loc, '.');
-	if(end == NULL)
+	printf(" %d\n", endLoc);
+	if(endLoc == NULL)
 	{
 		/* at the end of the url, so save off the result in end */
 		err = _driverManagerFindOrAdd(loc, strlen(loc), from, end);
 	}
 	else
 	{
+		*endLoc = '\0';	// why can't I do this?
 		_driverManagerFindOrAdd(loc, endLoc - loc, from, &nextFrom);
 		err = _driverManagerEnsure(++endLoc, nextFrom, end);
 	}
@@ -526,7 +548,6 @@ static ErrorCode _driverManagerFindOrAdd(String name, uint32 len, DriverItem fro
 	 * add a new one
 	 */
 	
-	//printf("___find or add %s\n", name);
 	// does this item already exist?
 	if(listFind(from->subItems, _driverManagerListComparator, name, (Pointer*)&match) == ErrorNoError)
 	{
@@ -534,7 +555,10 @@ static ErrorCode _driverManagerFindOrAdd(String name, uint32 len, DriverItem fro
 	}
 	else
 	{
-		driverItemCreateNamespace(namespace, name);
+		// create a new item (of type namespace) and add it into the train of items
+		driverItemCreateNamespace(&namespace, name);
+		driverItemAdd(from, namespace);
+		
 		*end = namespace;
 	}
 	
@@ -542,44 +566,11 @@ static ErrorCode _driverManagerFindOrAdd(String name, uint32 len, DriverItem fro
 	return err;
 }
 
-/** TODO: check if required?  I don't think so, anymore */
-ErrorCode _driverManagerAdd(List children, DriverItem item)
-{
-	ErrorCode err = ErrorNoError;
-	DriverItem match, subItem;
-
-	if(item)
-	{
-		// does this item already exist?
-		if(listFind(children, _driverManagerListComparator, item->name, (Pointer*)&match) == ErrorNoError)
-		{
-			/* if so, compare.  They should be the same, otherwise
-			* return an error -- TODO
-			*/
-
-			/* items are identical, so add all children... */
-			listIteratorReset(item->subItemsIterator);
-			while(listIteratorGetNext(item->subItemsIterator, (Pointer*)&subItem) == ErrorNoError)
-			{
-				_driverManagerAdd(match->subItems, subItem);
-			}
-		}
-		else
-		{
-			listAddBack(children, item);
-		}
-	}
-	else
-	{
-		err = ErrorBadParam;
-	}
-}
-
 Boolean _driverManagerListComparator(Pointer key, Pointer data)
 {
 	String one = (String)key;
 	String two = (String)((DriverItem)data)->name;
-
+	
 	return (strcmp(one, two) == 0);
 }
 
@@ -605,15 +596,16 @@ ErrorCode driverManagerShowTree(void)
 	return ec;
 }
 
-ErrorCode _driverManagerShowTree(DriverItem item, uint32 level)
+ErrorCode _driverManagerShowTree(DriverItem rootItem, uint32 level)
 {
 	uint32 i;
+	DriverItem item;
 
 	for(i = 0; i < level; i++) printf(" ");
-	printf("%s\n", item->name);
+	printf("%s\n", rootItem->name);
 
-	listIteratorReset(item->subItemsIterator);
-	while(listIteratorGetNext(item->subItemsIterator, (Pointer*)&item) == ErrorNoError)
+	listIteratorReset(rootItem->subItemsIterator);
+	while(listIteratorGetNext(rootItem->subItemsIterator, (Pointer*)&item) == ErrorNoError)
 	{
 		_driverManagerShowTree(item, level+1);
 	}
@@ -666,7 +658,10 @@ static ErrorCode _driverCommonEntry(void *arg)
 	drv->task = task;
 	
 	//printf("DriverInit: %x\n", drv->init);
-	if(drv->init(drv) == ErrorNoError)
+	drv->initReturnCode = drv->init(drv);
+	semaphoreUp(drv->initSemaphore);
+	
+	if(drv->initReturnCode == ErrorNoError)
 	{
 		/* call the init function */
 		taskGetMessageQueue(task, &queue);

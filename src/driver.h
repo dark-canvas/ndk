@@ -34,6 +34,7 @@
 #include <types.h>
 #include <errorCodes.h>
 #include <messageQueue.h>
+#include <semaphore.h>
 #include <object.h>
 #include <task.h>
 
@@ -102,6 +103,8 @@ struct _Driver
 	MessageQueue queue;
 	DriverInitFunction init;
 	DriverFinalFunction final;
+	ErrorCode initReturnCode;
+	Semaphore initSemaphore;
 	Task task;
 };
 
