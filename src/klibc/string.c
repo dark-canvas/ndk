@@ -70,6 +70,26 @@ char *strcpy(char *dest, const char *src)
 	return dest;
 }
 
+/** TODO: n should be size_t */
+char *strncpy( char *s1, const char *s2, int n )
+{
+	char *rc = s1;
+	while((n > 0) && (*s1++ = *s2++))
+	{
+		/* Cannot do "n--" in the conditional as size_t is unsigned and we have
+		 * to check it again for >0 in the next loop.
+		 */
+		--n;
+	}
+	while ( n-- )
+	{
+		*s1++ = '\0';
+	}
+	
+	return rc;
+}
+
+
 // not from BSD
 size_t strlen(const char *s)
 {
