@@ -38,6 +38,11 @@
 #include <object.h>
 #include <task.h>
 
+/**
+ * The maximum length that a DriverItem's name can be
+ */
+#define DRIVER_ITEM_MAX_LENGTH		(64)
+
 typedef struct _DriverItem *DriverItem;
 typedef struct _Driver *Driver;
 
@@ -115,6 +120,19 @@ typedef struct _DriverContext
 	Pointer contextInfo;
 } *DriverContext;
 
+ErrorCode driverCreate(Driver *driver);
+ErrorCode driverCreateFromObject(Driver *driver, Object object);
+ErrorCode driverSetRoot(Driver driver, String loc, DriverItem root);
+ErrorCode driverSetMetaData(Driver driver, String key, String value);
+ErrorCode driverGetQueue(Driver driver, MessageQueue *queue);
+ErrorCode driverReserveIrq(Driver drv, uint32 irq);
+ErrorCode driverReservePort(Driver drv, uint32 port);
+ErrorCode driverReserveMemory(Driver drv, uint32 port);
+ErrorCode driverReserveIrqRange(Driver drv, uint32 lowest, uint32 highest);
+ErrorCode driverReservePortRange(Driver drv, uint32 lowest, uint32 highest);
+ErrorCode driverReserveMemoryRange(Driver drv, uint32 lowest, uint32 highest);
+ErrorCode driverDestroy(Driver *driver);
+
 /** TODO: move to driverItem.[h,c] */
 ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType, 
 											  uint32 numParams, DriverParam params[],
@@ -128,19 +146,6 @@ ErrorCode driverItemAdd(DriverItem root, DriverItem child);
 /** TODO: mode to driverParam.[h,c] */
 ErrorCode driverParamCreate(DriverParam *param, String name, DriverParamType type);
 ErrorCode driverParamDestroy(DriverParam *param);
-
-ErrorCode driverCreate(Driver *driver);
-ErrorCode driverCreateFromObject(Driver *driver, Object object);
-ErrorCode driverSetRoot(Driver driver, String loc, DriverItem root);
-ErrorCode driverSetMetaData(Driver driver, String key, String value);
-ErrorCode driverGetQueue(Driver driver, MessageQueue *queue);
-ErrorCode driverReserveIrq(Driver drv, uint32 irq);
-ErrorCode driverReservePort(Driver drv, uint32 port);
-ErrorCode driverReserveMemory(Driver drv, uint32 port);
-ErrorCode driverReserveIrqRange(Driver drv, uint32 lowest, uint32 highest);
-ErrorCode driverReservePortRange(Driver drv, uint32 lowest, uint32 highest);
-ErrorCode driverReserveMemoryRange(Driver drv, uint32 lowest, uint32 highest);
-ErrorCode driverDestroy(Driver *driver);
 
 /** TODO: move to driverManager.[c,h] */
 ErrorCode driverManagerInit(void);

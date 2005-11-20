@@ -25,12 +25,13 @@ typedef enum _DriverEvent
 static DriverItem driverRoot = NULL;
 static List driverCollection = NULL;
 static ListIterator driverCollectionIterator = NULL;
-static struct _DriverContext rootContext;	// needed?
+static DriverContext rootContext;
 
 static ErrorCode _driverManagerAdd(List children, DriverItem item);
 static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *end);
 static ErrorCode _driverManagerFindOrAdd(String loc, uint32 len, DriverItem from, DriverItem *end);
 static ErrorCode _driverManagerShowTree(DriverItem item, uint32 level);
+static ErrorCode _driverContextTraverse(DriverContext *to, DriverItem from, Pointer contextInfo, String url);
 static ErrorCode _driverCommonEntry(void *arg);
 static Boolean _driverManagerListComparator(Pointer key, Pointer data);
 
@@ -343,6 +344,21 @@ ErrorCode driverSetRoot(Driver drv, String loc, DriverItem root)
 	if(drv)
 	{
 		drv->rootItem = root;
+		
+		if(loc != NULL)
+		{
+			if(strcmp(loc, "driver") == 0)
+			{
+				/* a starting namespace of driver is implied, remove it if specified */
+				loc = NULL;
+			}
+			else if(strncmp(loc, "driver.", strlen("driver.")) == 0)
+			{
+				/* else if the namespace begins with driver., remove it */
+				loc += strlen("driver.");
+			}
+		}
+		
 		/** TODO: copy it in?  Copying pointer is not safe! */
 		drv->baseLoc = loc;
 	}
@@ -462,12 +478,18 @@ ErrorCode driverDestroy(Driver *driver)
 
 ErrorCode driverManagerInit(void)
 {
+	/* create root driverItem */
 	driverItemCreateNamespace(&driverRoot, "driver");
-	//listCreate(&driverRoot);
+	
+	/* create the driver object list */
 	listCreate(&driverCollection);
-
-	//listIteratorCreate(&driverRootIterator, driverRoot);
 	listIteratorCreate(&driverCollectionIterator, driverCollection);
+	
+	/* create root driverContext */
+	rootContext = (DriverContext)malloc(sizeof(struct _DriverContext));
+	rootContext->location = driverRoot;
+	rootContext->contextInfo = NULL;
+
 }
 
 ErrorCode driverManagerFinal(void)
@@ -616,24 +638,120 @@ ErrorCode driverContextCreate(DriverContext *dc, String url)
 	DriverContext context;
 	ErrorCode err;
 
-	err = driverContextTraverse(&context, &rootContext, url);
+	err = driverContextTraverse(&context, rootContext, url);
 
 	return err;
 }
 
 ErrorCode driverContextExecute(DriverContext dc, String url)
 {
-	return ErrorNotSupported;
+	ErrorCode err = ErrorNoError;
+	
+	if(dc)
+	{
+		if(url)
+		{
+			
+		}
+		else
+		{
+			err = ErrorBadParam;
+		}
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;
 }
 
 ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String url)
 {
-	return ErrorNotSupported;
+	ErrorCode err = ErrorNoError;
+	
+	if(from && to)
+	{
+		if(url)
+		{
+			printf("Travsering to %s\n", url);
+			_driverContextTraverse(to, from->location, from->contextInfo, url);
+		}
+		else
+		{
+			err = ErrorBadParam;
+		}
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;
+}
+
+static ErrorCode _driverContextTraverse(DriverContext *to, DriverItem from, Pointer contextInfo, String url)
+{
+	ErrorCode err = ErrorNoError;
+	DriverContext newCtx;
+	DriverItem newItem;
+	char itemName[DRIVER_ITEM_MAX_LENGTH+1];
+	String endLoc;
+	
+	/* extract the next chunk */
+	endLoc = strchr(url, '.');
+	if(endLoc == NULL)
+	{
+		strcpy(itemName, url);
+	}
+	else
+	{
+		printf("rest of url %s %d\n", endLoc, endLoc - url);
+		strncpy(itemName, url, endLoc - url);
+		itemName[endLoc - url] = '\0';
+	}
+
+	printf("___traverse %s\n", itemName);
+	if(listFind(from->subItems, _driverManagerListComparator, itemName, &newItem) == 0)
+	{
+		if(endLoc == NULL)
+		{
+			newCtx = (DriverContext)malloc(sizeof(struct _DriverContext));
+			newCtx->location = newItem;
+			newCtx->contextInfo = contextInfo;
+			
+			*to = newCtx;
+		}
+		else
+		{
+			/** TODO: update contextInfo by calling functions, if available */
+			err = _driverContextTraverse(to, newItem, contextInfo, endLoc+1);
+		}
+	}
+	else
+	{
+		err = ErrorNotFound;
+	}
+	
+	return err;
 }
 
 ErrorCode driverContextDestroy(DriverContext *dc)
 {
-	return ErrorNotSupported;
+	ErrorCode err = ErrorNoError;
+	
+	if(dc)
+	{
+		free(*dc);
+		
+		*dc = NULL;
+	}
+	else
+	{
+		err = ErrorBadObject;
+	}
+	
+	return err;
 }
 
 static ErrorCode _driverCommonEntry(void *arg)

@@ -205,6 +205,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
 		}
 	}
 	
+	/*
 	printf("splash screen is %x\n", splashScreen);
 	printf("orig splash screen is -> %x\n", temp);
 
@@ -231,11 +232,12 @@ void ndkStart(unsigned long magic, unsigned long addr)
 	}
 	else printf("Testing available\n");
 	testsStart();
+	*/
 
 	printf("DriverManager tree is:\n");
 	driverManagerShowTree();
 	
-	driverContextCreate(&drvCtx, "driver.serial(0)");
+	driverContextCreate(&drvCtx, "io.serial");
 	driverContextExecute(drvCtx, "get()");
 	
   while(1)
