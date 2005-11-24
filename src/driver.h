@@ -39,7 +39,7 @@
 #include <task.h>
 
 /**
- * The maximum length that a DriverItem's name can be
+ * The maximum length that a DriverItem's name can be (including null character)
  */
 #define DRIVER_ITEM_MAX_LENGTH		(64)
 
@@ -71,6 +71,7 @@ typedef enum _DriverParamType
 
 typedef union _DriverVariable
 {
+	char    character;
 	uint64  longInteger;
 	uint32  integer;
 	String  string;
@@ -95,7 +96,7 @@ struct _DriverItem
 	ListIterator subItemsIterator;
 	DriverParamType returnType;
 	//DriverItemQueryFunction func;
-	// TODO: union halder and get? (or set?  can set be NULL?)
+	// TODO: union handler and get? (or set?  can set be NULL?)
 	DriverItemHandlerFunction handlerFunc;
 	DriverItemHandlerFunction getHandlerFunc;
 	DriverItemHandlerFunction setHandlerFunc;
@@ -157,6 +158,7 @@ ErrorCode driverManagerShowTree(void);
 
 /** TODO: move to driverContext.[c,h] */
 ErrorCode driverContextCreate(DriverContext *dc, String url);
+/** TODO: devise method of passing params in (other then just string?) and out (pointer to ret?) */
 ErrorCode driverContextExecute(DriverContext dc, String url);
 ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String url);
 ErrorCode driverContextDestroy(DriverContext *dc);

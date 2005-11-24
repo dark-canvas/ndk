@@ -8,6 +8,7 @@
 
 #include <driver.h>
 #include <task.h>
+#include <ctype.h>
 
 typedef enum _DriverEvent
 {
@@ -18,6 +19,13 @@ typedef enum _DriverEvent
 	DriverEventHandlerResponse,
 	DriverEventQuit
 } DriverEvent;
+
+typedef enum _DriverContextTraversalType
+{
+	DriverContextTraversalTraverse = 1,
+	DriverContextTraversalExecute  = 2,
+	DriverContextTraversalProperty = 4
+} DriverContextTraversalType;
 
 /** hierarchy of DriverItem's from driver.* */
 //static List driverRoot = NULL;
@@ -31,7 +39,11 @@ static ErrorCode _driverManagerAdd(List children, DriverItem item);
 static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *end);
 static ErrorCode _driverManagerFindOrAdd(String loc, uint32 len, DriverItem from, DriverItem *end);
 static ErrorCode _driverManagerShowTree(DriverItem item, uint32 level);
-static ErrorCode _driverContextTraverse(DriverContext *to, DriverItem from, Pointer contextInfo, String url);
+static ErrorCode _driverContextTraverse(DriverContext *to, DriverItem from, Pointer contextInfo, String url,
+													 DriverContextTraversalType type);
+static ErrorCode _driverUrlParseName(String name, String *url);
+static ErrorCode _driverUrlParseType(DriverVariable *var, DriverParamType type, String *url);
+static ErrorCode _driverUrlParseAssignment(DriverVariable *var, DriverParamType type, String *url);
 static ErrorCode _driverCommonEntry(void *arg);
 static Boolean _driverManagerListComparator(Pointer key, Pointer data);
 
@@ -639,6 +651,8 @@ ErrorCode driverContextCreate(DriverContext *dc, String url)
 	ErrorCode err;
 
 	err = driverContextTraverse(&context, rootContext, url);
+	
+	*dc = context;
 
 	return err;
 }
@@ -647,11 +661,15 @@ ErrorCode driverContextExecute(DriverContext dc, String url)
 {
 	ErrorCode err = ErrorNoError;
 	
+	printf("dc execute %x %s\n", dc, url);
 	if(dc)
 	{
 		if(url)
 		{
-			
+			printf("Executing to %s\n", url);
+			/* to is NULL... we don't save off the resultant context in an execute */
+			_driverContextTraverse(NULL, dc->location, dc->contextInfo, url,
+										  DriverContextTraversalTraverse | DriverContextTraversalExecute);
 		}
 		else
 		{
@@ -675,7 +693,8 @@ ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String ur
 		if(url)
 		{
 			printf("Travsering to %s\n", url);
-			_driverContextTraverse(to, from->location, from->contextInfo, url);
+			_driverContextTraverse(to, from->location, from->contextInfo, url,
+										  DriverContextTraversalTraverse | DriverContextTraversalExecute);
 		}
 		else
 		{
@@ -690,7 +709,8 @@ ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String ur
 	return err;
 }
 
-static ErrorCode _driverContextTraverse(DriverContext *to, DriverItem from, Pointer contextInfo, String url)
+static ErrorCode _driverContextTraverse(DriverContext *to, DriverItem from, Pointer contextInfo, String url,
+												   DriverContextTraversalType type)
 {
 	ErrorCode err = ErrorNoError;
 	DriverContext newCtx;
@@ -698,7 +718,13 @@ static ErrorCode _driverContextTraverse(DriverContext *to, DriverItem from, Poin
 	char itemName[DRIVER_ITEM_MAX_LENGTH+1];
 	String endLoc;
 	
-	/* extract the next chunk */
+	/* extract the next chunk and save off in itemName */
+	/* TODO: replace this code... should extract only DriverItem name, not paramters, brackets, etc */
+	/* _driverContextParseName(url, itemName, &endLoc);
+	 * parse url, place the name of item in itemName, and return a pointer to the end of the name (therefore the 
+	 * beginning of the function properties, or the assignment operation) in endLoc
+	 */
+	/*
 	endLoc = strchr(url, '.');
 	if(endLoc == NULL)
 	{
@@ -710,27 +736,190 @@ static ErrorCode _driverContextTraverse(DriverContext *to, DriverItem from, Poin
 		strncpy(itemName, url, endLoc - url);
 		itemName[endLoc - url] = '\0';
 	}
+	*/
+	endLoc = url;
+	_driverUrlParseName(itemName, &endLoc);
 
 	printf("___traverse %s\n", itemName);
 	if(listFind(from->subItems, _driverManagerListComparator, itemName, &newItem) == 0)
 	{
-		if(endLoc == NULL)
+		/* okay, we've found the correct item, perform any necesary actions to travserse to it */
+		if(newItem->handlerFunc)
 		{
-			newCtx = (DriverContext)malloc(sizeof(struct _DriverContext));
-			newCtx->location = newItem;
-			newCtx->contextInfo = contextInfo;
-			
-			*to = newCtx;
+			/* this is a function call */
+			if(type & DriverContextTraversalExecute)
+			{
+			}
+			else
+			{
+			}
+		}
+		else if(newItem->getHandlerFunc && newItem->setHandlerFunc)
+		{
+			/* this is a property */
+			if(type & DriverContextTraversalProperty)
+			{
+			}
+			else
+			{
+			}
+		}
+		else
+		{
+			/* this is a namespace, never anything to do here */
+		}
+		
+		//if(endLoc == NULL)
+		if(endLoc[0] != '.')
+		{
+			if(to)
+			{
+				newCtx = (DriverContext)malloc(sizeof(struct _DriverContext));
+				newCtx->location = newItem;
+				newCtx->contextInfo = contextInfo;
+				
+				*to = newCtx;
+			}
 		}
 		else
 		{
 			/** TODO: update contextInfo by calling functions, if available */
-			err = _driverContextTraverse(to, newItem, contextInfo, endLoc+1);
+			err = _driverContextTraverse(to, newItem, contextInfo, endLoc+1, type);
 		}
 	}
 	else
 	{
 		err = ErrorNotFound;
+	}
+	
+	return err;
+}
+
+/**
+ * @param name is a caller allocate string of atleast DRIVER_ITEM_MAX_LENGTH characters
+ * @param url is the string to parse.  The ending position is then returned in url.
+ */
+static ErrorCode _driverUrlParseName(String name, String *url)
+{
+	ErrorCode err = ErrorNoError;
+	String str = *url;
+	uint32 pos = 0, namePos = 0;
+
+	/* skip over white space */
+	while(str[pos] == ' ') pos++;
+	
+	/* copy identifier into name (must start with letter!) */
+	if(isalpha(str[pos]))
+	{
+		name[namePos++] = str[pos++];
+		
+		/* but the rest can be alpha-numeric */
+		while(isalnum(str[pos]))
+		{
+			name[namePos++] = str[pos++];
+			
+			/* ensure we haven't been supplied an invalid identifier (too long!) */
+			if(namePos > DRIVER_ITEM_MAX_LENGTH)
+			{
+				err = ErrorBadParam;
+				break;
+			}
+		}
+		
+		/* remember to null terminate, and update url */
+		if(!err) 
+		{
+			name[namePos] = '\0';
+			*url = &str[pos];
+		}
+	}
+	else
+	{
+		err = ErrorBadParam;
+	}
+	return err;
+}
+
+static ErrorCode _driverUrlParseType(DriverVariable *var, DriverParamType type, String *url)
+{
+	ErrorCode err = ErrorNoError;
+	Boolean isSigned;
+	String str = *url;
+	uint32 pos = 0, namePos = 0, bitLength;
+
+	/* skip over white space */
+	while(str[pos] == ' ') pos++;
+		
+	switch(type)
+	{
+		case DriverParamVoid:
+			memset(var, 0, sizeof(DriverVariable));
+			break;
+			
+		case DriverParamCharacter:
+			var->character = str[pos];
+			break;
+			
+		case DriverParamString:
+			break;
+		case DriverParamStringUtf:
+			break;
+			
+		case DriverParamInteger64:
+			isSigned = True;
+			bitLength = 64;
+		case DriverParamInteger32:
+			isSigned = True;
+			bitLength = 32;
+		case DriverParamInteger16:
+			isSigned = True;
+			bitLength = 16;
+		case DriverParamInteger8:
+			isSigned = True;
+			bitLength = 8;
+			break;
+			
+		case DriverParamUnsignedInteger64:
+			isSigned = False;
+			bitLength = 64;
+		case DriverParamUnsignedInteger32:
+			isSigned = False;
+			bitLength = 32;
+		case DriverParamUnsignedInteger16:
+			isSigned = False;
+			bitLength = 16;
+		case DriverParamUnsignedInteger8:
+			isSigned = False;
+			bitLength = 8;
+			break;
+		
+		case DriverParamBoolean:
+			break;
+			
+		case DriverParamPointer:
+			break;
+	}
+	
+	return err;
+}
+
+static ErrorCode _driverUrlParseAssignment(DriverVariable *var, DriverParamType type, String *url)
+{
+	ErrorCode err = ErrorNoError;
+	String str = *url;
+	uint32 pos = 0, namePos = 0;
+
+	/* skip over white space */
+	while(str[pos] == ' ') pos++;
+	
+	if(str[pos] == '=')
+	{
+		*url = &str[pos];
+		err = _driverUrlParseType(var, type, url);
+	}
+	else
+	{
+		err = ErrorBadParam;
 	}
 	
 	return err;
