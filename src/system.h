@@ -7,11 +7,11 @@
  */
 
 /**
- * @defgroup System system.h: Basic system routines
- * @ingroup core
- *
- * This file defines a interface for working with the basic system
- */
+* @defgroup System system.h: Basic system routines
+* @ingroup core
+*
+* This file defines a interface for working with the basic system
+*/
 /** @{ */
 
 #ifndef __ndk_system_h__
@@ -20,7 +20,7 @@
 #include <errorCodes.h>
 #include <types.h>
 
-ErrorCode systemAssert(uint32 lineNumber, uint8 *filename);
+ErrorCode systemAssert(uint32 lineNumber, String filename);
 ErrorCode systemReset(void);
 ErrorCode systemSleep(void);
 ErrorCode systemResume(void);

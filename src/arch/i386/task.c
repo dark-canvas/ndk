@@ -221,7 +221,7 @@ ErrorCode taskInit(void)
 /** \TODO stackSize references p0 or p3 or both stacks? */
 ErrorCode taskCreate(Task *task,
                      Task parent,
-                     uint8 *name,
+                     String name,
 							void (*entry)(void *),
 							void *argument,
 							TaskType type,
@@ -382,7 +382,7 @@ ErrorCode taskPrintStackTrace(Task task)
 	uint32 stackSize;
 	// if used in an interrupt, this wont be true!  This will be the task's
 	// p0 stack, but we want the p3 stack, usually!
-	Pointer *stackPtr = (Pointer *)&task;
+	uint32 *stackPtr = (uint32 *)&task;
 	Pointer stackBase;
 
 	/* ensure we use the fullscreen when printing the stack trace */
@@ -400,7 +400,7 @@ ErrorCode taskPrintStackTrace(Task task)
 	//stackDirection = -stackDirection;
 	taskGetStackBase(task, &stackBase);
 	// or should offset == stackPtr - stackBase > 0 ? 1 : 0
-	taskGetStackPointer(task, &stackPtr);
+	taskGetStackPointer(task, (Pointer*)&stackPtr);
 
 	printf("Stacktrace %x %x %d %d:\n", stackBase, stackPtr, stackSize, stackDirection);
 	if(stackSize > 48) stackSize = 48;	// limit ourselves for now
@@ -483,7 +483,7 @@ ErrorCode taskGetStackSize(Task task, uint32 *size)
 	return ErrorNoError;
 }
 
-ErrorCode taskGetStackDirection(uint32 *direction)
+ErrorCode taskGetStackDirection(int32 *direction)
 {
 	// \TODO: I don't even remember what kind of stacks I have defined here...!
 	// This may be false!

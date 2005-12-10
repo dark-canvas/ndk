@@ -9,7 +9,7 @@
 #include <system.h>
 #include <errorCodes.h>
 
-ErrorCode systemAssert(uint32 lineNumber, uint8 *filename)
+ErrorCode systemAssert(uint32 lineNumber, String filename)
 {
 	int x = 0;
 	int y = 1;

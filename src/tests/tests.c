@@ -15,13 +15,13 @@
 
 struct _TestCase
 {
-	uint8 *name;
+	String name;
 	TestCaseFunction exec;
 };
 
 struct _TestGroup
 {
-	uint8 *name;
+	String name;
 	List testCases;
 };
 
@@ -93,7 +93,7 @@ ErrorCode testsStart(void)
 	return ErrorNoError;
 }
 
-ErrorCode testCaseCreate(TestCase *tc, uint8 *name, TestCaseFunction func)
+ErrorCode testCaseCreate(TestCase *tc, String name, TestCaseFunction func)
 {
 	TestCase tCase = (TestCase)malloc(sizeof(struct _TestCase));
 
@@ -105,7 +105,7 @@ ErrorCode testCaseCreate(TestCase *tc, uint8 *name, TestCaseFunction func)
 	return ErrorNoError;
 }
 
-ErrorCode testGroupCreate(TestGroup *group, uint8 *name)
+ErrorCode testGroupCreate(TestGroup *group, String name)
 {
 	TestGroup tg;
 

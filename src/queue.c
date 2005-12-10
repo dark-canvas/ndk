@@ -28,7 +28,7 @@ ErrorCode queueAdd(Queue q, Pointer item) {
 	if(q->used == q->size) return ErrorOutOfBounds;
 
 	q->used++;
-	q->start[q->currentIndex++] = (PointerType)item;
+	q->start[q->currentIndex++] = item;
 
 	// increment ring buffer indexes
 	if(q->currentIndex >= q->size) q->currentIndex = 0;

@@ -66,10 +66,11 @@ typedef struct _Task* Task;
  * @param type      The type of process to create
  * @param stackSize The size of stack to give this task
  * @param priority  The priority of this task
+ * \TODO  Should entry return an ErrorCode?
  */
 ErrorCode taskCreate(Task *task,
                      Task parent,
-                     uint8 *name,
+                     String name,
                      void (*entry)(void *),
                      void *argument,
                      TaskType type,
@@ -182,7 +183,7 @@ ErrorCode taskGetStackSize(Task task, uint32 *size);
  *
  * @param direction Will return -1 or +1
  */
-ErrorCode taskGetStackDirection(uint32 *direction);
+ErrorCode taskGetStackDirection(int32 *direction);
 
 #endif
 

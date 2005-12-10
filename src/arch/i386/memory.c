@@ -31,8 +31,8 @@ ErrorCode memoryGetKernelBase(Pointer *base) {
 }
 
 ErrorCode memoryGetKernelSize(uint32 *size) {
-	long kernelEnd;
-	long pageSize;
+	uint32 kernelEnd;
+	uint32 pageSize;
 
 	// the end of the kernel is equivalent to the end of the bss section... we'll
 	// also round up to the nearest page

@@ -19,6 +19,6 @@ typedef ErrorCode (*TestCaseFunction)(TestCase me);
 
 ErrorCode testsInit(void);
 ErrorCode testsStart(void);
-ErrorCode testCaseCreate(TestCase *tc, uint8 *name, TestCaseFunction func);
-ErrorCode testGroupCreate(TestGroup *group, uint8 *name);
+ErrorCode testCaseCreate(TestCase *tc, String name, TestCaseFunction func);
+ErrorCode testGroupCreate(TestGroup *group, String name);
 ErrorCode testGroupAddTestCase(TestGroup group, TestCase tc);

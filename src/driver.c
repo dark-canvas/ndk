@@ -53,7 +53,7 @@ static ErrorCode _driverUrlParseParameterList(DriverVariable *vars, DriverItem i
 static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input, DriverVariable *output);
 static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output);
 static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input);
-static ErrorCode _driverCommonEntry(void *arg);
+static void _driverCommonEntry(void *arg);
 static Boolean _driverManagerListComparator(Pointer key, Pointer data);
 
 ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType, 
@@ -524,7 +524,6 @@ ErrorCode driverManagerInit(void)
 ErrorCode driverManagerFinal(void)
 {
 	/** TODO: destroy all drivers first */
-	listDestroy(&driverRoot);
 	listDestroy(&driverCollection);
 }
 
@@ -534,7 +533,7 @@ ErrorCode driverManagerAdd(Driver driver)
 	DriverItem addTo;
 	uint32 size;
 	
-	printf("driverManagerAdd %x %x\n", driver, driver ? driver->rootItem : -1);
+	printf("driverManagerAdd %x %x\n", driver, driver ? driver->rootItem : (DriverItem)-1);
 
 	if(driver && driver->rootItem)
 	{
@@ -573,9 +572,9 @@ static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *e
 	
 	/* find the location of the next . or end-line */
 	printf("___ensure %s ->", loc);
-	endLoc = strchr(loc, '.');
+	endLoc = (String)strchr(loc, '.');
 	printf(" %d\n", endLoc);
-	if(endLoc == NULL)
+	if(endLoc == (String)NULL)
 	{
 		/* at the end of the url, so save off the result in end */
 		err = _driverManagerFindOrAdd(loc, strlen(loc), from, end);
@@ -751,7 +750,7 @@ static ErrorCode _driverContextTraverse(DriverContext *to, DriverContext from, S
 	_driverUrlParseName(itemName, &endLoc);
 
 	//printf("___traverse %s\n", itemName);
-	if(listFind(from->location->subItems, _driverManagerListComparator, itemName, &newItem) == 0)
+	if(listFind(from->location->subItems, _driverManagerListComparator, itemName, (Pointer*)&newItem) == 0)
 	{
 		/* immediatly traverse to this point (ie, simply update the current location */
 		from->location = newItem;
@@ -766,7 +765,7 @@ static ErrorCode _driverContextTraverse(DriverContext *to, DriverContext from, S
 			{
 				if(newItem->numParams)
 				{
-					vars = malloc( sizeof(DriverVariable) * newItem->numParams );
+					vars = (DriverVariable*)malloc( sizeof(DriverVariable) * newItem->numParams );
 				}
 				else
 				{
@@ -1172,7 +1171,7 @@ ErrorCode driverContextDestroy(DriverContext *dc)
 	return err;
 }
 
-static ErrorCode _driverCommonEntry(void *arg)
+static void _driverCommonEntry(void *arg)
 {
 	ErrorCode err = ErrorNoError;
 	
@@ -1183,7 +1182,7 @@ static ErrorCode _driverCommonEntry(void *arg)
 	DriverItem drvItem;
 	MessageQueue queue;
 	Pointer message;
-	Pointer list;
+	Pointer *list;
 	uint32 numArgs;
 	uint32 code;
 	Task task;
@@ -1212,9 +1211,9 @@ static ErrorCode _driverCommonEntry(void *arg)
 				case 0:
 					messageGetArgument(message, 1, (Pointer*)&function);
 					messageGetArgument(message, 2, (Pointer*)&drvItem);
-					messageGetArgumentList(message, &list, &numArgs);
+					messageGetArgumentList(message, (Pointer*)&list, &numArgs);
 					
-					returnVar = function(drv, &list[2]);
+					returnVar = function(drv, (DriverVariable*)&list[2]);
 					
 					/*
 					 * construct a response message
@@ -1237,5 +1236,6 @@ static ErrorCode _driverCommonEntry(void *arg)
 		err = ErrorNotFound; // TODO: real error code!
 	}
 	
-	return err;
+	//return err;
+	return;
 }

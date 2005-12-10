@@ -29,7 +29,8 @@ static ErrorCode testDriverManagerAdd(TestCase me)
 {
 	Driver driver;
 
-	driverCreate(&driver, driverRoot);
+	driverCreate(&driver);
+	driverSetRoot(driver, "", driverRoot);
 	driverManagerAdd(driver);
 
 	driverManagerShowTree();
