@@ -118,7 +118,6 @@ ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message)
 {
 	ErrorCode ec;
 
-	printf("messageQueueReceive\n");
 	//mutexLock(mq->mutex, TimeoutInfinite);
 
 	ec = semaphoreDown(mq->sem, to);
@@ -204,7 +203,7 @@ ErrorCode messageGetArgument(Message msg, uint32 num, Pointer *arg)
 	{
 		if(num <= msg->numArgs)
 		{
-			*arg = msg->arg[num];
+			*arg = msg->arg[num-1];
 		}
 		else
 		{

@@ -95,6 +95,15 @@ struct _DriverItem
 	List subItems;
 	ListIterator subItemsIterator;
 	DriverParamType returnType;
+	
+	/**
+	* When set, will contain the driver that defined this DriverItem.
+	* This variable is only set on root items, for simplicity and speed.  As such, 
+	* when traversing the list, the current driver in the hierarchy must be maintained 
+	* by checking this variable.  If set, use this variable, otherwise, keep the 
+	* previous.
+	*/
+	Driver driver;
 	//DriverItemQueryFunction func;
 	// TODO: union handler and get? (or set?  can set be NULL?)
 	DriverItemHandlerFunction handlerFunc;
@@ -117,6 +126,10 @@ struct _Driver
 // todo: define
 typedef struct _DriverContext
 {
+	/**
+	* used to hold the driver that currently implements this portion of the 
+	* driver hierarchy
+	*/
 	Driver driver;
 	DriverItem location;
 	Pointer contextInfo;
@@ -126,7 +139,7 @@ ErrorCode driverCreate(Driver *driver);
 ErrorCode driverCreateFromObject(Driver *driver, Object object);
 ErrorCode driverSetRoot(Driver driver, String loc, DriverItem root);
 ErrorCode driverSetMetaData(Driver driver, String key, String value);
-ErrorCode driverGetQueue(Driver driver, MessageQueue *queue);
+ErrorCode driverGetMessageQueue(Driver driver, MessageQueue *queue);
 ErrorCode driverReserveIrq(Driver drv, uint32 irq);
 ErrorCode driverReservePort(Driver drv, uint32 port);
 ErrorCode driverReserveMemory(Driver drv, uint32 port);
