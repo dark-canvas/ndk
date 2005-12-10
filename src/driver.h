@@ -91,7 +91,7 @@ struct _DriverItem
 {
 	String name;
 	uint32 numParams;
-	DriverParam *params;
+	DriverParam *params; /* contiguous list? */
 	List subItems;
 	ListIterator subItemsIterator;
 	DriverParamType returnType;
@@ -117,6 +117,7 @@ struct _Driver
 // todo: define
 typedef struct _DriverContext
 {
+	Driver driver;
 	DriverItem location;
 	Pointer contextInfo;
 } *DriverContext;
