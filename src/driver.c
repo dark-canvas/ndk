@@ -69,10 +69,18 @@ ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamTy
 	
 		if(item)
 		{
-			/* TODO: copy */
+			/* TODO: copy name */
 			item->name = name;
 			item->numParams = numParams;
-			item->params = params;
+			if(numParams)
+			{
+				item->params = (DriverParam*)malloc( numParams * sizeof(DriverParam) );
+				memcpy(item->params, params, numParams * sizeof(DriverParam) );
+			}
+			else
+			{
+				item->params = NULL;
+			}
 			item->returnType = returnType;
 			
 			item->getHandlerFunc = NULL;
@@ -789,7 +797,7 @@ static ErrorCode _driverContextTraverse(DriverContext *to, DriverContext from, S
 			/* this is a property */
 			if(type & DriverContextTraversalProperty)
 			{
-				if(_driverUrlParseCharacter("=", &endLoc) == ErrorNoError)
+				if(_driverUrlParseCharacter('=', &endLoc) == ErrorNoError)
 				{
 					/* parse in the variable assignment */
 					if(_driverPerformSet(from, &var) == ErrorNoError)
@@ -867,10 +875,13 @@ static ErrorCode _driverUrlParseCharacter(char character, String *url)
 	ErrorCode err = ErrorNoError;
 	String str;
 	
-	printf("___parsing char %c\n", character);
+	printf("___parsing char %c %s\n", character, *url);
 	_driverUrlParseWhitespace(url);
 	
 	str = *url;
+	
+	printf("___char %c\n", str[0]);
+	
 	if(str[0] == character)
 	{
 		*url = &str[1];
@@ -1014,11 +1025,19 @@ static ErrorCode _driverUrlParseInteger(DriverVariable *var, Boolean isSigned, u
 	
 	if(_driverUrlParseCharacter('-', url) == ErrorNoError)
 	{
-		isNegative = True;
+		if(isSigned)
+		{
+			isNegative = True;
+		}
+		else
+		{
+			err = ErrorBadParam; /** TODO: new err code for parsing urls? */
+		}
 	}
 	
 	while(_driverUrlParseDigit(&digit, url) == ErrorNoError)
 	{
+		printf("___got digit %d\n", (int)digit);
 		number *= 10;
 		number += digit;
 	}
@@ -1044,10 +1063,11 @@ static ErrorCode _driverUrlParseDigit(uint8 *digit, String *url)
 		err = ErrorNoError;
 		*digit = *url[0] - '0';
 		
-		*url++;
+		(*url)++;
 	}
 	else
 	{
+		*digit = 0;
 		err = ErrorNotFound;
 	}
 	
@@ -1092,7 +1112,7 @@ static ErrorCode _driverUrlParseParameterList(DriverVariable *vars, DriverItem i
 	{
 		param = item->params[i];
 		
-		printf("___type %d\n", param->type);
+		printf("___param %s type %d\n", param->name, param->type);
 		_driverUrlParseType(&vars[i], param->type, url);
 		
 		if(i != item->numParams-1)
