@@ -13,7 +13,7 @@
    function printf. */
 void printf (const char *format, ...)
 {
-	char **arg = (char **) &format;
+	char **arg = (char **)&format;
 	int c;
 	char buf[20];
 	int length;
