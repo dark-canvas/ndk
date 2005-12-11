@@ -237,8 +237,9 @@ void ndkStart(unsigned long magic, unsigned long addr)
 	printf("DriverManager tree is:\n");
 	driverManagerShowTree();
 	
-	driverContextCreate(&drvCtx, "io.serial(2)");
-	driverContextExecute(drvCtx, "get()");
+	driverContextCreate(&drvCtx, "io.serial(0)");
+	//driverContextExecute(drvCtx, "get()");
+	driverContextExecute(drvCtx, "put(65)");
 	
   while(1)
   {

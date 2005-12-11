@@ -7,11 +7,11 @@
  */
 
 /**
- * @defgroup io io.h: IDT functions
- * @ingroup i386
- *
+* @defgroup io io.h: IDT functions
+* @ingroup i386
+*
  * functions for writting to io ports
- */
+*/
 /** @{ */
 
 #ifndef __ndk_io_h__
@@ -19,9 +19,9 @@
 
 // TODO: move to "io*" style functions?
 
-inline unsigned char inportb(unsigned int port);
-inline void outportb(unsigned int port, unsigned char value);
-inline void outportw(unsigned int port, unsigned int value);
+unsigned char inportb(unsigned int port);
+void outportb(unsigned int port, unsigned char value);
+void outportw(unsigned int port, unsigned int value);
 
 #endif
 
