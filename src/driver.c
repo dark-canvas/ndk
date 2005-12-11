@@ -548,7 +548,7 @@ ErrorCode driverManagerAdd(Driver driver)
 	{
 		if(driver->baseLoc)
 		{
-			printf("***Ensuring %s, root is \n", driver->baseLoc, driverRoot);
+			printf("***Ensuring %s, root is %x\n", driver->baseLoc, driverRoot);
 			_driverManagerEnsure(driver->baseLoc, driverRoot, &addTo);
 		}
 		else
@@ -781,7 +781,7 @@ static ErrorCode _driverContextTraverse(DriverContext *to, DriverContext from, S
 	{
 		/* immediatly traverse to this point (ie, simply update the current location */
 		from->location = newItem;
-		printf("___setting location to %x %s\n", newItem, newItem->name);
+		//printf("___setting location to %x %s\n", newItem, newItem->name);
 		
 		if(newItem->driver)
 		{
@@ -1166,8 +1166,8 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
 	
 	//printf("___performing function call for %s\n", ctx->location->name);
 	
-	printf("___sending message to driver %x (%x,%x,%x)\n", ctx->driver, ctx, input, output);
-	printf("___func %x str %s\n", ctx->location->handlerFunc, ctx->location->name);
+	//printf("___sending message to driver %x (%x,%x,%x)\n", ctx->driver, ctx, input, output);
+	//printf("___func %x str %s\n", ctx->location->handlerFunc, ctx->location->name);
 	if(messageCreate(&msg, NULL, NULL, DriverEventExecuteFunction, 3, ctx, input, output) == ErrorNoError)
 	{
 		//printf("___sending message to queue %x\n", ctx->driver->queue);
@@ -1276,12 +1276,12 @@ static void _driverCommonEntry(void *arg)
 					messageGetArgument(message, 3, (Pointer*)&returnVar);
 					//messageGetArgumentList(message, (Pointer*)&list, &numArgs);
 					
-					printf("___got %x %x %x\n", context, inputVars, returnVar);
+					//printf("___got %x %x %x\n", context, inputVars, returnVar);
 					
 					//printf("item: %s\n", context->location->name);
 					
 					function = context->location->handlerFunc;
-					printf("___function is %x str %s\n", function, context->location->name);
+					//printf("___function is %x str %s\n", function, context->location->name);
 					*returnVar = function(context->driver, inputVars);
 					semaphoreUp(drv->syncSemaphore);
 					
@@ -1292,11 +1292,11 @@ static void _driverCommonEntry(void *arg)
 					break;
 				case DriverEventQueryParameter:
 					printf("___got get event\n");
-					semaphoreUp(drv->syncSemaphore);
+					//semaphoreUp(drv->syncSemaphore);
 					break;
 				case DriverEventSetParameter:
 					printf("___get set event\n");
-					semaphoreUp(drv->syncSemaphore);
+					//semaphoreUp(drv->syncSemaphore);
 					break;
 				case DriverEventQuit:
 					running = False;

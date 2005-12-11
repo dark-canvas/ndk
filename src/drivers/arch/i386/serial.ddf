@@ -46,5 +46,11 @@ hierarchy:
 			stopBits:uint8 driverSerialGetStopBits driverSerialSetStopBits /* { 0, 1 } */
 			parity:uint8   driverSerialGetParity driverSerialSetParity /* { 'O', 'N', 'E', 'o', 'n', 'e' }	*/
 		}
+		
+		trace
+		{
+			/* this should be a boolean, in the future */
+			enable(en:uint8) driverSerialTraceEnable
+		}
 	}
 }

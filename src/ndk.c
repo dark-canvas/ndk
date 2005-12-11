@@ -234,12 +234,21 @@ void ndkStart(unsigned long magic, unsigned long addr)
 	testsStart();
 	*/
 
-	printf("DriverManager tree is:\n");
-	driverManagerShowTree();
+	//printf("DriverManager tree is:\n");
+	//driverManagerShowTree();
 	
 	driverContextCreate(&drvCtx, "io.serial(0)");
 	//driverContextExecute(drvCtx, "get()");
-	driverContextExecute(drvCtx, "put(65)");
+	//driverContextExecute(drvCtx, "put(65)");
+	//driverContextExecute(drvCtx, "put(66)");
+	//driverContextExecute(drvCtx, "put(67)");
+	/** TODO: fix ddfc... trace should *not* be a part of communication! */
+	driverContextExecute(drvCtx, "communication.trace.enable(1)");
+	
+	for(i = 0; i < 10; i++)
+	{
+		printf("___testing %d\n", i);
+	}
 	
   while(1)
   {

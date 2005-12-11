@@ -10,6 +10,8 @@
 #include <console.h>
 #include <console.i386.h>
 
+#include <list.h>
+
 /* The video memory address. */
 #define COLOUR_VIDEO    0xB8000
 #define MONO_VIDEO	0xB0000
@@ -34,6 +36,13 @@ static int windowAddrSize;
 /* location of video memory. */
 static volatile unsigned char *consoleAddr;
 
+/** TODO: implement the list... for now, I'm just keeping track of one... as mentioned in console.h, 
+* this is only a hack to get serial output for debugging purposes 
+*/
+//static List characterListenters;
+
+static ConsoleCharacterListener charListener;
+
 ErrorCode consoleInit(void)
 {
 	// check for mono adaptor?
@@ -41,6 +50,8 @@ ErrorCode consoleInit(void)
 
 	windowAddrTop = (unsigned char *)consoleAddr;
 	windowAddrSize = consoleTotalBytes;
+	
+	charListener = NULL;
 
 	consoleClear();
 
@@ -94,6 +105,11 @@ ErrorCode consolePutChar(int c)
 	consoleXPos++;
 	if (consoleXPos >= consoleCols)
 		goto newline;
+	
+	if(charListener)
+	{
+		charListener(c);
+	}
 
 	return ErrorNoError;
 }
@@ -116,6 +132,24 @@ ErrorCode consoleGetFrameBuffer(Pointer *buffer)
 	*buffer = (Pointer)COLOUR_VIDEO;
 
 	return ErrorNoError;
+}
+
+ErrorCode consoleEnableCharacterListener(ConsoleCharacterListener characterListener)
+{
+	ErrorCode err = ErrorNoError;
+	
+	charListener = characterListener;
+	
+	return err;
+}
+
+ErrorCode consoleDisableCharacterListener(ConsoleCharacterListener characterListener)
+{
+	ErrorCode err = ErrorNoError;
+	
+	charListener = NULL;
+	
+	return err;
 }
 
 ErrorCode consoleLockScrollWindowRect(uint32 row1, uint32 col1, uint32 row2, uint32 col2)

@@ -2,6 +2,8 @@
 
 #include "serialInterface.h"
 
+#include <klibc/assert.h>
+
 // TODO: Remove for driver(In/Out)Port(8/16/32)();
 #include <arch/i386/io.h>
 
@@ -49,6 +51,8 @@ typedef struct _SerialContext
 	uint32 baud;
 } *SerialContext;
 
+ErrorCode _consoleCharListener(int c);
+void   _serialPutChar(uint8 port, int c);
 uint8  _serialGetDataBits(uint8 port);
 uint8  _serialGetStopBits(uint8 port);
 uint8  _serialGetParity(uint8 port);
@@ -58,7 +62,11 @@ uint16 _baseRegister[4] = { 0X3f8, 0X2f8, 0x3e8, 0x2e8 };
 
 ErrorCode serialDetect(Driver drv)
 {
-	printf("serialDetect()\n");
+	static int times = 0;
+	printf("serialDetect() called %d times\n", ++times);
+	
+	if(times == 2) assert(0);
+	
 	return ErrorNoError;
 }
 
@@ -109,7 +117,7 @@ DriverVariable driverSerialPut(Driver drv, DriverVariable vars[])
 	
 	printf("driverSerialPut('%c') on serial %d\n", vars[0].character, port);
 	
-	outportb(_baseRegister[port] + REGISTER_OFFSET_SEND_BUFFER, vars[0].character);
+	_serialPutChar(port, vars[0].character);
 	
 	return ret;
 }
@@ -202,6 +210,35 @@ DriverVariable driverSerialSetParity(Driver drv, DriverVariable vars[])
 	printf("driverSerialSetParity()\n");
 	
 	return ret;
+}
+
+DriverVariable driverSerialTraceEnable(Driver drv, DriverVariable vars[])
+{
+	DriverVariable ret;
+	
+	printf("driverSerialTraceEnable(%d)\n", vars[0].boolean);
+	
+	if(vars[0].boolean)
+	{
+		consoleEnableCharacterListener(_consoleCharListener);
+	}
+	else
+	{
+		consoleDisableCharacterListener(_consoleCharListener);
+	}
+	
+	return ret;
+}
+
+ErrorCode _consoleCharListener(int c)
+{
+	/** TODO: save off character listener port in driverSerialTraceEnable */
+	_serialPutChar(0, c);
+}
+
+void _serialPutChar(uint8 port, int c)
+{
+	outportb(_baseRegister[port] + REGISTER_OFFSET_SEND_BUFFER, c);
 }
 
 uint8  _serialGetDataBits(uint8 port)

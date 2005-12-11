@@ -15,9 +15,11 @@
 #include <mutex.h>
 #include <timer.h>
 #include <messageQueue.h>
-#include <string.h>
-#include <printf.h>
 #include <driver.h>
+#include <klibc/string.h>
+#include <klibc/printf.h>
+#include <klibc/assert.h>
+#include <klibc/malloc.h>
 // TODO: remove i386 dep!!!
 #include <arch/i386/io.h>
 #include <arch/i386/memory.h>
@@ -47,7 +49,10 @@ void (*splashScreen)(void *argument) = 0;
 
 static const SymbolMapping symExports[] =
 {
+	addExport(_assert),
 	addExport(consoleClear),
+	addExport(consoleEnableCharacterListener),
+	addExport(consoleDisableCharacterListener),
 	addExport(consoleLockScrollWindow),
 	
 	/** TODO: alphabetize these driver funcs, and ensure all that are needed are in the export list */
@@ -69,6 +74,7 @@ static const SymbolMapping symExports[] =
 			
 	addExport(printf),
 	addExport(inportb),
+	addExport(malloc),
 	addExport(memcpy),
 	// TODO: remove memory*
 	//addExport(memoryAllocPage),
