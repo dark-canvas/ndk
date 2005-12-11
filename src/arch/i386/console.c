@@ -75,7 +75,13 @@ ErrorCode consoleClear (void)
 /* Put the character C on the screen. */
 ErrorCode consolePutChar(int c)
 {
-	if (c == '\n' || c == '\r') {
+	if(charListener)
+	{
+		charListener(c);
+	}
+	
+	if (c == '\n' || c == '\r')
+	{
 	newline:
 		consoleXPos = 0;
 		consoleYPos++;
@@ -91,11 +97,14 @@ ErrorCode consolePutChar(int c)
 					0,
 					consoleBytesPerLine);
 		}
+		
+		/** NOTE: function return in middle, fix */
 		return;
 	}
 	else if (c == '\t')
 	{
 		consoleXPos += (8 - (consoleXPos & 7));
+		/** NOTE: function return in middle, fix */
 		return;
 	}
 
@@ -106,11 +115,6 @@ ErrorCode consolePutChar(int c)
 	if (consoleXPos >= consoleCols)
 		goto newline;
 	
-	if(charListener)
-	{
-		charListener(c);
-	}
-
 	return ErrorNoError;
 }
 
