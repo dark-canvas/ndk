@@ -119,7 +119,7 @@ struct _Driver
 	DriverInitFunction init;
 	DriverFinalFunction final;
 	ErrorCode initReturnCode;
-	Semaphore initSemaphore;
+	Semaphore syncSemaphore;
 	Task task;
 };
 

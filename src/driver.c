@@ -279,7 +279,7 @@ ErrorCode driverCreate(Driver *driver)
 		drv->baseLoc = NULL;
 		drv->init = NULL;
 		drv->final = NULL;
-		drv->initSemaphore = NULL;
+		drv->syncSemaphore = NULL;
 		drv->initReturnCode = ErrorNotImplemented;
 		
 		/* drivers created from objects should really just use the Task's queue... */
@@ -332,7 +332,7 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
 				 * finished so that it can return a proper error code 
 				 */
 				
-				semaphoreCreate(&drv->initSemaphore, SemaphoreTypeFIFO, 0);
+				semaphoreCreate(&drv->syncSemaphore, SemaphoreTypeFIFO, 0);
 				
 				printf("___creating task for driver %x\n", drv);
 				taskCreate(&task,
@@ -345,10 +345,11 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
 							  128);
 				printf("___got task %x, waiting on init\n", task);
 				
-				semaphoreDown(drv->initSemaphore, TimeoutInfinite);
+				semaphoreDown(drv->syncSemaphore, TimeoutInfinite);
 				
 				/* single use semaphore... no longer needed, so get rid of it */
-				semaphoreDestroy(&drv->initSemaphore);
+				// gonna be used for execute/traverse now, as well
+				//semaphoreDestroy(&drv->syncSemaphore);
 				
 				printf("___init done, errCode == %x\n", drv->initReturnCode);
 				err = drv->initReturnCode;
@@ -780,6 +781,7 @@ static ErrorCode _driverContextTraverse(DriverContext *to, DriverContext from, S
 	{
 		/* immediatly traverse to this point (ie, simply update the current location */
 		from->location = newItem;
+		printf("___setting location to %x %s\n", newItem, newItem->name);
 		
 		if(newItem->driver)
 		{
@@ -1165,10 +1167,12 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
 	//printf("___performing function call for %s\n", ctx->location->name);
 	
 	printf("___sending message to driver %x (%x,%x,%x)\n", ctx->driver, ctx, input, output);
+	printf("___func %x str %s\n", ctx->location->handlerFunc, ctx->location->name);
 	if(messageCreate(&msg, NULL, NULL, DriverEventExecuteFunction, 3, ctx, input, output) == ErrorNoError)
 	{
 		//printf("___sending message to queue %x\n", ctx->driver->queue);
 		messageQueueSend(ctx->driver->queue, (Pointer)msg);
+		semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
 	}
 	
 	
@@ -1186,6 +1190,7 @@ static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output)
 	{
 		//printf("___sending message\n");
 		messageQueueSend(ctx->driver->queue, (Pointer)msg);
+		semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
 	}
 	return err;
 }
@@ -1202,6 +1207,7 @@ static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input)
 	{
 		//printf("___sending message\n");
 		messageQueueSend(ctx->driver->queue, (Pointer)msg);
+		semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
 	}
 	
 	return err;
@@ -1249,7 +1255,7 @@ static void _driverCommonEntry(void *arg)
 	
 	/* call the init function */
 	drv->initReturnCode = drv->init(drv);
-	semaphoreUp(drv->initSemaphore);
+	semaphoreUp(drv->syncSemaphore);
 	
 	if(drv->initReturnCode == ErrorNoError)
 	{
@@ -1274,7 +1280,10 @@ static void _driverCommonEntry(void *arg)
 					
 					//printf("item: %s\n", context->location->name);
 					
-					//returnVar = function(drv, (DriverVariable*)&list[2]);
+					function = context->location->handlerFunc;
+					printf("___function is %x str %s\n", function, context->location->name);
+					*returnVar = function(context->driver, inputVars);
+					semaphoreUp(drv->syncSemaphore);
 					
 					/*
 					 * construct a response message
@@ -1283,9 +1292,11 @@ static void _driverCommonEntry(void *arg)
 					break;
 				case DriverEventQueryParameter:
 					printf("___got get event\n");
+					semaphoreUp(drv->syncSemaphore);
 					break;
 				case DriverEventSetParameter:
 					printf("___get set event\n");
+					semaphoreUp(drv->syncSemaphore);
 					break;
 				case DriverEventQuit:
 					running = False;
