@@ -239,15 +239,19 @@ void ndkStart(unsigned long magic, unsigned long addr)
 	
 	driverContextCreate(&drvCtx, "io.serial(0)");
 	//driverContextExecute(drvCtx, "get()");
-	//driverContextExecute(drvCtx, "put(65)");
-	//driverContextExecute(drvCtx, "put(66)");
-	//driverContextExecute(drvCtx, "put(67)");
+	/** TODO: figure out why these, in sequence, do not work!  I would imagine it's a synchronization issue, 
+	* as the trace.enable(1) command works fine (therefore the serial driver appears to be working
+	*/
+	driverContextExecute(drvCtx, "put(65)");
+	driverContextExecute(drvCtx, "put(66)");
+	driverContextExecute(drvCtx, "put(67)");
+	*/
 	/** TODO: fix ddfc... trace should *not* be a part of communication! */
 	driverContextExecute(drvCtx, "communication.trace.enable(1)");
 	
 	for(i = 0; i < 10; i++)
 	{
-		printf("___testing %d\n", i);
+		printf("___testing %d \n", i);
 	}
 	
   while(1)
