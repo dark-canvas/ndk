@@ -26,10 +26,11 @@
 #define MALLOC_270_H
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-#include <stddef.h>   /* for size_t */
+#include <stddef.h>             /* for size_t */
 
 /*
   malloc(size_t n)
@@ -51,9 +52,9 @@ extern "C" {
 */
 
 #ifndef USE_DL_PREFIX
-void*  malloc(size_t);
+   void *malloc(size_t);
 #else
-void*  dlmalloc(size_t);
+   void *dlmalloc(size_t);
 #endif
 
 /*
@@ -68,9 +69,9 @@ void*  dlmalloc(size_t);
   back unused memory to the system, thus reducing program footprint.
 */
 #ifndef USE_DL_PREFIX
-void     free(void*);
+   void free(void *);
 #else
-void     dlfree(void*);
+   void dlfree(void *);
 #endif
 
 /*
@@ -79,9 +80,9 @@ void     dlfree(void*);
   set to zero.
 */
 #ifndef USE_DL_PREFIX
-void*  calloc(size_t, size_t);
+   void *calloc(size_t, size_t);
 #else
-void*  dlcalloc(size_t, size_t);
+   void *dlcalloc(size_t, size_t);
 #endif
 
 /*
@@ -112,9 +113,9 @@ void*  dlcalloc(size_t, size_t);
 */
 
 #ifndef USE_DL_PREFIX
-void*  realloc(void*, size_t);
+   void *realloc(void *, size_t);
 #else
-void*  dlrealloc(void*, size_t);
+   void *dlrealloc(void *, size_t);
 #endif
 
 /*
@@ -131,11 +132,10 @@ void*  dlrealloc(void*, size_t);
 */
 
 #ifndef USE_DL_PREFIX
-void*  memalign(size_t, size_t);
+   void *memalign(size_t, size_t);
 #else
-void*  dlmemalign(size_t, size_t);
+   void *dlmemalign(size_t, size_t);
 #endif
-
 
 /*
   valloc(size_t n);
@@ -145,11 +145,10 @@ void*  dlmemalign(size_t, size_t);
 */
 
 #ifndef USE_DL_PREFIX
-void*  valloc(size_t);
+   void *valloc(size_t);
 #else
-void*  dlvalloc(size_t);
+   void *dlvalloc(size_t);
 #endif
-
 
 /*
   independent_calloc(size_t n_elements, size_t element_size, void* chunks[]);
@@ -205,9 +204,9 @@ void*  dlvalloc(size_t);
 */
 
 #ifndef USE_DL_PREFIX
-void** independent_calloc(size_t, size_t, void**);
+   void **independent_calloc(size_t, size_t, void **);
 #else
-void** dlindependent_calloc(size_t, size_t, void**);
+   void **dlindependent_calloc(size_t, size_t, void **);
 #endif
 
 /*
@@ -271,11 +270,10 @@ void** dlindependent_calloc(size_t, size_t, void**);
 */
 
 #ifndef USE_DL_PREFIX
-void** independent_comalloc(size_t, size_t*, void**);
+   void **independent_comalloc(size_t, size_t *, void **);
 #else
-void** dlindependent_comalloc(size_t, size_t*, void**);
+   void **dlindependent_comalloc(size_t, size_t *, void **);
 #endif
-
 
 /*
   pvalloc(size_t n);
@@ -284,9 +282,9 @@ void** dlindependent_comalloc(size_t, size_t*, void**);
  */
 
 #ifndef USE_DL_PREFIX
-void*  pvalloc(size_t);
+   void *pvalloc(size_t);
 #else
-void*  dlpvalloc(size_t);
+   void *dlpvalloc(size_t);
 #endif
 
 /*
@@ -299,11 +297,10 @@ void*  dlpvalloc(size_t);
 */
 
 #ifndef USE_DL_PREFIX
-void     cfree(void*);
+   void cfree(void *);
 #else
-void     dlcfree(void*);
+   void dlcfree(void *);
 #endif
-
 
 /*
   malloc_trim(size_t pad);
@@ -331,11 +328,10 @@ void     dlcfree(void*);
 */
 
 #ifndef USE_DL_PREFIX
-int      malloc_trim(size_t);
+   int malloc_trim(size_t);
 #else
-int      dlmalloc_trim(size_t);
+   int dlmalloc_trim(size_t);
 #endif
-
 
 /*
   malloc_usable_size(void* p);
@@ -353,11 +349,10 @@ int      dlmalloc_trim(size_t);
 */
 
 #ifndef USE_DL_PREFIX
-size_t   malloc_usable_size(void*);
+   size_t malloc_usable_size(void *);
 #else
-size_t   dlmalloc_usable_size(void*);
+   size_t dlmalloc_usable_size(void *);
 #endif
-
 
 /*
   malloc_stats();
@@ -380,9 +375,9 @@ size_t   dlmalloc_usable_size(void*);
 */
 
 #ifndef USE_DL_PREFIX
-void     malloc_stats();
+   void malloc_stats();
 #else
-void     dlmalloc_stats();
+   void dlmalloc_stats();
 #endif
 
 /*
@@ -425,25 +420,26 @@ void     dlmalloc_stats();
 
 #ifndef HAVE_USR_INCLUDE_MALLOC_H
 #ifndef _MALLOC_H
-struct mallinfo {
-  int arena;    
-  int ordblks;  
-  int smblks;   
-  int hblks;    
-  int hblkhd;   
-  int usmblks;  
-  int fsmblks;  
-  int uordblks; 
-  int fordblks; 
-  int keepcost; 
-};
+   struct mallinfo
+   {
+      int arena;
+      int ordblks;
+      int smblks;
+      int hblks;
+      int hblkhd;
+      int usmblks;
+      int fsmblks;
+      int uordblks;
+      int fordblks;
+      int keepcost;
+   };
 #endif
 #endif
 
 #ifndef USE_DL_PREFIX
-struct mallinfo mallinfo(void);
+   struct mallinfo mallinfo(void);
 #else
-struct mallinfo mallinfo(void);
+   struct mallinfo mallinfo(void);
 #endif
 
 /*
@@ -469,9 +465,9 @@ struct mallinfo mallinfo(void);
 */
 
 #ifndef USE_DL_PREFIX
-int  mallopt(int, int);
+   int mallopt(int, int);
 #else
-int  dlmallopt(int, int);
+   int dlmallopt(int, int);
 #endif
 
 /* Descriptions of tuning options */
@@ -595,7 +591,6 @@ int  dlmallopt(int, int);
 
 #define M_TOP_PAD           -2
 
-
 /*
   M_MMAP_THRESHOLD is the request size threshold for using mmap()
   to service a request. Requests of at least this size that cannot
@@ -651,17 +646,16 @@ int  dlmallopt(int, int);
 
 #define M_MMAP_MAX          -4
 
-
 /* Unused SVID2/XPG mallopt options, listed for completeness */
 
 #ifndef M_NBLKS
-#define M_NLBLKS  2    /* UNUSED in this malloc */
+#define M_NLBLKS  2             /* UNUSED in this malloc */
 #endif
 #ifndef M_GRAIN
-#define M_GRAIN   3    /* UNUSED in this malloc */
+#define M_GRAIN   3             /* UNUSED in this malloc */
 #endif
 #ifndef M_KEEP
-#define M_KEEP    4    /* UNUSED in this malloc */
+#define M_KEEP    4             /* UNUSED in this malloc */
 #endif
 
 /* 
@@ -669,11 +663,11 @@ int  dlmallopt(int, int);
 */
 
 #ifndef _ALLOCA_H
-extern void* alloca(size_t);
+   extern void *alloca(size_t);
 #endif
 
 #ifdef __cplusplus
-};  /* end of extern "C" */
+};                              /* end of extern "C" */
 #endif
 
 #endif /* MALLOC_270_H */

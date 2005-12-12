@@ -19,115 +19,100 @@
 Array IDT = { 0x0, 256, 8 };
 
 char *exceptionNames[19] = {
-  "Divide by Zero",
-  "Debug",
-  "NMI",
-  "Breakpoint",
-  "Overflow",
-  "Out of Bounds",
-  "Invalid Opcode",
-  "FPU Not Found",
-  "Double-Fault",
-  "CoProcessor Segment Overrun",
-  "Invalid TSS",
-  "Segment Not Present",
-  "Stack",
-  "General Protection",
-  "Page Fault",
-  "Reserved",
-  "FPU Error",
-  "Alignment Check",
-  "Machine Check" };
+   "Divide by Zero",
+   "Debug",
+   "NMI",
+   "Breakpoint",
+   "Overflow",
+   "Out of Bounds",
+   "Invalid Opcode",
+   "FPU Not Found",
+   "Double-Fault",
+   "CoProcessor Segment Overrun",
+   "Invalid TSS",
+   "Segment Not Present",
+   "Stack",
+   "General Protection",
+   "Page Fault",
+   "Reserved",
+   "FPU Error",
+   "Alignment Check",
+   "Machine Check"
+};
 
-void idtInit(void) {
-  /* All the below wrappers are created in isr.asm
-   *
-   * They simply push all registers to the stack, and
-   * call stdHandler, which, in turn prints them out and
-   * halts.
-   */
-  createGate(&IDT, 0x00, (long)int00h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x01, (long)int01h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x02, (long)int02h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x03, (long)int03h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x04, (long)int04h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x05, (long)int05h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x06, (long)int06h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x07, (long)int07h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x08, (long)int08h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x09, (long)int09h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x0A, (long)int0Ah_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x0B, (long)int0Bh_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x0C, (long)int0Ch_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x0D, (long)int0Dh_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x0E, (long)int0Eh_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x0F, (long)int0Fh_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x10, (long)int10h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x11, (long)int11h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x12, (long)int12h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x13, (long)int13h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x14, (long)int14h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x15, (long)int15h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x16, (long)int16h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x17, (long)int17h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x18, (long)int18h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x19, (long)int19h_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x1A, (long)int1Ah_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x1B, (long)int1Bh_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x1C, (long)int1Ch_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x1D, (long)int1Dh_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x1E, (long)int1Eh_wrapper, SEL_P0_CODE, D_INT);
-  createGate(&IDT, 0x1F, (long)int1Fh_wrapper, SEL_P0_CODE, D_INT);
-  return;
+void idtInit(void)
+{
+   /* All the below wrappers are created in isr.asm
+    *
+    * They simply push all registers to the stack, and
+    * call stdHandler, which, in turn prints them out and
+    * halts.
+    */
+   createGate(&IDT, 0x00, (long) int00h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x01, (long) int01h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x02, (long) int02h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x03, (long) int03h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x04, (long) int04h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x05, (long) int05h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x06, (long) int06h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x07, (long) int07h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x08, (long) int08h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x09, (long) int09h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x0A, (long) int0Ah_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x0B, (long) int0Bh_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x0C, (long) int0Ch_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x0D, (long) int0Dh_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x0E, (long) int0Eh_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x0F, (long) int0Fh_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x10, (long) int10h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x11, (long) int11h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x12, (long) int12h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x13, (long) int13h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x14, (long) int14h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x15, (long) int15h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x16, (long) int16h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x17, (long) int17h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x18, (long) int18h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x19, (long) int19h_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x1A, (long) int1Ah_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x1B, (long) int1Bh_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x1C, (long) int1Ch_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x1D, (long) int1Dh_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x1E, (long) int1Eh_wrapper, SEL_P0_CODE, D_INT);
+   createGate(&IDT, 0x1F, (long) int1Fh_wrapper, SEL_P0_CODE, D_INT);
+   return;
 }
 
-void stdHandler (short exceptionNum,
-                 short cs,
-		  long ip,
-		 short error,
-		 short taskReg,
-		  long eflags,
-		  long edi,
-		  long esi,
-		  long ebp,
-		  long esp,
-		  long ebx,
-		  long edx,
-		  long ecx,
-		  long eax,
-		 short ss,
-		 short gs,
-		 short fs,
-		 short es,
-		 short ds)
+void stdHandler(short exceptionNum, short cs, long ip, short error, short taskReg, long eflags,
+                long edi, long esi, long ebp, long esp, long ebx, long edx, long ecx, long eax,
+                short ss, short gs, short fs, short es, short ds)
 {
-	Task task;
+   Task task;
 
-	if(exceptionNum < 19)
-	{
-		printf("%s Exception\n", exceptionNames[exceptionNum]);
-	}
+   if(exceptionNum < 19)
+   {
+      printf("%s Exception\n", exceptionNames[exceptionNum]);
+   }
 
-	printf("Exception num: 0x%2x\n", (long)exceptionNum);
-	printf("   at address: 0x%2x:0x%8x\n", (long)cs, ip);
+   printf("Exception num: 0x%2x\n", (long) exceptionNum);
+   printf("   at address: 0x%2x:0x%8x\n", (long) cs, ip);
 
-	if (exceptionHasErrorCode[exceptionNum])
-	{
-		printf ("   Error Code: 0x%x [ Index: 0x%x, Type:%d ]\n",
-					error, error >> 3, error & 7);
-	}
-	printf("Task Register: 0x%x\n", (long)taskReg);
-	printf("       EFlags: 0x%8x\n\n", (long)eflags);
+   if(exceptionHasErrorCode[exceptionNum])
+   {
+      printf("   Error Code: 0x%x [ Index: 0x%x, Type:%d ]\n", error, error >> 3, error & 7);
+   }
+   printf("Task Register: 0x%x\n", (long) taskReg);
+   printf("       EFlags: 0x%8x\n\n", (long) eflags);
 
-	printf("ds: 0x%2x \teax: 0x%8x \tedi: 0x%8x\n", (long)ds, eax, edi);
-	printf("es: 0x%2x \tebx: 0x%8x \tesi: 0x%8x\n", (long)es, ebx, esi);
-	printf("fs: 0x%2x \tecx: 0x%8x \tebp: 0x%8x\n", (long)fs, ecx, ebp);
-	printf("gs: 0x%2x \tedx: 0x%8x \tesp: 0x%8x\n", (long)gs, edx, esp);
-	printf("ss: 0x%2x \n", (long)ss);
+   printf("ds: 0x%2x \teax: 0x%8x \tedi: 0x%8x\n", (long) ds, eax, edi);
+   printf("es: 0x%2x \tebx: 0x%8x \tesi: 0x%8x\n", (long) es, ebx, esi);
+   printf("fs: 0x%2x \tecx: 0x%8x \tebp: 0x%8x\n", (long) fs, ecx, ebp);
+   printf("gs: 0x%2x \tedx: 0x%8x \tesp: 0x%8x\n", (long) gs, edx, esp);
+   printf("ss: 0x%2x \n", (long) ss);
 
-	taskGetCurrent(&task);
-	taskPrintStackTrace(task);
+   taskGetCurrent(&task);
+   taskPrintStackTrace(task);
 
-	asm("stopHere:\n hlt\n jmp stopHere\n");
-	//exit (0);
+   asm("stopHere:\n hlt\n jmp stopHere\n");
+   //exit (0);
 }

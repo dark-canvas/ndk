@@ -48,134 +48,137 @@ typedef struct _Driver *Driver;
 
 //typedef DriverItem (*DriverItemQueryFunction)(Driver driver, void **retVal, uint32 numParams, ...);
 
-typedef ErrorCode (*DriverInitFunction)(Driver drv);
-typedef ErrorCode (*DriverFinalFunction)(Driver drv);
+typedef ErrorCode(*DriverInitFunction) (Driver drv);
+typedef ErrorCode(*DriverFinalFunction) (Driver drv);
 
 typedef enum _DriverParamType
 {
-	DriverParamVoid,
-	DriverParamCharacter,
-	DriverParamString,
-	DriverParamStringUtf,
-	DriverParamInteger64,
-	DriverParamInteger32,
-	DriverParamInteger16,
-	DriverParamInteger8,
-	DriverParamUnsignedInteger64,
-	DriverParamUnsignedInteger32,
-	DriverParamUnsignedInteger16,
-	DriverParamUnsignedInteger8,
-	DriverParamBoolean,
-	DriverParamPointer
+   DriverParamVoid,
+   DriverParamCharacter,
+   DriverParamString,
+   DriverParamStringUtf,
+   DriverParamInteger64,
+   DriverParamInteger32,
+   DriverParamInteger16,
+   DriverParamInteger8,
+   DriverParamUnsignedInteger64,
+   DriverParamUnsignedInteger32,
+   DriverParamUnsignedInteger16,
+   DriverParamUnsignedInteger8,
+   DriverParamBoolean,
+   DriverParamPointer
 } DriverParamType;
 
 typedef union _DriverVariable
 {
-	char    character;
-	uint64  longInteger;
-	uint32  integer;
-	String  string;
-	Pointer pointer;
-	Boolean boolean;
+   char character;
+   uint64 longInteger;
+   uint32 integer;
+   String string;
+   Pointer pointer;
+   Boolean boolean;
 } DriverVariable;
 
 typedef struct _DriverParam
 {
-	DriverParamType type;
-	String name;
+   DriverParamType type;
+   String name;
 } *DriverParam;
 
-typedef DriverVariable (*DriverItemHandlerFunction)(Driver driver, DriverVariable vars[]);
+typedef DriverVariable(*DriverItemHandlerFunction) (Driver driver, DriverVariable vars[]);
 
 struct _DriverItem
 {
-	String name;
-	uint32 numParams;
-	DriverParam *params; /* contiguous list? */
-	List subItems;
-	ListIterator subItemsIterator;
-	DriverParamType returnType;
-	
-	/**
+   String name;
+   uint32 numParams;
+   DriverParam *params;         /* contiguous list? */
+   List subItems;
+   ListIterator subItemsIterator;
+   DriverParamType returnType;
+
+   /**
 	* When set, will contain the driver that defined this DriverItem.
 	* This variable is only set on root items, for simplicity and speed.  As such, 
 	* when traversing the list, the current driver in the hierarchy must be maintained 
 	* by checking this variable.  If set, use this variable, otherwise, keep the 
 	* previous.
 	*/
-	Driver driver;
-	//DriverItemQueryFunction func;
-	// TODO: union handler and get? (or set?  can set be NULL?)
-	DriverItemHandlerFunction handlerFunc;
-	DriverItemHandlerFunction getHandlerFunc;
-	DriverItemHandlerFunction setHandlerFunc;
+   Driver driver;
+   //DriverItemQueryFunction func;
+   // TODO: union handler and get? (or set?  can set be NULL?)
+   DriverItemHandlerFunction handlerFunc;
+   DriverItemHandlerFunction getHandlerFunc;
+   DriverItemHandlerFunction setHandlerFunc;
 };
 
 struct _Driver
 {
-	DriverItem rootItem;
-	String baseLoc;
-	MessageQueue queue;
-	DriverInitFunction init;
-	DriverFinalFunction final;
-	ErrorCode initReturnCode;
-	Semaphore syncSemaphore;
-	Task task;
+   DriverItem rootItem;
+   String baseLoc;
+   MessageQueue queue;
+   DriverInitFunction init;
+   DriverFinalFunction final;
+   ErrorCode initReturnCode;
+   Semaphore syncSemaphore;
+   Task task;
 };
 
 // todo: define
 typedef struct _DriverContext
 {
-	/**
+   /**
 	* used to hold the driver that currently implements this portion of the 
 	* driver hierarchy
 	*/
-	Driver driver;
-	DriverItem location;
-	Pointer contextInfo;
+   Driver driver;
+   DriverItem location;
+   Pointer contextInfo;
 } *DriverContext;
 
-ErrorCode driverCreate(Driver *driver);
-ErrorCode driverCreateFromObject(Driver *driver, Object object);
+ErrorCode driverCreate(Driver * driver);
+ErrorCode driverCreateFromObject(Driver * driver, Object object);
 ErrorCode driverSetRoot(Driver driver, String loc, DriverItem root);
 ErrorCode driverSetMetaData(Driver driver, String key, String value);
-ErrorCode driverGetMessageQueue(Driver driver, MessageQueue *queue);
+ErrorCode driverGetMessageQueue(Driver driver, MessageQueue * queue);
 ErrorCode driverReserveIrq(Driver drv, uint32 irq);
 ErrorCode driverReservePort(Driver drv, uint32 port);
 ErrorCode driverReserveMemory(Driver drv, uint32 port);
 ErrorCode driverReserveIrqRange(Driver drv, uint32 lowest, uint32 highest);
 ErrorCode driverReservePortRange(Driver drv, uint32 lowest, uint32 highest);
 ErrorCode driverReserveMemoryRange(Driver drv, uint32 lowest, uint32 highest);
-ErrorCode driverDestroy(Driver *driver);
+ErrorCode driverDestroy(Driver * driver);
 
 /** TODO: move to driverItem.[h,c] */
-ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType, 
-											  uint32 numParams, DriverParam params[],
-											  DriverItemHandlerFunction func);
-ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamType type,
-												DriverItemHandlerFunction getHandler,
-												DriverItemHandlerFunction setHandler);
-ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name);
+ErrorCode driverItemCreateFunction(DriverItem * dItem, String name, DriverParamType returnType,
+                                   uint32 numParams, DriverParam params[],
+                                   DriverItemHandlerFunction func);
+ErrorCode driverItemCreateParameter(DriverItem * dItem, String name, DriverParamType type,
+                                    DriverItemHandlerFunction getHandler,
+                                    DriverItemHandlerFunction setHandler);
+ErrorCode driverItemCreateNamespace(DriverItem * dItem, String name);
 ErrorCode driverItemAdd(DriverItem root, DriverItem child);
 
 /** TODO: mode to driverParam.[h,c] */
-ErrorCode driverParamCreate(DriverParam *param, String name, DriverParamType type);
-ErrorCode driverParamDestroy(DriverParam *param);
+ErrorCode driverParamCreate(DriverParam * param, String name, DriverParamType type);
+ErrorCode driverParamDestroy(DriverParam * param);
 
 /** TODO: move to driverManager.[c,h] */
 ErrorCode driverManagerInit(void);
 ErrorCode driverManagerFinal(void);
 ErrorCode driverManagerAdd(Driver driver);
 ErrorCode driverManagerRemove(Driver driver);
+
 /** Debug function... */
 ErrorCode driverManagerShowTree(void);
 
 /** TODO: move to driverContext.[c,h] */
-ErrorCode driverContextCreate(DriverContext *dc, String url);
+ErrorCode driverContextCreate(DriverContext * dc, String url);
+
 /** TODO: devise method of passing params in (other then just string?) and out (pointer to ret?) */
 ErrorCode driverContextExecute(DriverContext dc, String url);
-ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String url);
-ErrorCode driverContextDestroy(DriverContext *dc);
+ErrorCode driverContextTraverse(DriverContext * to, DriverContext from, String url);
+ErrorCode driverContextDestroy(DriverContext * dc);
+
 /*
 driverCreateItem(&root, "serial", DriverItemCapabilitiesNoAccess, serialFunction);
 driverAddParam(root, "portNumber", DriverParamInteger16);

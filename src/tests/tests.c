@@ -15,14 +15,14 @@
 
 struct _TestCase
 {
-	String name;
-	TestCaseFunction exec;
+   String name;
+   TestCaseFunction exec;
 };
 
 struct _TestGroup
 {
-	String name;
-	List testCases;
+   String name;
+   List testCases;
 };
 
 static List testGroups;
@@ -30,97 +30,97 @@ static ListIterator testGroupIterator;
 
 ErrorCode testsInit(void)
 {
-	TestGroup group;
+   TestGroup group;
 
-	// something in here causes a crash... not sure just yet...
-	printf("Initializing test cases\n");
+   // something in here causes a crash... not sure just yet...
+   printf("Initializing test cases\n");
 
-	listCreate(&testGroups);
-	listIteratorCreate(&testGroupIterator, testGroups);
+   listCreate(&testGroups);
+   listIteratorCreate(&testGroupIterator, testGroups);
 
-	//testsBTreeInit(&group);
-	//listAddBack(testGroups, group);
+   //testsBTreeInit(&group);
+   //listAddBack(testGroups, group);
 
-	testsDriverManagerInit(&group);
-	listAddBack(testGroups, group);
-	
+   testsDriverManagerInit(&group);
+   listAddBack(testGroups, group);
+
 #if !STANDALONE
-	testsMutexInit(&group);
-	listAddBack(testGroups, group);
+   testsMutexInit(&group);
+   listAddBack(testGroups, group);
 #endif
 
-	//testsSemaphoreInit(&group); listAddBack(testGroups, group);
+   //testsSemaphoreInit(&group); listAddBack(testGroups, group);
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
 ErrorCode testsFinal(void)
 {
-	listDestroy(&testGroups);
-	listIteratorDestroy(&testGroupIterator);
-	return ErrorNoError;
+   listDestroy(&testGroups);
+   listIteratorDestroy(&testGroupIterator);
+   return ErrorNoError;
 }
 
 ErrorCode testsStart(void)
 {
-	TestGroup testGroup;
-	TestCase testCase;
-	ListIterator testCaseIterator;
-	ErrorCode ec;
-	uint32 length;
+   TestGroup testGroup;
+   TestCase testCase;
+   ListIterator testCaseIterator;
+   ErrorCode ec;
+   uint32 length;
 
    listGetLength(testGroups, &length);
-	printf("There are %d test groups\n", length);
+   printf("There are %d test groups\n", length);
 
-	listIteratorReset(testGroupIterator);
-	while((ec = listIteratorGetNext(testGroupIterator, (void**)&testGroup)) == ErrorNoError)
-	{
-		printf("executing test group %s\n", testGroup->name);
-		listIteratorCreate(&testCaseIterator, testGroup->testCases);
+   listIteratorReset(testGroupIterator);
+   while((ec = listIteratorGetNext(testGroupIterator, (void **) &testGroup)) == ErrorNoError)
+   {
+      printf("executing test group %s\n", testGroup->name);
+      listIteratorCreate(&testCaseIterator, testGroup->testCases);
 
-		//timerDelay(2000);
+      //timerDelay(2000);
 
-		while(listIteratorGetNext(testCaseIterator, (void**)&testCase) == ErrorNoError)
-		{
-			printf("  executing test case %s\n", testCase->name);
-			testCase->exec(testCase);
-			//timerDelay(2000);
-		}
+      while(listIteratorGetNext(testCaseIterator, (void **) &testCase) == ErrorNoError)
+      {
+         printf("  executing test case %s\n", testCase->name);
+         testCase->exec(testCase);
+         //timerDelay(2000);
+      }
 
-		listIteratorDestroy(&testCaseIterator);
-	}
-	printf("done testing %d %x\n", ec, testGroup);
-	return ErrorNoError;
+      listIteratorDestroy(&testCaseIterator);
+   }
+   printf("done testing %d %x\n", ec, testGroup);
+   return ErrorNoError;
 }
 
-ErrorCode testCaseCreate(TestCase *tc, String name, TestCaseFunction func)
+ErrorCode testCaseCreate(TestCase * tc, String name, TestCaseFunction func)
 {
-	TestCase tCase = (TestCase)malloc(sizeof(struct _TestCase));
+   TestCase tCase = (TestCase) malloc(sizeof(struct _TestCase));
 
-	tCase->name = name;
-	tCase->exec = func;
+   tCase->name = name;
+   tCase->exec = func;
 
-	*tc = tCase;
+   *tc = tCase;
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
-ErrorCode testGroupCreate(TestGroup *group, String name)
+ErrorCode testGroupCreate(TestGroup * group, String name)
 {
-	TestGroup tg;
+   TestGroup tg;
 
-	tg = (TestGroup)malloc(sizeof(struct _TestGroup));
-	tg->name = name;
+   tg = (TestGroup) malloc(sizeof(struct _TestGroup));
+   tg->name = name;
 
-	listCreate(&tg->testCases);
+   listCreate(&tg->testCases);
 
-	*group = tg;
+   *group = tg;
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
 ErrorCode testGroupAddTestCase(TestGroup group, TestCase tc)
 {
-	listAddBack(group->testCases, (void*)tc);
-	return ErrorNoError;
+   listAddBack(group->testCases, (void *) tc);
+   return ErrorNoError;
 }

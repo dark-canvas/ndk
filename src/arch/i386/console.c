@@ -17,11 +17,13 @@
 #define MONO_VIDEO	0xB0000
 
 /* The number of lines and columns (1 based, not 0 based!) */
-static long consoleCols   = 80;
-static long consoleLines  = 25;
+static long consoleCols = 80;
+static long consoleLines = 25;
+
 /* precalculate some commonly used equations */
 static long consoleBytesPerLine = 80 * 2;
-static long consoleTotalBytes   = 4000;
+static long consoleTotalBytes = 4000;
+
 /* The attribute of an character. */
 static char consoleAttrib = 15;
 
@@ -45,130 +47,127 @@ static ConsoleCharacterListener charListener;
 
 ErrorCode consoleInit(void)
 {
-	// check for mono adaptor?
-	consoleAddr = (unsigned char *) COLOUR_VIDEO;
+   // check for mono adaptor?
+   consoleAddr = (unsigned char *) COLOUR_VIDEO;
 
-	windowAddrTop = (unsigned char *)consoleAddr;
-	windowAddrSize = consoleTotalBytes;
-	
-	charListener = NULL;
+   windowAddrTop = (unsigned char *) consoleAddr;
+   windowAddrSize = consoleTotalBytes;
 
-	consoleClear();
+   charListener = NULL;
 
-	return ErrorNoError;
+   consoleClear();
+
+   return ErrorNoError;
 }
 
 /* Clear the screen and initialize VIDEO, XPOS and YPOS. */
-ErrorCode consoleClear (void)
+ErrorCode consoleClear(void)
 {
-	int i;
+   int i;
 
-	for (i = 0; i < consoleCols * (consoleLines-1) * 2; i++)
-		*(consoleAddr + i) = 0;
+   for(i = 0; i < consoleCols * (consoleLines - 1) * 2; i++)
+      *(consoleAddr + i) = 0;
 
-	consoleXPos = 0;
-	consoleYPos = 0;
+   consoleXPos = 0;
+   consoleYPos = 0;
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
 /* Put the character C on the screen. */
 ErrorCode consolePutChar(int c)
 {
-	if(charListener)
-	{
-		charListener(c);
-	}
-	
-	if (c == '\n' || c == '\r')
-	{
-	newline:
-		consoleXPos = 0;
-		consoleYPos++;
-		if(consoleYPos >= (consoleLines-1))
-		{
-			consoleYPos = consoleLines-1;
-			// scroll up a line
-			memcpy(windowAddrTop,
-					 windowAddrTop + consoleBytesPerLine,
-					 windowAddrSize - consoleBytesPerLine );
-			// clear the last line
-			memset(windowAddrTop + windowAddrSize - consoleBytesPerLine,
-					0,
-					consoleBytesPerLine);
-		}
-		
-		/** NOTE: function return in middle, fix */
-		return;
-	}
-	else if (c == '\t')
-	{
-		consoleXPos += (8 - (consoleXPos & 7));
-		/** NOTE: function return in middle, fix */
-		return;
-	}
+   if(charListener)
+   {
+      charListener(c);
+   }
 
-	*(consoleAddr + (consoleXPos + consoleYPos * consoleCols) * 2)     = c & 0xFF;
-	*(consoleAddr + (consoleXPos + consoleYPos * consoleCols) * 2 + 1) = consoleAttrib;
+   if(c == '\n' || c == '\r')
+   {
+    newline:
+      consoleXPos = 0;
+      consoleYPos++;
+      if(consoleYPos >= (consoleLines - 1))
+      {
+         consoleYPos = consoleLines - 1;
+         // scroll up a line
+         memcpy(windowAddrTop, windowAddrTop + consoleBytesPerLine,
+                windowAddrSize - consoleBytesPerLine);
+         // clear the last line
+         memset(windowAddrTop + windowAddrSize - consoleBytesPerLine, 0, consoleBytesPerLine);
+      }
 
-	consoleXPos++;
-	if (consoleXPos >= consoleCols)
-		goto newline;
-	
-	return ErrorNoError;
+      /** NOTE: function return in middle, fix */
+      return;
+   }
+   else if(c == '\t')
+   {
+      consoleXPos += (8 - (consoleXPos & 7));
+      /** NOTE: function return in middle, fix */
+      return;
+   }
+
+   *(consoleAddr + (consoleXPos + consoleYPos * consoleCols) * 2) = c & 0xFF;
+   *(consoleAddr + (consoleXPos + consoleYPos * consoleCols) * 2 + 1) = consoleAttrib;
+
+   consoleXPos++;
+   if(consoleXPos >= consoleCols)
+      goto newline;
+
+   return ErrorNoError;
 }
 
-ErrorCode consoleGetSize(uint32 *rows, uint32 *cols)
+ErrorCode consoleGetSize(uint32 * rows, uint32 * cols)
 {
-	*rows = consoleLines;	// make lines 1 based!
-	*cols = consoleCols;		// cols is already 1 based
+   *rows = consoleLines;        // make lines 1 based!
+   *cols = consoleCols;         // cols is already 1 based
 }
 
-ErrorCode consoleGetFormat(ConsoleColourFormat *format)
+ErrorCode consoleGetFormat(ConsoleColourFormat * format)
 {
-	*format = ConsoleColour_TBgIFgI_844;
+   *format = ConsoleColour_TBgIFgI_844;
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
-ErrorCode consoleGetFrameBuffer(Pointer *buffer)
+ErrorCode consoleGetFrameBuffer(Pointer * buffer)
 {
-	*buffer = (Pointer)COLOUR_VIDEO;
+   *buffer = (Pointer) COLOUR_VIDEO;
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
 ErrorCode consoleEnableCharacterListener(ConsoleCharacterListener characterListener)
 {
-	ErrorCode err = ErrorNoError;
-	
-	charListener = characterListener;
-	
-	return err;
+   ErrorCode err = ErrorNoError;
+
+   charListener = characterListener;
+
+   return err;
 }
 
 ErrorCode consoleDisableCharacterListener(ConsoleCharacterListener characterListener)
 {
-	ErrorCode err = ErrorNoError;
-	
-	charListener = NULL;
-	
-	return err;
+   ErrorCode err = ErrorNoError;
+
+   charListener = NULL;
+
+   return err;
 }
 
 ErrorCode consoleLockScrollWindowRect(uint32 row1, uint32 col1, uint32 row2, uint32 col2)
 {
-	return ErrorNotImplemented;
+   return ErrorNotImplemented;
 }
 
 ErrorCode consoleLockScrollWindow(uint32 row1, uint32 row2)
 {
-	// make zero based!
-	row1--;
-	row2--;
+   // make zero based!
+   row1--;
+   row2--;
 
-	windowAddrTop = (unsigned char *)(consoleAddr + (consoleBytesPerLine * row1));
-	windowAddrSize = ((row2 - row1) + 1) * consoleBytesPerLine;
+   windowAddrTop = (unsigned char *) (consoleAddr + (consoleBytesPerLine * row1));
+   windowAddrSize = ((row2 - row1) + 1) * consoleBytesPerLine;
 
-	return ErrorNoError;
+   return ErrorNoError;
 }

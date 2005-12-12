@@ -12,33 +12,35 @@
  */
 #include "descgate.h"
 
-void createDescriptor(Array *table, short descNum, long base,
-                      long limit, long control) {
-  Descriptor *desc;
-  desc = (Descriptor *)arrayElementAt(table, descNum);
-  //(Descriptor *)(table + desc_num * 8);
+void createDescriptor(Array * table, short descNum, long base, long limit, long control)
+{
+   Descriptor *desc;
 
-  desc->limit_low   = limit & 0xffff;
-  desc->base_low    = base  & 0xffff;
-  desc->base_med    = (base >> 16) & 0xff;
-  desc->access      = (control+D_PRESENT) >> 8;
-  desc->limit_high  = limit >> 16;
-  desc->granularity = (control & 0xff) >> 4;
-  desc->base_high   = base  >> 24;
+   desc = (Descriptor *) arrayElementAt(table, descNum);
+   //(Descriptor *)(table + desc_num * 8);
 
-  return;
+   desc->limit_low = limit & 0xffff;
+   desc->base_low = base & 0xffff;
+   desc->base_med = (base >> 16) & 0xff;
+   desc->access = (control + D_PRESENT) >> 8;
+   desc->limit_high = limit >> 16;
+   desc->granularity = (control & 0xff) >> 4;
+   desc->base_high = base >> 24;
+
+   return;
 }
 
-void createGate(Array *table, short descNum, long offset,
-                    short selector, long control) {
-  Gate *gate;
-  gate = (Gate *)arrayElementAt(table, descNum);
-  //(Gate *)(table + desc_num * 8);
+void createGate(Array * table, short descNum, long offset, short selector, long control)
+{
+   Gate *gate;
 
-  gate->offset_low  = offset & 0xffff;
-  gate->selector    = selector;
-  gate->access      = control + D_PRESENT;
-  gate->offset_high = offset >> 16;
+   gate = (Gate *) arrayElementAt(table, descNum);
+   //(Gate *)(table + desc_num * 8);
 
-  return;
+   gate->offset_low = offset & 0xffff;
+   gate->selector = selector;
+   gate->access = control + D_PRESENT;
+   gate->offset_high = offset >> 16;
+
+   return;
 }

@@ -27,8 +27,8 @@
 
 //#include "buildProperties.h"
 
-ErrorCode interface(driverInit)(void);
-ErrorCode interface(driverFinal)(void);
+ErrorCode interface(driverInit) (void);
+ErrorCode interface(driverFinal) (void);
 
 #endif
 

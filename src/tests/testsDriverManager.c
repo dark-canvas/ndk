@@ -15,23 +15,23 @@ static ErrorCode testDriverManagerAdd(TestCase me);
 
 static DriverItem driverRoot;
 
-ErrorCode testsDriverManagerInit(TestGroup *group)
+ErrorCode testsDriverManagerInit(TestGroup * group)
 {
-	TestCase tc;
+   TestCase tc;
 
-	testGroupCreate(group, "driverManager");
+   testGroupCreate(group, "driverManager");
 
-	testCaseCreate(&tc, "add", testDriverManagerAdd);
-	testGroupAddTestCase(*group, tc);
+   testCaseCreate(&tc, "add", testDriverManagerAdd);
+   testGroupAddTestCase(*group, tc);
 }
 
 static ErrorCode testDriverManagerAdd(TestCase me)
 {
-	Driver driver;
+   Driver driver;
 
-	driverCreate(&driver);
-	driverSetRoot(driver, "", driverRoot);
-	driverManagerAdd(driver);
+   driverCreate(&driver);
+   driverSetRoot(driver, "", driverRoot);
+   driverManagerAdd(driver);
 
-	driverManagerShowTree();
+   driverManagerShowTree();
 }

@@ -28,26 +28,26 @@
 // new API!
 typedef enum _TaskType
 {
-	TaskTypeOS = 0,
-	TaskTypeUser
+   TaskTypeOS = 0,
+   TaskTypeUser
 } TaskType;
 
 typedef enum _TaskState
 {
-	TaskStateDead,
-	TaskStateAlive,
-	TaskStateWaiting,
-	TaskStateTimedOut
+   TaskStateDead,
+   TaskStateAlive,
+   TaskStateWaiting,
+   TaskStateTimedOut
 } TaskState;
 
 typedef enum _TaskWaitingOn
 {
-	TaskWaitingOnMutex,
-	TaskWaitingOnSemaphore,
-	TaskWaitingOnDelay
+   TaskWaitingOnMutex,
+   TaskWaitingOnSemaphore,
+   TaskWaitingOnDelay
 } TaskWaitingOn;
 
-typedef struct _Task* Task;
+typedef struct _Task *Task;
 
 //extern Task currentTask;
 //extern Task firstTask;
@@ -68,28 +68,22 @@ typedef struct _Task* Task;
  * @param priority  The priority of this task
  * \TODO  Should entry return an ErrorCode?
  */
-ErrorCode taskCreate(Task *task,
-                     Task parent,
-                     String name,
-                     void (*entry)(void *),
-                     void *argument,
-                     TaskType type,
-                     uint32 stackSize,
-                     uint8  priority);
+ErrorCode taskCreate(Task * task, Task parent, String name, void (*entry) (void *), void *argument,
+                     TaskType type, uint32 stackSize, uint8 priority);
 
 /**
  * Delete a task, pre-empting it if currently running
  *
  * @param task The handle for the task to delete
  */
-ErrorCode taskDestroy(Task *task);
+ErrorCode taskDestroy(Task * task);
 
 /**
  * Returns the task structure of the currently executing task
  *
  * @param task The task structure of the currently active task
  */
-ErrorCode taskGetCurrent(Task *task);
+ErrorCode taskGetCurrent(Task * task);
 
 /**
  * Return the state of a given task
@@ -97,7 +91,7 @@ ErrorCode taskGetCurrent(Task *task);
  * @param task   The task in question
  * @param state  The state of that task
  */
-ErrorCode taskGetState(Task task, TaskState *state);
+ErrorCode taskGetState(Task task, TaskState * state);
 
 /**
  * Update the state of a given task
@@ -113,7 +107,7 @@ ErrorCode taskSetState(Task task, TaskState state);
  * @param task  The task to query
  * @param queue A pointer to where the queue will be returned
  */
-ErrorCode taskGetMessageQueue(Task task, MessageQueue *queue);
+ErrorCode taskGetMessageQueue(Task task, MessageQueue * queue);
 
 /**
  * Returns the task structure of the first active task created
@@ -160,7 +154,7 @@ ErrorCode taskPrintStackTrace(Task task);
  * @param task  The task in question
  * @param ptr   A copy of the current stack pointer
  */
-ErrorCode taskGetStackPointer(Task task, Pointer *ptr);
+ErrorCode taskGetStackPointer(Task task, Pointer * ptr);
 
 /**
  * Get the base of the stack segment for this task
@@ -168,7 +162,7 @@ ErrorCode taskGetStackPointer(Task task, Pointer *ptr);
  * @param task  The task in question
  * @param ptr   The base address of the stack
  */
-ErrorCode taskGetStackBase(Task task, Pointer *ptr);
+ErrorCode taskGetStackBase(Task task, Pointer * ptr);
 
 /**
  * Get the size of the task.
@@ -176,14 +170,14 @@ ErrorCode taskGetStackBase(Task task, Pointer *ptr);
  * @param task   The task in question
  * @param size   The size of the task's stack
  */
-ErrorCode taskGetStackSize(Task task, uint32 *size);
+ErrorCode taskGetStackSize(Task task, uint32 * size);
 
 /**
  * Returns the direction that the stack increments.
  *
  * @param direction Will return -1 or +1
  */
-ErrorCode taskGetStackDirection(int32 *direction);
+ErrorCode taskGetStackDirection(int32 * direction);
 
 #endif
 

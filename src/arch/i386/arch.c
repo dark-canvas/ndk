@@ -15,18 +15,19 @@
 #include <pic.h>
 #include <rZero.h>
 
-ErrorCode architectureInit(unsigned long magic, unsigned long addr) {
-	consoleInit();
-	multibootInit(magic, addr);
-	pagerInit();
-	idtInit();
-	/* setup the PIC */
-	picInit();
-	rZeroInit();
-	timerInit();
-	//vm86Init();
-	//memoryInit();
-	taskInit();
+ErrorCode architectureInit(unsigned long magic, unsigned long addr)
+{
+   consoleInit();
+   multibootInit(magic, addr);
+   pagerInit();
+   idtInit();
+   /* setup the PIC */
+   picInit();
+   rZeroInit();
+   timerInit();
+   //vm86Init();
+   //memoryInit();
+   taskInit();
 
-	return ErrorNoError;
+   return ErrorNoError;
 }

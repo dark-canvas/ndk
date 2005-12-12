@@ -8,11 +8,11 @@ gcc -o built/bin/standalone built/obj/tests/standalone.o built/obj/debug.o built
 
 int main(void)
 {
-	/* TODO: there should be a global systemInitialize() function or something... so standalone
-	 *       and true OS runs can share init and final code
-	 */
-	driverManagerInit();
-	testsInit();
-	testsStart();
-	driverManagerFinal();
+   /* TODO: there should be a global systemInitialize() function or something... so standalone
+    *       and true OS runs can share init and final code
+    */
+   driverManagerInit();
+   testsInit();
+   testsStart();
+   driverManagerFinal();
 }

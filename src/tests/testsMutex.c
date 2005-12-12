@@ -11,17 +11,17 @@
 
 static ErrorCode testsMutexOne(TestCase me);
 
-ErrorCode testsMutexInit(TestGroup *group)
+ErrorCode testsMutexInit(TestGroup * group)
 {
-	TestCase tc;
+   TestCase tc;
 
-	testGroupCreate(group, "mutex");
+   testGroupCreate(group, "mutex");
 
-	testCaseCreate(&tc, "mutex 1", testsMutexOne);
-	testGroupAddTestCase(*group, tc);
+   testCaseCreate(&tc, "mutex 1", testsMutexOne);
+   testGroupAddTestCase(*group, tc);
 }
 
 static ErrorCode testsMutexOne(TestCase me)
 {
-	printf("in test case one!\n");
+   printf("in test case one!\n");
 }

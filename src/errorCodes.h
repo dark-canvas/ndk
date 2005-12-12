@@ -23,7 +23,8 @@
  * 16 bit platforms portably!
  */
 /*! All possible error codes returned by ndk functions */
-typedef enum _ErrorCode {
+typedef enum _ErrorCode
+{
    // no error...
    ErrorNoError = 0,
    // generic error codes

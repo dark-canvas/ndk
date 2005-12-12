@@ -34,12 +34,14 @@
  * @param sel the selector of the tss to jump to
  */
 extern void jumpToTSS(short sel);
+
 /**
  * Loads the task register with a new tss
  *
  * @param sel the selector of the tss to use
  */
 extern void loadTaskReg(short sel);
+
 /**
  * Invalidates a page of memory such that it is no longer
  * accessable/cached
@@ -47,36 +49,42 @@ extern void loadTaskReg(short sel);
  * @param physAddr the physical address of the page to invalidate
  */
 extern void invalidatePage(long physAddr);
+
 /**
  * Set the CR0 register
  *
  * @param CR0 value to set register to
  */
 extern void setCR0(long CR0);
+
 /**
  * Set the CR2 register
  *
  * @param CR2 value to set register to
  */
 extern void setCR2(long CR2);
+
 /**
  * Set the CR3 register
  *
  * @param CR3 value to set register to
  */
 extern void setCR3(long CR3);
+
 /**
  * Get the value of the CR0 register
  *
  * @return the value of the CR0 register
  */
 extern long getCR0(void);
+
 /**
  * Get the value of the CR2 register
  *
  * @return the value of the CR2 register
  */
 extern long getCR2(void);
+
 /**
  * Get the value of the CR3 register
  *

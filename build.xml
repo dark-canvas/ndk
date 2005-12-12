@@ -39,6 +39,10 @@
 		<mkdir dir="${path.built}/indent/klibc"/>
 		<mkdir dir="${path.built}/indent/arch"/>
 		<mkdir dir="${path.built}/indent/arch/${platform.architecture}"/>
+		<mkdir dir="${path.built}/indent/tests"/>
+		<mkdir dir="${path.built}/indent/drivers"/>
+		<mkdir dir="${path.built}/indent/drivers/arch"/>
+		<mkdir dir="${path.built}/indent/drivers/arch/${platform.architecture}"/>
 		<indent>
 			<!-- flags for the current neuraldk coding style -->
 			<flag name="-bad"/> <!-- blank lines after declarations -->
@@ -50,9 +54,9 @@
 			<flag name="-bls"/> <!-- Put braces on the line after struct declaration lines -->
 			<flag name="-ip0"/>
 			<flag name="-cli0"/>
-			<flag name="-i3"/>
-			<flag name="-l90"/>
-			<flag name="-lp"/>
+			<flag name="-i3"/>	<!-- indent level = 3 spaces -->
+			<flag name="-l100"/>	<!-- 100 character line length -->
+			<flag name="-lp"/>	<!-- line up paramters to function, if split on different lines ? -->
 			<flag name="-nbbo"/>
 			<!-- <flag name="-hnl"/> --> <!-- honour new lines -->
 			<flag name="-nbc"/>
@@ -65,7 +69,7 @@
 			<flag name="-nsai"/>
 			<flag name="-nsaw"/>
 			<flag name="-nprs"/>
-			<flag name="-ts3"/>
+			<flag name="-ts3"/>	<!-- tab size 3 spaces -->
 			<flag name="-sob"/>	<!-- swallow extra blank lines -->
 			<flag name="-nbfda"/>
 			<flag name="-nut"/>		<!-- never use tabs -->
@@ -74,6 +78,9 @@
 			<fileset dir="${path.src}/" includes="klibc/**.c, klibc/**.h" />
 			<!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
 			<fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.c, arch/${platform.architecture}/**.h"/>
+			<fileset dir="${path.src}/" includes="tests/**.c, tests/**.h"/>
+			<fileset dir="${path.src}/" includes="drivers/**.c, drivers/**.h"/>
+			<fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.c, drivers/arch/${platform.architecture}/**.h"/>
 		</indent>
 	</target>
 
@@ -85,9 +92,22 @@
 
 	<!-- copy indentSrc directory to src, overwritting all files -->
 	<target name="indent.apply" depends="init" description="Copy all indented src over to the C files">
-		<copy todir="${path.src}/tmp">
-			<fileset dir="${path.src}/" includes="**/*.c, **/*.h"/>
+		<copy todir="${path.src}">
+			<fileset dir="${path.built}/indent" includes="**/*.c, **/*.h"/>
 		</copy>
+	</target>
+	
+	<!-- TODO: for some reason this doesn't work... fix it! -->
+	<target name="indent.finalize" depends="init" description="Remove any backup files created in the process of applying an 'indent' change">
+		<echo message="${path.src}"/>
+		<delete verbose="true">
+			<fileset dir="${path.src}/" includes="**.c~, **.h~"/>
+			<!--<fileset dir="${path.src}/" includes="klibc/**.c~"/>
+			<fileset dir="${path.src}" includes="arch/${platform.architecture}/*.*~"/>
+			<fileset dir="${path.src}" includes="tests/*.*~"/>
+			<fileset dir="${path.src}" includes="drivers/*.*~"/>
+			<fileset dir="${path.src}" includes="drivers/arch/${platform.architecture}/*.*~"/>-->
+		</delete>
 	</target>
 
 	<target name="modules" depends="init, splash">

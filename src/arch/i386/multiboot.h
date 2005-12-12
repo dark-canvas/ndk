@@ -23,7 +23,7 @@
 
 /* Forward declarations. */
 void multibootInit(unsigned long magic, unsigned long addr);
-void mb_main (unsigned long magic, unsigned long addr);
+void mb_main(unsigned long magic, unsigned long addr);
 
 /* multiboot.h - the header for Multiboot */
 /* Copyright (C) 1999, 2001  Free Software Foundation, Inc.
@@ -75,72 +75,72 @@ void mb_main (unsigned long magic, unsigned long addr);
 /* The Multiboot header. */
 typedef struct multiboot_header
 {
-  unsigned long magic;
-  unsigned long flags;
-  unsigned long checksum;
-  unsigned long header_addr;
-  unsigned long load_addr;
-  unsigned long load_end_addr;
-  unsigned long bss_end_addr;
-  unsigned long entry_addr;
+   unsigned long magic;
+   unsigned long flags;
+   unsigned long checksum;
+   unsigned long header_addr;
+   unsigned long load_addr;
+   unsigned long load_end_addr;
+   unsigned long bss_end_addr;
+   unsigned long entry_addr;
 } __attribute__ ((packed)) multiboot_header_t;
 
 /* The symbol table for a.out. */
 typedef struct aout_symbol_table
 {
-  unsigned long tabsize;
-  unsigned long strsize;
-  unsigned long addr;
-  unsigned long reserved;
-}  __attribute__ ((packed)) aout_symbol_table_t;
+   unsigned long tabsize;
+   unsigned long strsize;
+   unsigned long addr;
+   unsigned long reserved;
+} __attribute__ ((packed)) aout_symbol_table_t;
 
 /* The section header table for ELF. */
 typedef struct elf_section_header_table
 {
-  unsigned long num;
-  unsigned long size;
-  unsigned long addr;
-  unsigned long shndx;
+   unsigned long num;
+   unsigned long size;
+   unsigned long addr;
+   unsigned long shndx;
 } __attribute__ ((packed)) elf_section_header_table_t;
 
 /* The Multiboot information. */
 typedef struct multiboot_info
 {
-  unsigned long flags;
-  unsigned long mem_lower;
-  unsigned long mem_upper;
-  unsigned long boot_device;
-  unsigned long cmdline;
-  unsigned long mods_count;
-  unsigned long mods_addr;
-  union
-  {
-    aout_symbol_table_t aout_sym;
-    elf_section_header_table_t elf_sec;
-  } u;
-  unsigned long mmap_length;
-  unsigned long mmap_addr;
+   unsigned long flags;
+   unsigned long mem_lower;
+   unsigned long mem_upper;
+   unsigned long boot_device;
+   unsigned long cmdline;
+   unsigned long mods_count;
+   unsigned long mods_addr;
+   union
+   {
+      aout_symbol_table_t aout_sym;
+      elf_section_header_table_t elf_sec;
+   } u;
+   unsigned long mmap_length;
+   unsigned long mmap_addr;
 } __attribute__ ((packed)) multiboot_info_t;
 
 /* The module structure. */
 typedef struct module
 {
-  unsigned long mod_start;
-  unsigned long mod_end;
-  unsigned long string;
-  unsigned long reserved;
+   unsigned long mod_start;
+   unsigned long mod_end;
+   unsigned long string;
+   unsigned long reserved;
 } __attribute__ ((packed)) module_t;
 
 /* The memory map. Be careful that the offset 0 is base_addr_low
    but no size. */
 typedef struct memory_map
 {
-  unsigned long size;
-  unsigned long base_addr_low;
-  unsigned long base_addr_high;
-  unsigned long length_low;
-  unsigned long length_high;
-  unsigned long type;
+   unsigned long size;
+   unsigned long base_addr_low;
+   unsigned long base_addr_high;
+   unsigned long length_low;
+   unsigned long length_high;
+   unsigned long type;
 } __attribute__ ((packed)) memory_map_t;
 
 extern multiboot_info_t *multibootInfo;

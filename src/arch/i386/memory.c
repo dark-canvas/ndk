@@ -23,55 +23,60 @@
 
 extern long bssEnd;
 
-ErrorCode memoryGetKernelBase(Pointer *base) {
-	// kernel is loaded at 1MB (NOTE: a change in the multiboot header will
-	// corrupt this... might want to use textStart?
-	*base = (Pointer)(1024*1024);
-	return ErrorNoError;
+ErrorCode memoryGetKernelBase(Pointer * base)
+{
+   // kernel is loaded at 1MB (NOTE: a change in the multiboot header will
+   // corrupt this... might want to use textStart?
+   *base = (Pointer) (1024 * 1024);
+   return ErrorNoError;
 }
 
-ErrorCode memoryGetKernelSize(uint32 *size) {
-	uint32 kernelEnd;
-	uint32 pageSize;
+ErrorCode memoryGetKernelSize(uint32 * size)
+{
+   uint32 kernelEnd;
+   uint32 pageSize;
 
-	// the end of the kernel is equivalent to the end of the bss section... we'll
-	// also round up to the nearest page
-	pagerGetPageSize(&pageSize);
-	kernelEnd = ((long)&bssEnd + pageSize - ((long)&bssEnd & (pageSize-1)));
+   // the end of the kernel is equivalent to the end of the bss section... we'll
+   // also round up to the nearest page
+   pagerGetPageSize(&pageSize);
+   kernelEnd = ((long) &bssEnd + pageSize - ((long) &bssEnd & (pageSize - 1)));
 
-	*size = (kernelEnd - 1024*1024);
-	return ErrorNoError;
+   *size = (kernelEnd - 1024 * 1024);
+   return ErrorNoError;
 }
 
-ErrorCode memoryGetModulesBase(Pointer *modBase) {
-	Pointer base;
-	uint32 size;
+ErrorCode memoryGetModulesBase(Pointer * modBase)
+{
+   Pointer base;
+   uint32 size;
 
-	memoryGetKernelBase(&base);
-	memoryGetKernelSize(&size);
+   memoryGetKernelBase(&base);
+   memoryGetKernelSize(&size);
 
-	*modBase = (Pointer)((uint32)base + size);
+   *modBase = (Pointer) ((uint32) base + size);
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
-ErrorCode memoryGetModulesSize(uint32 *size) {
-	module_t *mod;
-	Pointer base;
-	uint32 end;
+ErrorCode memoryGetModulesSize(uint32 * size)
+{
+   module_t *mod;
+   Pointer base;
+   uint32 end;
 
-	// get address of last module
-	mod  = (module_t *) multibootInfo->mods_addr;
-	end = (long)mod[multibootInfo->mods_count-1].mod_end;
+   // get address of last module
+   mod = (module_t *) multibootInfo->mods_addr;
+   end = (long) mod[multibootInfo->mods_count - 1].mod_end;
 
-	// and subtract from base
-	memoryGetModulesBase(&base);
-	*size = end - (uint32)base;
+   // and subtract from base
+   memoryGetModulesBase(&base);
+   *size = end - (uint32) base;
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
-ErrorCode memoryGetModulesCount(uint32 *count) {
-	*count = multibootInfo->mods_count;
-	return ErrorNoError;
+ErrorCode memoryGetModulesCount(uint32 * count)
+{
+   *count = multibootInfo->mods_count;
+   return ErrorNoError;
 }

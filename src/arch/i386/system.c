@@ -11,33 +11,33 @@
 
 ErrorCode systemAssert(uint32 lineNumber, String filename)
 {
-	int x = 0;
-	int y = 1;
+   int x = 0;
+   int y = 1;
 
-	printf("Exception %s Line %d\n", filename, lineNumber);
+   printf("Exception %s Line %d\n", filename, lineNumber);
 
-	// divide by zero exception
-	y /= x;
-	
-	return ErrorNoError;
+   // divide by zero exception
+   y /= x;
+
+   return ErrorNoError;
 }
 
 ErrorCode systemReset(void)
 {
-	// invalidate page 0 (the IDT)
+   // invalidate page 0 (the IDT)
 
-	// force an interrupt
-	asm("int $0x20");
+   // force an interrupt
+   asm("int $0x20");
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
 ErrorCode systemSleep(void)
 {
-	return ErrorNotImplemented;
+   return ErrorNotImplemented;
 }
 
 ErrorCode systemResume(void)
 {
-	return ErrorNotImplemented;
+   return ErrorNotImplemented;
 }

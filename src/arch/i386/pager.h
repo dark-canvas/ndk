@@ -46,24 +46,26 @@
 #define MULTI_PAGE_ENTRY (1)
 #define TOP_OF_DMA_STACK (4*1024*1024)
 
-typedef struct {
-  long pageTable[1024];
-}  __attribute__ ((packed)) PageDirectory;
+typedef struct
+{
+   long pageTable[1024];
+} __attribute__ ((packed)) PageDirectory;
 
-typedef struct {
-  long pageAddr[1024];
+typedef struct
+{
+   long pageAddr[1024];
 } __attribute__ ((packed)) PageTable;
 
-typedef void* PhysicalAddress;
-typedef void* LinearAddress;
+typedef void *PhysicalAddress;
+typedef void *LinearAddress;
 
 ErrorCode pagerInit(void);
-ErrorCode pagerGetPageSize(uint32 *page);
-ErrorCode pagerGetNewPhysical(PhysicalAddress *addr);
-ErrorCode pagerGetNewLinear(LinearAddress *addr);
+ErrorCode pagerGetPageSize(uint32 * page);
+ErrorCode pagerGetNewPhysical(PhysicalAddress * addr);
+ErrorCode pagerGetNewLinear(LinearAddress * addr);
 ErrorCode pagerMapPhysicalToLinear(PhysicalAddress phys, LinearAddress lin);
-ErrorCode pagerGetPhysical(LinearAddress lin, PhysicalAddress *addr);
-ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress *addr); // possible/needed?
+ErrorCode pagerGetPhysical(LinearAddress lin, PhysicalAddress * addr);
+ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress * addr);   // possible/needed?
 
 // remove/change
 //ErrorCode pagerMapPage(unsigned long physAddr);
@@ -72,4 +74,3 @@ ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress *addr); // possible
 #endif
 
 /** @} */
-

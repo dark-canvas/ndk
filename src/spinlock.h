@@ -22,14 +22,14 @@ typedef _Spinlock *Spinlock;
  *
  * @param spin The spinlock to create
  */
-ErrorCode spinlockCreate(Spinlock *spin);
+ErrorCode spinlockCreate(Spinlock * spin);
 
 /**
  * Destroy a spinlock
  *
  * @param spin The spinlock to delete
  */
-ErrorCode spinlockDestroy(Spinlock *spin);
+ErrorCode spinlockDestroy(Spinlock * spin);
 
 /**
  * Attempt to lock a spinlock

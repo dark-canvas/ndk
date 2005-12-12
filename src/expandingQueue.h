@@ -19,12 +19,13 @@
 
 typedef struct _ExpandingQueue *ExpandingQueue;
 
-ErrorCode expandingQueueCreate(ExpandingQueue *q, uint32 size);
+ErrorCode expandingQueueCreate(ExpandingQueue * q, uint32 size);
 ErrorCode expandingQueueAdd(ExpandingQueue q, Pointer item);
-ErrorCode expandingQueueGet(ExpandingQueue q, Pointer *item);
-ErrorCode expandingQueuePeek(ExpandingQueue q, Pointer *item);
+ErrorCode expandingQueueGet(ExpandingQueue q, Pointer * item);
+ErrorCode expandingQueuePeek(ExpandingQueue q, Pointer * item);
+
 //ErrorCode expandingQueueGetSize(ExpandingQueue q, uint32 *size);
 //ErrorCode expandingQueueGetRemaining(ExpandingQueue q, uint32 *rem);
-ErrorCode expandingQueueDestroy(ExpandingQueue *q);
+ErrorCode expandingQueueDestroy(ExpandingQueue * q);
 
 /** @} */

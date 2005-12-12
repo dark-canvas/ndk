@@ -26,135 +26,137 @@ void *sbrk(signed int increment);
 // start off at 4MB, for now
 //const long initialBrk = 0x00300000;
 const long initialBrk = 0x00400000; //
-long currentBrk = 0x00400000;       // These two must be the same!
+long currentBrk = 0x00400000;   // These two must be the same!
 long availableInPage = 0x0;
 
 // TEMPORARY!!!
 //long availableMemory = 0xffffffff;
-long availableMemory  = 0x00A00000;
+long availableMemory = 0x00A00000;
 
 // TODO: get page size from pagerGetPageSize()
 
 void *sbrk(signed int increment)
 {
-	void *allocBase;
-	void *pageAddr;
-	//		void *linearAddr = allocBase;
-	long linearAddr, physAddr;
+   void *allocBase;
+   void *pageAddr;
 
+   //    void *linearAddr = allocBase;
+   long linearAddr, physAddr;
 
-	//console() << "sbrk(" << (long)increment << ");\n";
+   //console() << "sbrk(" << (long)increment << ");\n";
 
-	printf("sbrk(0x%x)\n", increment);
+   printf("sbrk(0x%x)\n", increment);
 
-	if(increment > 0)
-	{
-		// allocate more memory, on top of brk...
-		allocBase = (void *)currentBrk;
-		//console() << "inc > 0, inPage " << availableInPage << "\t";
+   if(increment > 0)
+   {
+      // allocate more memory, on top of brk...
+      allocBase = (void *) currentBrk;
+      //console() << "inc > 0, inPage " << availableInPage << "\t";
 
-		if((unsigned)availableMemory >= (unsigned)increment)
-		{
-			// increase brk -- not yet!
-			currentBrk += increment;
+      if((unsigned) availableMemory >= (unsigned) increment)
+      {
+         // increase brk -- not yet!
+         currentBrk += increment;
 
-			// map more pages, if need be
-			if(availableInPage > increment)
-			{
-				//console() << "Alloc less then a page\t";
-				availableInPage -= increment;
-			}
-			else
-			{
-				/*
-				void *pageAddr;
-				void *linearAddr = allocBase;
-				*/
-				linearAddr = (long)allocBase;
+         // map more pages, if need be
+         if(availableInPage > increment)
+         {
+            //console() << "Alloc less then a page\t";
+            availableInPage -= increment;
+         }
+         else
+         {
+            /*
+               void *pageAddr;
+               void *linearAddr = allocBase;
+             */
+            linearAddr = (long) allocBase;
 
-				//console() << "Alloc more then a page\t";
+            //console() << "Alloc more then a page\t";
 
-				// use up the rest of the top page
-				increment -= availableInPage;
+            // use up the rest of the top page
+            increment -= availableInPage;
 
-				// and figure out how much we'll have left over...
-				availableInPage = SB_PAGE_SIZE - (increment & SB_PAGE_SIZE_MASK);
-				if(availableInPage == SB_PAGE_SIZE) availableInPage = 0;
+            // and figure out how much we'll have left over...
+            availableInPage = SB_PAGE_SIZE - (increment & SB_PAGE_SIZE_MASK);
+            if(availableInPage == SB_PAGE_SIZE)
+               availableInPage = 0;
 
-				// finally, perform all the necessary page mappings
-				while(increment > 0)
-				{
-					// map a new page here
-					// JW: should be pagerGetPage()!!!
-					//pageAddr = pages().AllocPage();
-					//pager().MapToLinear(pageAddr, (void *)linearAddr);
-					pagerGetNewPhysical(&pageAddr);//memoryAllocPage();
-					pagerMapPhysicalToLinear(pageAddr, (LinearAddress)linearAddr);
-					//pageAddr = memoryAllocUnmappedPage();
-					//pagerMapToLinear(pageAddr, linearAddr);
+            // finally, perform all the necessary page mappings
+            while(increment > 0)
+            {
+               // map a new page here
+               // JW: should be pagerGetPage()!!!
+               //pageAddr = pages().AllocPage();
+               //pager().MapToLinear(pageAddr, (void *)linearAddr);
+               pagerGetNewPhysical(&pageAddr);  //memoryAllocPage();
+               pagerMapPhysicalToLinear(pageAddr, (LinearAddress) linearAddr);
+               //pageAddr = memoryAllocUnmappedPage();
+               //pagerMapToLinear(pageAddr, linearAddr);
 
-					//linearAddr = (void *)( (long)linearAddr + PAGE_SIZE );
-					linearAddr += SB_PAGE_SIZE;
+               //linearAddr = (void *)( (long)linearAddr + PAGE_SIZE );
+               linearAddr += SB_PAGE_SIZE;
 
-					increment -= SB_PAGE_SIZE;
-				}
-			}
-			printf("sbrk allocBase %x\n", allocBase);
-			return allocBase;
-		}
-		else
-		{
-			printf("sbrk returning -2\n");
-			return (void *)(-2);
-		}
-	}
-	else if(increment < 0)
-	{
-		printf("+++ NEGATIVE SBRK... UNTESTED!\n");
-		// lets make this more intuitive here... subtracting negatives confused
-		// people :)
-		increment = -increment;
+               increment -= SB_PAGE_SIZE;
+            }
+         }
+         printf("sbrk allocBase %x\n", allocBase);
+         return allocBase;
+      }
+      else
+      {
+         printf("sbrk returning -2\n");
+         return (void *) (-2);
+      }
+   }
+   else if(increment < 0)
+   {
+      printf("+++ NEGATIVE SBRK... UNTESTED!\n");
+      // lets make this more intuitive here... subtracting negatives confused
+      // people :)
+      increment = -increment;
 
-		if( (currentBrk - increment) >= initialBrk)
-		{
-			// deallocate memory from top of heap...
-			//currentBrk -= increment;
+      if((currentBrk - increment) >= initialBrk)
+      {
+         // deallocate memory from top of heap...
+         //currentBrk -= increment;
 
-			if( (SB_PAGE_SIZE - availableInPage) > increment)
-			{
-				availableInPage -= increment;
-				currentBrk -= increment;
-			}
-			else
-			{
-				linearAddr = currentBrk - (SB_PAGE_SIZE - availableInPage);
-				currentBrk -= increment;
+         if((SB_PAGE_SIZE - availableInPage) > increment)
+         {
+            availableInPage -= increment;
+            currentBrk -= increment;
+         }
+         else
+         {
+            linearAddr = currentBrk - (SB_PAGE_SIZE - availableInPage);
+            currentBrk -= increment;
 
-				while(increment >= SB_PAGE_SIZE)
-				{
-					// unmap top page
-					// JW: NOTE: todo!!!
-					//physAddr = (long)pager().LinearToPhysical((void *)linearAddr);
+            while(increment >= SB_PAGE_SIZE)
+            {
+               // unmap top page
+               // JW: NOTE: todo!!!
+               //physAddr = (long)pager().LinearToPhysical((void *)linearAddr);
 
-					//pager().UnMap((void *)linearAddr);
-					//pages().FreePage((void *)physAddr);
+               //pager().UnMap((void *)linearAddr);
+               //pages().FreePage((void *)physAddr);
 
-					increment -= SB_PAGE_SIZE;
-					linearAddr -= SB_PAGE_SIZE;
-				}
+               increment -= SB_PAGE_SIZE;
+               linearAddr -= SB_PAGE_SIZE;
+            }
 
-				// adjust the ammount left in the top page
-				availableInPage = SB_PAGE_SIZE - increment;
-				if(availableInPage == SB_PAGE_SIZE) availableInPage = 0;
-			}
-		}
-		else
-		{
-			printf("sbrk returning -3\n");
-			return (void *)(-3);
-		}
-	}
+            // adjust the ammount left in the top page
+            availableInPage = SB_PAGE_SIZE - increment;
+            if(availableInPage == SB_PAGE_SIZE)
+               availableInPage = 0;
+         }
+      }
+      else
+      {
+         printf("sbrk returning -3\n");
+         return (void *) (-3);
+      }
+   }
 
-	printf("sbrk returning %x\n", currentBrk);
-	return (void *)currentBrk;
+   printf("sbrk returning %x\n", currentBrk);
+   return (void *) currentBrk;
 }

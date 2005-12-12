@@ -32,167 +32,178 @@ typedef long word;              /* "word" used for optimal copy speed */
 #define wsize   sizeof(word)
 #define wmask   (wsize - 1)
 
+int strncmp(char *s1, char *s2, long n)
+{
 
-int strncmp(char *s1, char *s2, long n) {
-
-  if(n == 0)
-    return 0;
-
-  do {
-    if (*s1 != *s2++)
-      return (*(unsigned char *)s1 -
-              *(unsigned char *)--s2);
-
-    if (*s1++ == 0) break;
-  } while (--n != 0);
-
-  return 0;
-}
-
-
-int strcmp(char *s1, char *s2) {
-  while (*s1 == *s2++)
-    if (*s1++ == 0)
+   if(n == 0)
       return 0;
 
-  return (*(char *)s1 - *(char *)--s2);
+   do
+   {
+      if(*s1 != *s2++)
+         return (*(unsigned char *) s1 - *(unsigned char *) --s2);
+
+      if(*s1++ == 0)
+         break;
+   }
+   while(--n != 0);
+
+   return 0;
+}
+
+int strcmp(char *s1, char *s2)
+{
+   while(*s1 == *s2++)
+      if(*s1++ == 0)
+         return 0;
+
+   return (*(char *) s1 - *(char *) --s2);
 }
 
 // not from BSD...
 char *strcpy(char *dest, const char *src)
 {
-	int i = 0;
+   int i = 0;
 
-	while(src[i])
-		dest[i] = src[i++];
+   while(src[i])
+      dest[i] = src[i++];
 
-	dest[i] = 0;
-	return dest;
+   dest[i] = 0;
+   return dest;
 }
 
 /** TODO: n should be size_t */
-char *strncpy( char *s1, const char *s2, int n )
+char *strncpy(char *s1, const char *s2, int n)
 {
-	char *rc = s1;
-	while((n > 0) && (*s1++ = *s2++))
-	{
-		/* Cannot do "n--" in the conditional as size_t is unsigned and we have
-		 * to check it again for >0 in the next loop.
-		 */
-		--n;
-	}
-	while ( n-- )
-	{
-		*s1++ = '\0';
-	}
-	
-	return rc;
-}
+   char *rc = s1;
 
+   while((n > 0) && (*s1++ = *s2++))
+   {
+      /* Cannot do "n--" in the conditional as size_t is unsigned and we have
+       * to check it again for >0 in the next loop.
+       */
+      --n;
+   }
+   while(n--)
+   {
+      *s1++ = '\0';
+   }
+
+   return rc;
+}
 
 // not from BSD
 size_t strlen(const char *s)
 {
-	int i = 0;
+   int i = 0;
 
-	while(s[i])
-	{
-		i++;
-	}
+   while(s[i])
+   {
+      i++;
+   }
 
-	return i;
+   return i;
 }
 
 char *strchr(const char *s, int c)
 {
-	do
-	{
-		if(*s == (char)c)
-		{
-			return (char *)s;
-		}
-	} while(*s++);
-	
-	return 0;
+   do
+   {
+      if(*s == (char) c)
+      {
+         return (char *) s;
+      }
+   }
+   while(*s++);
+
+   return 0;
 }
 
-
-void *memcpy(void *dst0, void *src0, long length) {
+void *memcpy(void *dst0, void *src0, long length)
+{
 //        void *dst0;
 //        const void *src0;
 //        register size_t length;
 
-  char *dst = dst0;
-  const char *src = src0;
-  long t;
+   char *dst = dst0;
+   const char *src = src0;
+   long t;
 
-  if (length == 0 || dst == src)          /* nothing to do */
-    goto done;
+   if(length == 0 || dst == src) /* nothing to do */
+      goto done;
 
-        /*
-         * Macros: loop-t-times; and loop-t-times, t>0
-         */
+   /*
+    * Macros: loop-t-times; and loop-t-times, t>0
+    */
 #define TLOOP(s) if (t) TLOOP1(s)
 #define TLOOP1(s) do { s; } while (--t)
 
-  if ((unsigned long)dst < (unsigned long)src) {
-    /*
-     * Copy forward.
-     */
-    t = (long)src;  /* only need low bits */
-    if ((t | (long)dst) & wmask) {
+   if((unsigned long) dst < (unsigned long) src)
+   {
       /*
-       * Try to align operands.  This cannot be done
-       * unless the low bits match.
+       * Copy forward.
        */
-      if ((t ^ (long)dst) & wmask || length < wsize)
-        t = length;
-      else
-        t = wsize - (t & wmask);
-      length -= t;
-      TLOOP1(*dst++ = *src++);
-    }
-    /*
-     * Copy whole words, then mop up any trailing bytes.
-     */
-    t = length / wsize;
-    TLOOP(*(word *)dst = *(word *)src; src += wsize; dst += wsize);
-    t = length & wmask;
-    TLOOP(*dst++ = *src++);
-  } else {
-    /*
-     * Copy backwards.  Otherwise essentially the same.
-     * Alignment works as before, except that it takes
-     * (t&wmask) bytes to align, not wsize-(t&wmask).
-     */
-    src += length;
-    dst += length;
-    t = (long)src;
-    if ((t | (long)dst) & wmask) {
-      if ((t ^ (long)dst) & wmask || length <= wsize)
-        t = length;
-      else
-        t &= wmask;
-      length -= t;
-      TLOOP1(*--dst = *--src);
-    }
-    t = length / wsize;
-    TLOOP(src -= wsize; dst -= wsize; *(word *)dst = *(word *)src);
-    t = length & wmask;
-    TLOOP(*--dst = *--src);
-  }
-done:
-  return (dst0);
+      t = (long) src;           /* only need low bits */
+      if((t | (long) dst) & wmask)
+      {
+         /*
+          * Try to align operands.  This cannot be done
+          * unless the low bits match.
+          */
+         if((t ^ (long) dst) & wmask || length < wsize)
+            t = length;
+         else
+            t = wsize - (t & wmask);
+         length -= t;
+         TLOOP1(*dst++ = *src++);
+      }
+      /*
+       * Copy whole words, then mop up any trailing bytes.
+       */
+      t = length / wsize;
+      TLOOP(*(word *) dst = *(word *) src; src += wsize; dst += wsize);
+      t = length & wmask;
+      TLOOP(*dst++ = *src++);
+   }
+   else
+   {
+      /*
+       * Copy backwards.  Otherwise essentially the same.
+       * Alignment works as before, except that it takes
+       * (t&wmask) bytes to align, not wsize-(t&wmask).
+       */
+      src += length;
+      dst += length;
+      t = (long) src;
+      if((t | (long) dst) & wmask)
+      {
+         if((t ^ (long) dst) & wmask || length <= wsize)
+            t = length;
+         else
+            t &= wmask;
+         length -= t;
+         TLOOP1(*--dst = *--src);
+      }
+      t = length / wsize;
+      TLOOP(src -= wsize; dst -= wsize; *(word *) dst = *(word *) src);
+      t = length & wmask;
+      TLOOP(*--dst = *--src);
+   }
+ done:
+   return (dst0);
 }
 
+void *memset(void *dst, int c, int n)
+{
+   if(n != 0)
+   {
+      char *d = dst;
 
-void *memset(void *dst, int c, int n) {
-  if (n != 0) {
-    char *d = dst;
-
-    do {
-      *d++ = c;
-    } while (--n != 0);
-  }
-  return (dst);
+      do
+      {
+         *d++ = c;
+      }
+      while(--n != 0);
+   }
+   return (dst);
 }

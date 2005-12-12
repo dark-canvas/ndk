@@ -9,7 +9,6 @@
 #ifndef __ndk_ctype_h__
 #define __ndk_ctype_h__
 
-
 int isalnum(int c);
 int isalpha(int c);
 int isascii(int c);

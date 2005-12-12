@@ -17,15 +17,16 @@
 #ifndef __ndk_array_h__
 #define __ndk_array_h__
 
-typedef struct {
-  long baseAddress;
-  long numElements;
-  long sizeOfElement;
+typedef struct
+{
+   long baseAddress;
+   long numElements;
+   long sizeOfElement;
 } Array;
 
-void *arrayElementAt(Array *array, long eNum);
-long arrayFindNthEmptyElement(Array *array, int n);
-long arrayIsElementEmpty(Array *array, long eNum);
+void *arrayElementAt(Array * array, long eNum);
+long arrayFindNthEmptyElement(Array * array, int n);
+long arrayIsElementEmpty(Array * array, long eNum);
 
 #endif
 

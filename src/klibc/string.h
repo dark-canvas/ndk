@@ -14,7 +14,7 @@
 int strncmp(char *s1, char *s2, long n);
 int strcmp(char *s1, char *s2);
 char *strcpy(char *dest, const char *src);
-char *strncpy( char *s1, const char *s2, int n );
+char *strncpy(char *s1, const char *s2, int n);
 size_t strlen(const char *s);
 char *strchr(const char *s, int c);
 

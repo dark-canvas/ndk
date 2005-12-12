@@ -51,106 +51,57 @@
 
 /* TSS definition */
 typedef struct
-{        /* TSS for 386+ */
-	long  link,
-			esp0,
-			ss0,
-			esp1,
-			ss1,
-			esp2,
-			ss2,
-			cr3,
-			eip,
-			eflags,
-			eax,
-			ecx,
-			edx,
-			ebx,
-			esp,
-			ebp,
-			esi,
-			edi,
-			es,
-			cs,
-			ss,
-			ds,
-			fs,
-			gs,
-			ldtr;
-	short trace,
-			io_map_addr;
-}  __attribute__ ((packed)) TSS;
+{                               /* TSS for 386+ */
+   long link, esp0, ss0, esp1, ss1, esp2, ss2, cr3, eip, eflags, eax, ecx, edx, ebx, esp, ebp, esi,
+      edi, es, cs, ss, ds, fs, gs, ldtr;
+   short trace, io_map_addr;
+} __attribute__ ((packed)) TSS;
 
 typedef struct
-{        /* TSS for 386+ */
-	long  link,
-			esp0,
-			ss0,
-			esp1,
-			ss1,
-			esp2,
-			ss2,
-			cr3,
-			eip,
-			eflags,
-			eax,
-			ecx,
-			edx,
-			ebx,
-			esp,
-			ebp,
-			esi,
-			edi,
-			es,
-			cs,
-			ss,
-			ds,
-			fs,
-			gs,
-			ldtr;
-	short trace,
-			io_map_addr;
-	char  io_map[8192];
+{                               /* TSS for 386+ */
+   long link, esp0, ss0, esp1, ss1, esp2, ss2, cr3, eip, eflags, eax, ecx, edx, ebx, esp, ebp, esi,
+      edi, es, cs, ss, ds, fs, gs, ldtr;
+   short trace, io_map_addr;
+   char io_map[8192];
 } __attribute__ ((packed)) TSSWithIOMap;
 
 typedef struct
 {
-	char port[8192];
+   char port[8192];
 } __attribute__ ((packed)) IOMap;
 
 struct _Task
 {
-	//long  driverSpecific[4];
-	//union {
-	//  TSSWithIOMap *withIO;
-	//  TSS *withoutIO;
-	//} tss;
-	long  tss;	// why isn't this TSS*?
-	short selector;
-	short null;
-	long  uid;
-	long  gid;
-	char  flags;
-	long  startingTick;
-	long  totalBusyTicks;
-	long  totalWaitTicks;
-	long  totalExecTicks;
-	long  totalTimesActive;
-	// stuff above here may not be populated by taskCreate() yet!
-	long  next;
-	void (*entry)(void*);
-	void *argument;
-	TaskState state;
-	TaskType type;
-	Timeout timeout;
-	uint32 stackSize;
-	Pointer p0Stack;
-	Pointer p3Stack;
-	uint8 priority;
-	char name[64];
-	MessageQueue queue;
-} /*_Task __attribute__ ((packed))*/;
-
+   //long  driverSpecific[4];
+   //union {
+   //  TSSWithIOMap *withIO;
+   //  TSS *withoutIO;
+   //} tss;
+   long tss;                    // why isn't this TSS*?
+   short selector;
+   short null;
+   long uid;
+   long gid;
+   char flags;
+   long startingTick;
+   long totalBusyTicks;
+   long totalWaitTicks;
+   long totalExecTicks;
+   long totalTimesActive;
+   // stuff above here may not be populated by taskCreate() yet!
+   long next;
+   void (*entry) (void *);
+   void *argument;
+   TaskState state;
+   TaskType type;
+   Timeout timeout;
+   uint32 stackSize;
+   Pointer p0Stack;
+   Pointer p3Stack;
+   uint8 priority;
+   char name[64];
+   MessageQueue queue;
+} /*_Task __attribute__ ((packed))*/ ;
 
 // \TODO replace with two lists -- one for active (requiring attention) tasks,
 // one for waiting/blocked tasks
@@ -163,14 +114,14 @@ struct _Task mainTask;
 // private functions...
 static void taskCommonEntry(void);
 static void taskScheduler(void *arg);
-static ErrorCode taskGetEntry(Task task, void (**entry)(void*));
+static ErrorCode taskGetEntry(Task task, void (**entry) (void *));
 static ErrorCode taskGetArgument(Task task, void **argument);
 static Boolean taskIsBusy(Task task);
 static Task taskGetNext(Task from);
 static short taskGetSelector(Task from);
-static void taskFillTSSApp(TSS *tss, long eip, long p0_esp, long p3_esp);
-static void taskFillTSSOS(TSS *tss, long eip, long p0_esp);
-static void taskAdd(Task task, TSS *tss);
+static void taskFillTSSApp(TSS * tss, long eip, long p0_esp, long p3_esp);
+static void taskFillTSSOS(TSS * tss, long eip, long p0_esp);
+static void taskAdd(Task task, TSS * tss);
 
 static Timer taskTimer;
 
@@ -180,648 +131,650 @@ extern uint32 systemStack;
 // public functions...
 ErrorCode taskInit(void)
 {
-	mainTss.ldtr = 0;
-	mainTss.fs = mainTss.gs = 0;
-	mainTss.ds = mainTss.es = SEL_P0_DATA;
-	mainTss.ss = SEL_P0_STACK;
-	mainTss.cs = SEL_P0_CODE;
-	mainTss.eflags = 0x202L | 1 << 18;  // IOPL0, STI, Alignment Check
-	mainTss.esp = 0;
-	mainTss.eip = 0;
-	mainTss.cr3 = getCR3();
+   mainTss.ldtr = 0;
+   mainTss.fs = mainTss.gs = 0;
+   mainTss.ds = mainTss.es = SEL_P0_DATA;
+   mainTss.ss = SEL_P0_STACK;
+   mainTss.cs = SEL_P0_CODE;
+   mainTss.eflags = 0x202L | 1 << 18;  // IOPL0, STI, Alignment Check
+   mainTss.esp = 0;
+   mainTss.eip = 0;
+   mainTss.cr3 = getCR3();
 
-	printf("adding main task\n");
-	mainTask.type = TaskTypeOS;
-	mainTask.state = TaskStateAlive;
-	mainTask.priority = 0;
-	mainTask.timeout = 0;
-	mainTask.stackSize = 0x1000;
-	mainTask.p0Stack = (Pointer)&systemStack;
-	mainTask.p3Stack = (Pointer)0xdeeffeed;
-	strcpy(mainTask.name, "main");
-	taskAdd(&mainTask, &mainTss);
-	//printf("Task Main: 0x%x\n", task[0].selector);
+   printf("adding main task\n");
+   mainTask.type = TaskTypeOS;
+   mainTask.state = TaskStateAlive;
+   mainTask.priority = 0;
+   mainTask.timeout = 0;
+   mainTask.stackSize = 0x1000;
+   mainTask.p0Stack = (Pointer) & systemStack;
+   mainTask.p3Stack = (Pointer) 0xdeeffeed;
+   strcpy(mainTask.name, "main");
+   taskAdd(&mainTask, &mainTss);
+   //printf("Task Main: 0x%x\n", task[0].selector);
 
-	//printf("CR3: 0x%x\n", getCR3());
+   //printf("CR3: 0x%x\n", getCR3());
 
-	//printf("Loading TR\n");
-	loadTaskReg(mainTask.selector);
+   //printf("Loading TR\n");
+   loadTaskReg(mainTask.selector);
 
-	// every 10ms, or 100 times per second
-	// 5ms == 200 times per second
-	timerCreate(&taskTimer, 10, taskScheduler, NULL);
-	printf("Got timer %x for task scheduler\n", taskTimer);
-	timerSetRepeat(taskTimer, True);
-	printf("Start timer\n");
-	timerStart(taskTimer);
+   // every 10ms, or 100 times per second
+   // 5ms == 200 times per second
+   timerCreate(&taskTimer, 10, taskScheduler, NULL);
+   printf("Got timer %x for task scheduler\n", taskTimer);
+   timerSetRepeat(taskTimer, True);
+   printf("Start timer\n");
+   timerStart(taskTimer);
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
 /** \TODO stackSize references p0 or p3 or both stacks? */
-ErrorCode taskCreate(Task *task,
-                     Task parent,
-                     String name,
-							void (*entry)(void *),
-							void *argument,
-							TaskType type,
-							uint32 stackSize,
-							uint8 priority)
+ErrorCode taskCreate(Task * task, Task parent, String name, void (*entry) (void *), void *argument,
+                     TaskType type, uint32 stackSize, uint8 priority)
 {
-	Task newTask;
-	TSS *tss;
-	IOMap *iomap;
-	void *p0_stack, *p3_stack;
+   Task newTask;
+   TSS *tss;
+   IOMap *iomap;
+   void *p0_stack, *p3_stack;
 
-	newTask = (Task  )malloc(sizeof(struct _Task));
-	tss     = (TSS  *)malloc(sizeof(TSS));
+   newTask = (Task) malloc(sizeof(struct _Task));
+   tss = (TSS *) malloc(sizeof(TSS));
 
-	if(parent != NULL)
-	{
-		printf("___TODO: create thread, not task!\n");
-	}
+   if(parent != NULL)
+   {
+      printf("___TODO: create thread, not task!\n");
+   }
 
-	newTask->entry = entry;
-	newTask->argument = argument;
-	newTask->type = type;
-	newTask->state = TaskStateAlive;
-	newTask->stackSize = stackSize;	// p0 or p3 stack!?
-	newTask->priority = priority;
-	newTask->timeout = 0;
-	// concatenate name to 63 characters with a null terminator
-	if(strlen(name) > 63)
-		name[63] = '\0';
-	strcpy(newTask->name, name);
+   newTask->entry = entry;
+   newTask->argument = argument;
+   newTask->type = type;
+   newTask->state = TaskStateAlive;
+   newTask->stackSize = stackSize;  // p0 or p3 stack!?
+   newTask->priority = priority;
+   newTask->timeout = 0;
+   // concatenate name to 63 characters with a null terminator
+   if(strlen(name) > 63)
+      name[63] = '\0';
+   strcpy(newTask->name, name);
 
-	// p0 stack always 4kb?
-	p0_stack = (void *)malloc(4096);
-	newTask->p0Stack = p0_stack;
-	switch(type) {
-		case TaskTypeUser:
-			p3_stack = (void *)malloc(stackSize);
-			//((long*)p3_stack)[(stackSize/4)-1] = (long)argument;
-			newTask->p3Stack = p3_stack;
-			taskFillTSSApp(tss, (long)taskCommonEntry, (long)p0_stack + 4096,
-												(long)p3_stack + stackSize);
-			break;
-		case TaskTypeOS:
-			//((long*)p0_stack)[1024-1] = (long)argument;
-			newTask->p3Stack = (Pointer)0xbaabbaab;
-			memset(p0_stack, 0x11, 4096);
-			taskFillTSSOS(tss, (long)taskCommonEntry, (long)p0_stack + 4096);
-			break;
-	}
-	messageQueueCreate(&newTask->queue, 0);
+   // p0 stack always 4kb?
+   p0_stack = (void *) malloc(4096);
+   newTask->p0Stack = p0_stack;
+   switch (type)
+   {
+   case TaskTypeUser:
+      p3_stack = (void *) malloc(stackSize);
+      //((long*)p3_stack)[(stackSize/4)-1] = (long)argument;
+      newTask->p3Stack = p3_stack;
+      taskFillTSSApp(tss, (long) taskCommonEntry, (long) p0_stack + 4096,
+                     (long) p3_stack + stackSize);
+      break;
+   case TaskTypeOS:
+      //((long*)p0_stack)[1024-1] = (long)argument;
+      newTask->p3Stack = (Pointer) 0xbaabbaab;
+      memset(p0_stack, 0x11, 4096);
+      taskFillTSSOS(tss, (long) taskCommonEntry, (long) p0_stack + 4096);
+      break;
+   }
+   messageQueueCreate(&newTask->queue, 0);
 
-	*task = newTask;
-	taskAdd(*task, tss);
+   *task = newTask;
+   taskAdd(*task, tss);
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
 // \TODO this should be taskDestroy!
-ErrorCode taskDestroy(Task *task)
+ErrorCode taskDestroy(Task * task)
 {
-	(*task)->state = TaskStateDead;
+   (*task)->state = TaskStateDead;
 
-	// invalidate
-	*task = NULL;
+   // invalidate
+   *task = NULL;
 
-	// wait for this task to no longer be active?  Or simply have the task
-	// switch routine note that this task is dead and remove it?
-	return ErrorNotImplemented;
+   // wait for this task to no longer be active?  Or simply have the task
+   // switch routine note that this task is dead and remove it?
+   return ErrorNotImplemented;
 }
 
-ErrorCode taskGetCurrent(Task *task)
+ErrorCode taskGetCurrent(Task * task)
 {
-	*task = currentTask;
-	return ErrorNoError;
+   *task = currentTask;
+   return ErrorNoError;
 }
 
-ErrorCode taskGetState(Task task, TaskState *state)
+ErrorCode taskGetState(Task task, TaskState * state)
 {
-	*state = task->state;
-	return ErrorNoError;
+   *state = task->state;
+   return ErrorNoError;
 }
 
 ErrorCode taskSetState(Task task, TaskState state)
 {
-	task->state = state;
-	return ErrorNoError;
+   task->state = state;
+   return ErrorNoError;
 }
 
-ErrorCode taskGetMessageQueue(Task task, MessageQueue *queue)
+ErrorCode taskGetMessageQueue(Task task, MessageQueue * queue)
 {
-	ErrorCode err = ErrorNoError;
-	
-	if(task)
-	{
-		*queue = task->queue;
-	}
-	else
-	{
-		err = ErrorNoError;
-		*queue = NULL;
-	}
-	
-	return err;
+   ErrorCode err = ErrorNoError;
+
+   if(task)
+   {
+      *queue = task->queue;
+   }
+   else
+   {
+      err = ErrorNoError;
+      *queue = NULL;
+   }
+
+   return err;
 }
 
 ErrorCode taskSetTimeout(Task task, Timeout to)
 {
-	uint32 currentTicks;
-	uint32 frequency;
-	//Task task;
-	//taskGetCurrent(&task);
+   uint32 currentTicks;
+   uint32 frequency;
 
-	timerGetTicks(&currentTicks);
-	timerGetFreq(&frequency);
+   //Task task;
+   //taskGetCurrent(&task);
 
-	// when timerGetTicks() >= this value, the task will become active again
-	if(to == TimeoutInfinite)
-	{
-		task->timeout = TimeoutInfinite;
-	}
-	else
-	{
-		task->timeout = currentTicks + (to * frequency / 1000);
-	}
-	task->state = TaskStateWaiting;
-	//task->waitingOn = TaskWaitingDelay;
-	//task->delayMs = ms;
+   timerGetTicks(&currentTicks);
+   timerGetFreq(&frequency);
 
-	// ideally, force a task switch here!
+   // when timerGetTicks() >= this value, the task will become active again
+   if(to == TimeoutInfinite)
+   {
+      task->timeout = TimeoutInfinite;
+   }
+   else
+   {
+      task->timeout = currentTicks + (to * frequency / 1000);
+   }
+   task->state = TaskStateWaiting;
+   //task->waitingOn = TaskWaitingDelay;
+   //task->delayMs = ms;
 
-	return ErrorNoError;
+   // ideally, force a task switch here!
+
+   return ErrorNoError;
 }
 
 ErrorCode taskForceSwitch(void)
 {
-	Task task;
-	
-	//asm("cli");
-	taskGetCurrent(&task);
-	printf("Forcing task switch from %x!\n", task);
+   Task task;
 
-	// calling int 0x20 to force a switch isn't good... will not force a switch,
-	// per se, it will force the timer code to be rerun... this will only force a
-	// switch if the task switching code has timer has expired!!!
-	// Not to mention, explicity calling the timer interrupt will screw up the
-	// timer, as it will think the timer delta has expired (ie, 10ms, perhaps)
-	//__asm__("sti;\nint $0x20");
+   //asm("cli");
+   taskGetCurrent(&task);
+   printf("Forcing task switch from %x!\n", task);
 
-	// Instead, call the switching code direction!
-	taskScheduler(NULL);
-	//asm("sti");
+   // calling int 0x20 to force a switch isn't good... will not force a switch,
+   // per se, it will force the timer code to be rerun... this will only force a
+   // switch if the task switching code has timer has expired!!!
+   // Not to mention, explicity calling the timer interrupt will screw up the
+   // timer, as it will think the timer delta has expired (ie, 10ms, perhaps)
+   //__asm__("sti;\nint $0x20");
+
+   // Instead, call the switching code direction!
+   taskScheduler(NULL);
+   //asm("sti");
 }
 
 ErrorCode taskPrintStackTrace(Task task)
 {
-	//Task task;
-	int32 i, stackDirection;
-	uint32 stackSize;
-	// if used in an interrupt, this wont be true!  This will be the task's
-	// p0 stack, but we want the p3 stack, usually!
-	uint32 *stackPtr = (uint32 *)&task;
-	Pointer stackBase;
-	
-	/* uncomment to remove (lengthy) stack output on each trap/exception
-	while(1)
-	{
-		printf("fault, pausing\n");
-		asm("stop: \n hlt \n jmp stop\n");
-	}
-	*/	
+   //Task task;
+   int32 i, stackDirection;
+   uint32 stackSize;
 
-	/* ensure we use the fullscreen when printing the stack trace */
-	consoleLockScrollWindow(1, 25);
-	
-	// register print out goes here
+   // if used in an interrupt, this wont be true!  This will be the task's
+   // p0 stack, but we want the p3 stack, usually!
+   uint32 *stackPtr = (uint32 *) & task;
+   Pointer stackBase;
 
-	//taskGetCurrent(&task);
-	taskGetStackSize(task, &stackSize);
-	//implement taskGetStackMaximumSize(Task task, uint32 *size);
+   /* uncomment to remove (lengthy) stack output on each trap/exception
+      while(1)
+      {
+      printf("fault, pausing\n");
+      asm("stop: \n hlt \n jmp stop\n");
+      }
+    */
 
-	// returns +1 or -1 for the direction the stack expands... since we'll be going backwards,
-	// we want to negate it
-	taskGetStackDirection(&stackDirection);
-	//stackDirection = -stackDirection;
-	taskGetStackBase(task, &stackBase);
-	// or should offset == stackPtr - stackBase > 0 ? 1 : 0
-	taskGetStackPointer(task, (Pointer*)&stackPtr);
+   /* ensure we use the fullscreen when printing the stack trace */
+   consoleLockScrollWindow(1, 25);
 
-	printf("Stacktrace %x %x %d %d:\n", stackBase, stackPtr, stackSize, stackDirection);
-	if(stackSize > 48) stackSize = 48;	// limit ourselves for now
-	for(i = 0; i < stackSize; i++)
-	{
-		//printf("0x%8x  ", stackBase + stackOffset + (i * stackDirection);
-		printf("%8x  ", *(stackPtr + (i * stackDirection)));
-		if((i+1 % 8) == 0 && i != 0)
-		{
-			printf("\n");
-			continue;
-		}
-		if((i+1 % 4) == 0 && i != 0) printf(" ");
-	}
+   // register print out goes here
 
-	return ErrorNoError;
+   //taskGetCurrent(&task);
+   taskGetStackSize(task, &stackSize);
+   //implement taskGetStackMaximumSize(Task task, uint32 *size);
+
+   // returns +1 or -1 for the direction the stack expands... since we'll be going backwards,
+   // we want to negate it
+   taskGetStackDirection(&stackDirection);
+   //stackDirection = -stackDirection;
+   taskGetStackBase(task, &stackBase);
+   // or should offset == stackPtr - stackBase > 0 ? 1 : 0
+   taskGetStackPointer(task, (Pointer *) & stackPtr);
+
+   printf("Stacktrace %x %x %d %d:\n", stackBase, stackPtr, stackSize, stackDirection);
+   if(stackSize > 48)
+      stackSize = 48;           // limit ourselves for now
+   for(i = 0; i < stackSize; i++)
+   {
+      //printf("0x%8x  ", stackBase + stackOffset + (i * stackDirection);
+      printf("%8x  ", *(stackPtr + (i * stackDirection)));
+      if((i + 1 % 8) == 0 && i != 0)
+      {
+         printf("\n");
+         continue;
+      }
+      if((i + 1 % 4) == 0 && i != 0)
+         printf(" ");
+   }
+
+   return ErrorNoError;
 }
 
-ErrorCode taskGetStackPointer(Task task, Pointer *ptr)
+ErrorCode taskGetStackPointer(Task task, Pointer * ptr)
 {
-	Task current;
-	Boolean isCurrent = False;
-	TSS *tss = (TSS*)task->tss;
+   Task current;
+   Boolean isCurrent = False;
+   TSS *tss = (TSS *) task->tss;
 
-	taskGetCurrent(&current);
-	if(current == task) isCurrent = True;
+   taskGetCurrent(&current);
+   if(current == task)
+      isCurrent = True;
 
-	switch(task->type)
-	{
-		case TaskTypeOS:
-			if(isCurrent)
-			{
-				// if we're in an OS task, and it's the current one, we'll
-				// grab the stack pointer from the current stack pointer
-				*ptr = (Pointer)((uint32)&task - 8);	// \TODO: fix/calc this!
-			}
-			else
-			{
-				// otherwise, grab it from the TSS, as it's been saved!
-				*ptr = (Pointer)tss->esp0;
-			}
-			break;
-		case TaskTypeUser:
-			if(isCurrent)
-			{
-				// at this point we're in the app's p0 stack, but we want the
-				// app's p3 stack!  How to get it?  The return to address in
-				// p3 stack space should be at the top of this p0 stack!
-			}
-			else
-			{
-				// grab from the TSS
-				*ptr = (Pointer)tss->esp;
-			}
-			break;
-	}
+   switch (task->type)
+   {
+   case TaskTypeOS:
+      if(isCurrent)
+      {
+         // if we're in an OS task, and it's the current one, we'll
+         // grab the stack pointer from the current stack pointer
+         *ptr = (Pointer) ((uint32) & task - 8);   // \TODO: fix/calc this!
+      }
+      else
+      {
+         // otherwise, grab it from the TSS, as it's been saved!
+         *ptr = (Pointer) tss->esp0;
+      }
+      break;
+   case TaskTypeUser:
+      if(isCurrent)
+      {
+         // at this point we're in the app's p0 stack, but we want the
+         // app's p3 stack!  How to get it?  The return to address in
+         // p3 stack space should be at the top of this p0 stack!
+      }
+      else
+      {
+         // grab from the TSS
+         *ptr = (Pointer) tss->esp;
+      }
+      break;
+   }
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
-ErrorCode taskGetStackBase(Task task, Pointer *ptr)
+ErrorCode taskGetStackBase(Task task, Pointer * ptr)
 {
-	switch(task->type)
-	{
-		case TaskTypeOS:
-			*ptr = (Pointer)task->p0Stack;
-			break;
-		case TaskTypeUser:
-			*ptr = (Pointer)task->p3Stack;
-			break;
-	}
+   switch (task->type)
+   {
+   case TaskTypeOS:
+      *ptr = (Pointer) task->p0Stack;
+      break;
+   case TaskTypeUser:
+      *ptr = (Pointer) task->p3Stack;
+      break;
+   }
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
-ErrorCode taskGetStackSize(Task task, uint32 *size)
+ErrorCode taskGetStackSize(Task task, uint32 * size)
 {
-	*size = task->stackSize;
+   *size = task->stackSize;
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
-ErrorCode taskGetStackDirection(int32 *direction)
+ErrorCode taskGetStackDirection(int32 * direction)
 {
-	// \TODO: I don't even remember what kind of stacks I have defined here...!
-	// This may be false!
-	*direction = +1;
+   // \TODO: I don't even remember what kind of stacks I have defined here...!
+   // This may be false!
+   *direction = +1;
 
-	return ErrorNoError;
+   return ErrorNoError;
 }
 
 // private functions...
-static void taskFillTSSApp(TSS *tss, long eip, long p0_esp, long p3_esp)
+static void taskFillTSSApp(TSS * tss, long eip, long p0_esp, long p3_esp)
 {
-	tss->ldtr = 0;
-	tss->fs = tss->gs = SEL_P3_DATA | 3;
-	tss->ds = tss->es = SEL_P3_DATA | 3;
-	tss->ss = SEL_P3_STACK | 3;
-	tss->cs = SEL_P3_CODE | 3;
-	/*
-	tss->fs = tss->gs = SEL_P0_DATA;
-	tss->ds = tss->es = SEL_P0_DATA;
-	tss->ss = SEL_P0_STACK;
-	tss->cs = SEL_P0_CODE;
-	*/
-	tss->eflags = 0x00000202L; //| 1 << 18;  // IOPL=0, STI, Alignment Check
-	tss->esp = /*p0_esp;*/p3_esp;
-	tss->eip = eip;
-	tss->cr3 = getCR3();
+   tss->ldtr = 0;
+   tss->fs = tss->gs = SEL_P3_DATA | 3;
+   tss->ds = tss->es = SEL_P3_DATA | 3;
+   tss->ss = SEL_P3_STACK | 3;
+   tss->cs = SEL_P3_CODE | 3;
+   /*
+      tss->fs = tss->gs = SEL_P0_DATA;
+      tss->ds = tss->es = SEL_P0_DATA;
+      tss->ss = SEL_P0_STACK;
+      tss->cs = SEL_P0_CODE;
+    */
+   tss->eflags = 0x00000202L;   //| 1 << 18;  // IOPL=0, STI, Alignment Check
+   tss->esp = /*p0_esp; */ p3_esp;
+   tss->eip = eip;
+   tss->cr3 = getCR3();
 
-	tss->esp0 = p0_esp;
-	tss->ss0 = SEL_P0_STACK;
+   tss->esp0 = p0_esp;
+   tss->ss0 = SEL_P0_STACK;
 
-	tss->link = 0;
+   tss->link = 0;
 }
 
-static void taskFillTSSOS(TSS *tss, long eip, long p0_esp)
+static void taskFillTSSOS(TSS * tss, long eip, long p0_esp)
 {
-	tss->ldtr = 0;
-	tss->fs = tss->gs = SEL_P0_DATA;
-	tss->ds = tss->es = SEL_P0_DATA;
-	tss->ss = SEL_P0_STACK;
-	tss->cs = SEL_P0_CODE;
-	/*
-	tss->fs = tss->gs = SEL_P0_DATA;
-	tss->ds = tss->es = SEL_P0_DATA;
-	tss->ss = SEL_P0_STACK;
-	tss->cs = SEL_P0_CODE;
-	*/
-	tss->eflags = 0x00000202L; //| 1 << 18;  // IOPL=0, STI, Alignment Check
-	tss->esp = p0_esp;
-	tss->eip = eip;
-	tss->cr3 = getCR3();
+   tss->ldtr = 0;
+   tss->fs = tss->gs = SEL_P0_DATA;
+   tss->ds = tss->es = SEL_P0_DATA;
+   tss->ss = SEL_P0_STACK;
+   tss->cs = SEL_P0_CODE;
+   /*
+      tss->fs = tss->gs = SEL_P0_DATA;
+      tss->ds = tss->es = SEL_P0_DATA;
+      tss->ss = SEL_P0_STACK;
+      tss->cs = SEL_P0_CODE;
+    */
+   tss->eflags = 0x00000202L;   //| 1 << 18;  // IOPL=0, STI, Alignment Check
+   tss->esp = p0_esp;
+   tss->eip = eip;
+   tss->cr3 = getCR3();
 
-	tss->esp0 = p0_esp;
-	tss->ss0 = SEL_P0_STACK;
+   tss->esp0 = p0_esp;
+   tss->ss0 = SEL_P0_STACK;
 
-	tss->link = 0;
+   tss->link = 0;
 }
 
 static long taskFindEmptySelector(void)
 {
-	// find first empty GDT entry (remember, GDT entry 0
-	// is zero, but we don't want to use it, hense the 2)
-	return arrayFindNthEmptyElement(&GDT, 2);
+   // find first empty GDT entry (remember, GDT entry 0
+   // is zero, but we don't want to use it, hense the 2)
+   return arrayFindNthEmptyElement(&GDT, 2);
 }
 
 static long taskCreateSelector(Task task)
 {
-	int selectorIndex = taskFindEmptySelector();
+   int selectorIndex = taskFindEmptySelector();
 
-	task->selector = selectorIndex * 8;
+   task->selector = selectorIndex * 8;
 
-	createDescriptor(&GDT, selectorIndex, task->tss, sizeof(TSS), D_TSS);
+   createDescriptor(&GDT, selectorIndex, task->tss, sizeof(TSS), D_TSS);
 }
 
-static void taskAdd(Task task, TSS *tss)
+static void taskAdd(Task task, TSS * tss)
 {
-	//Task llTask;
+   //Task llTask;
 
-	printf("adding task %x ", task);
+   printf("adding task %x ", task);
 
-	task->tss = (long)tss;
-	taskCreateSelector(task);
+   task->tss = (long) tss;
+   taskCreateSelector(task);
 
-	printf("with selector %x\n", task->selector);
+   printf("with selector %x\n", task->selector);
 
-	asm("cli");
-	if(firstTask == NULL)
-	{
-		printf("firstTask is null\n");
-		firstTask = (Task)task;
-		currentTask = (Task)task;
-	}
-	else
-	{
-		task->next = (long)firstTask;
-		firstTask = task;
-	}
-	asm("sti");
-		/*
-	llTask = firstTask;
-	while(llTask->next != NULL) llTask = (Task)llTask->next;
-	llTask->next = (long)task;
-		*/
+   asm("cli");
+   if(firstTask == NULL)
+   {
+      printf("firstTask is null\n");
+      firstTask = (Task) task;
+      currentTask = (Task) task;
+   }
+   else
+   {
+      task->next = (long) firstTask;
+      firstTask = task;
+   }
+   asm("sti");
+   /*
+      llTask = firstTask;
+      while(llTask->next != NULL) llTask = (Task)llTask->next;
+      llTask->next = (long)task;
+    */
 
-	return;
+   return;
 }
 
-static void taskCreateTaskGate(Task task, TSS *tss)
+static void taskCreateTaskGate(Task task, TSS * tss)
 {
-	Task llTask;
-	int selectorIndex;
+   Task llTask;
+   int selectorIndex;
 
-	task->tss = (long)tss;
-	taskCreateSelector(task);	// create selector in GDT
+   task->tss = (long) tss;
+   taskCreateSelector(task);    // create selector in GDT
 
-	//selectorIndex = 128;
-	//task->selector = selectorIndex * 8;
-	createGate(&IDT, 128, 0x0, task->selector | 3, D_TASK + D_DPL3);
+   //selectorIndex = 128;
+   //task->selector = selectorIndex * 8;
+   createGate(&IDT, 128, 0x0, task->selector | 3, D_TASK + D_DPL3);
 
-	/* do not add take gate to linked list!!!
-	if(firstTask == NULL) {
-		firstTask = (Task *)task;
-		currentTask = (Task *)task;
-		return;
-	}
+   /* do not add take gate to linked list!!!
+      if(firstTask == NULL) {
+      firstTask = (Task *)task;
+      currentTask = (Task *)task;
+      return;
+      }
 
-	llTask = firstTask;
-	while(llTask->next != NULL) llTask = (Task *)llTask->next;
-	llTask->next = (long)task;
-	*/
+      llTask = firstTask;
+      while(llTask->next != NULL) llTask = (Task *)llTask->next;
+      llTask->next = (long)task;
+    */
 
-	return;
+   return;
 }
 
 static Boolean taskIsBusy(Task task)
 {
-	/*
-	char *desc;
-	int temp;
-	Boolean isBusy = False;
+   /*
+      char *desc;
+      int temp;
+      Boolean isBusy = False;
 
-	// check to see if current task's busy bit is set
-	desc  = (char *)arrayElementAt(&GDT, task->selector / 8);
-	desc += 5;
-	temp  = *desc;
-	// if the descriptor says its busy... it's busy, regardless of
-	// what the task state is
-	if(temp & 2)
-	{
-		isBusy = True;
-	}
-	else
-	{
-		// otherwise check the actual task state
-		switch(task->state)
-		{
-			case TaskStateWaiting:
-			case TaskStateDead:
-			isBusy = True;
-			break;
-		}
-	}
+      // check to see if current task's busy bit is set
+      desc  = (char *)arrayElementAt(&GDT, task->selector / 8);
+      desc += 5;
+      temp  = *desc;
+      // if the descriptor says its busy... it's busy, regardless of
+      // what the task state is
+      if(temp & 2)
+      {
+      isBusy = True;
+      }
+      else
+      {
+      // otherwise check the actual task state
+      switch(task->state)
+      {
+      case TaskStateWaiting:
+      case TaskStateDead:
+      isBusy = True;
+      break;
+      }
+      }
 
-	return isBusy;
-	*/
-	char *desc;
-	int temp;
+      return isBusy;
+    */
+   char *desc;
+   int temp;
 
-	/* check to see if current task's busy bit is set */
-	desc  = (char *)arrayElementAt(&GDT, task->selector / 8);
-	desc += 5;
-	temp  = *desc;
-	if(temp & 2) return 1;
-	else return 0;
+   /* check to see if current task's busy bit is set */
+   desc = (char *) arrayElementAt(&GDT, task->selector / 8);
+   desc += 5;
+   temp = *desc;
+   if(temp & 2)
+      return 1;
+   else
+      return 0;
 }
 
 static Task taskGetNext(Task from)
 {
-	return (Task)from->next;
+   return (Task) from->next;
 }
 
 static short taskGetSelector(Task from)
 {
-	return from->selector;
+   return from->selector;
 }
 
-static ErrorCode taskGetEntry(Task task, void (**entry)(void*))
+static ErrorCode taskGetEntry(Task task, void (**entry) (void *))
 {
-	*entry = task->entry;
-	return ErrorNoError;
+   *entry = task->entry;
+   return ErrorNoError;
 }
 
 static ErrorCode taskGetArgument(Task task, void **argument)
 {
-	*argument = task->argument;
-	return ErrorNoError;
+   *argument = task->argument;
+   return ErrorNoError;
 }
 
 static void taskCommonEntry(void)
 {
-	Task task;
-	void (*entry)(void*);
-	void *arg;
+   Task task;
+   void (*entry) (void *);
+   void *arg;
 
-	taskGetCurrent(&task);
-	taskGetEntry(task, &entry);
-	taskGetArgument(task, &arg);
+   taskGetCurrent(&task);
+   taskGetEntry(task, &entry);
+   taskGetArgument(task, &arg);
 
-	printf("taskCommonEntry: %8x\n", task);
+   printf("taskCommonEntry: %8x\n", task);
 
-	entry(arg);
+   entry(arg);
 
-	printf("taskCommonEntry: %8x done\n", task);
+   printf("taskCommonEntry: %8x done\n", task);
 
-	taskDestroy(&task);
+   taskDestroy(&task);
 
-	while(1)
-	{
-		// \TODO: add this when taskScheduler handles dead tasks by removing them!
-		//taskForceSwitch();
-		asm("hlt");
-	}
+   while(1)
+   {
+      // \TODO: add this when taskScheduler handles dead tasks by removing them!
+      //taskForceSwitch();
+      asm("hlt");
+   }
 }
 
 static int switching = 0;
 
-static void taskScheduler(void *arg) {
-	static uint32 x = 0;
-	uint32 numTasks;
-	Task test, previousTask;
+static void taskScheduler(void *arg)
+{
+   static uint32 x = 0;
+   uint32 numTasks;
+   Task test, previousTask;
 
-	// use a shitty mutex here 'switching'... can't use a real
-	// mutex, as it will cause task switches, which is what this
-	// function takes care of! :)
-	//printf("ts %d\n", x++);
-	//asm("cli");
-	if(switching)
-	{
-		printf("==================================ns===============================\n");
-		printf("==================================ns===============================\n");
-		printf("==================================ns===============================\n");
-		//asm("sti");
-		return;
-	}
-	switching = 1;
-	//asm("sti");
+   // use a shitty mutex here 'switching'... can't use a real
+   // mutex, as it will cause task switches, which is what this
+   // function takes care of! :)
+   //printf("ts %d\n", x++);
+   //asm("cli");
+   if(switching)
+   {
+      printf("==================================ns===============================\n");
+      printf("==================================ns===============================\n");
+      printf("==================================ns===============================\n");
+      //asm("sti");
+      return;
+   }
+   switching = 1;
+   //asm("sti");
 
-	/* if there's 0 or 1 task, no need to cycle */
-	if(firstTask == NULL ||
-		taskGetNext(firstTask) == NULL)
-	{
-		switching = 0;
-		printf("************************************** Not enough tasks to switch\n");
-		return;
-	}
-	
-	numTasks = 1;
-	test = firstTask;
-	while(test->next)
-	{
-		numTasks++;
-		test = (Task)test->next;
-	}
-	
-	//printf("%d\n", numTasks);
+   /* if there's 0 or 1 task, no need to cycle */
+   if(firstTask == NULL || taskGetNext(firstTask) == NULL)
+   {
+      switching = 0;
+      printf("************************************** Not enough tasks to switch\n");
+      return;
+   }
 
-	if(currentTask->state == TaskStateDead)
-	{
-		// remove the task from memory here
-		// remove it from whatever list
-		printf("__dead\n");
-	}
-	
-	previousTask = currentTask;
+   numTasks = 1;
+   test = firstTask;
+   while(test->next)
+   {
+      numTasks++;
+      test = (Task) test->next;
+   }
 
-	/* standard round robin scheduler */
-	//printf("jmp from %x\n", currentTask->selector);
-	do
-	{
-	getNextTask:
-		currentTask = taskGetNext(currentTask);//(Task)currentTask->next;
+   //printf("%d\n", numTasks);
 
-		if(currentTask == NULL)
-			currentTask = (Task)firstTask;
+   if(currentTask->state == TaskStateDead)
+   {
+      // remove the task from memory here
+      // remove it from whatever list
+      printf("__dead\n");
+   }
 
-		// if the tasks is in the waiting state, check to see if it
-		// can become active now
-		if(currentTask->state == TaskStateWaiting)
-		{
-			uint32 timerTicks;
+   previousTask = currentTask;
 
-			timerGetTicks(&timerTicks);
+   /* standard round robin scheduler */
+   //printf("jmp from %x\n", currentTask->selector);
+   do
+   {
+    getNextTask:
+      currentTask = taskGetNext(currentTask);   //(Task)currentTask->next;
 
-			if(timerTicks >= currentTask->timeout)
-			{
-				printf("************************Bringing waiting task to life %d %d\n", timerTicks, currentTask->timeout);
-				currentTask->state = TaskStateTimedOut;
-			}
-			else
-			{
-				goto getNextTask;
-			}
-		}
-		//printf("-");
-	}
-	while(taskIsBusy(currentTask));
-	//printf("+");
-	//printf("%x->%d (%x->%d)", currentTask, (int)taskGetSelector(currentTask), &mainTask, (int)taskGetSelector(&mainTask));
-	//if(previousTask == currentTask) printf("Same task!\n");
-	
-	if(currentTask /*== &mainTask*/)
-	{
-		//TSS *tss = (TSS*)currentTask->tss;
-		//printf("%x_%x:%x ", currentTask, (int)tss->cs, (int)tss->eip);
-	}
+      if(currentTask == NULL)
+         currentTask = (Task) firstTask;
 
+      // if the tasks is in the waiting state, check to see if it
+      // can become active now
+      if(currentTask->state == TaskStateWaiting)
+      {
+         uint32 timerTicks;
 
-	// "unlock" the mutex
-	switching = 0;
+         timerGetTicks(&timerTicks);
 
-	// \TODO: make this an assert!
-	if((currentTask->state != TaskStateAlive) &&
-		(currentTask->state != TaskStateTimedOut)) printf("Switching to non-active %d task!\n", currentTask->state);
-	// this is just a test... regarding my taskGate!!!
-	/*
-		asm("movl $0xffffffff, %%eax\n"
-			"addl $0x1, %%eax\n"
-			:
-			:
-			: "eax");
-	*/
-	//printf("%d\n", taskGetSelector(currentTask));
-	jumpToTSS(taskGetSelector(currentTask));
+         if(timerTicks >= currentTask->timeout)
+         {
+            printf("************************Bringing waiting task to life %d %d\n", timerTicks,
+                   currentTask->timeout);
+            currentTask->state = TaskStateTimedOut;
+         }
+         else
+         {
+            goto getNextTask;
+         }
+      }
+      //printf("-");
+   }
+   while(taskIsBusy(currentTask));
+   //printf("+");
+   //printf("%x->%d (%x->%d)", currentTask, (int)taskGetSelector(currentTask), &mainTask, (int)taskGetSelector(&mainTask));
+   //if(previousTask == currentTask) printf("Same task!\n");
+
+   if(currentTask /*== &mainTask*/ )
+   {
+      //TSS *tss = (TSS*)currentTask->tss;
+      //printf("%x_%x:%x ", currentTask, (int)tss->cs, (int)tss->eip);
+   }
+
+   // "unlock" the mutex
+   switching = 0;
+
+   // \TODO: make this an assert!
+   if((currentTask->state != TaskStateAlive) && (currentTask->state != TaskStateTimedOut))
+      printf("Switching to non-active %d task!\n", currentTask->state);
+   // this is just a test... regarding my taskGate!!!
+   /*
+      asm("movl $0xffffffff, %%eax\n"
+      "addl $0x1, %%eax\n"
+      :
+      :
+      : "eax");
+    */
+   //printf("%d\n", taskGetSelector(currentTask));
+   jumpToTSS(taskGetSelector(currentTask));
 }

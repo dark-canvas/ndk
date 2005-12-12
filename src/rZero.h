@@ -26,48 +26,50 @@
 #include "ndk.h"
 #include "io.h"
 
-typedef struct {
-  char *symbolName;
-  long  symbolLocation;
-  long  segmentNum;
+typedef struct
+{
+   char *symbolName;
+   long symbolLocation;
+   long segmentNum;
 } rZeroSymbolInfo;
 
-typedef struct {
-  short type;
-  short number;
-  short reserved;
-  long  length;
-  long  offset;
+typedef struct
+{
+   short type;
+   short number;
+   short reserved;
+   long length;
+   long offset;
 } rZeroSegment;
 
-
-typedef struct {
-  char *name;
-  long version;
-  long headerLength;
-  long headerOffset;
-  long length;
-  long pos;
-  char *mem;
-  char *end;
-  long numSegments;
-  rZeroSegment segment[3];	// NOTE: temporary! Should be dynamically allocated!
-  				// or just 3 (max segs for RDOff?)
+typedef struct
+{
+   char *name;
+   long version;
+   long headerLength;
+   long headerOffset;
+   long length;
+   long pos;
+   char *mem;
+   char *end;
+   long numSegments;
+   rZeroSegment segment[3];     // NOTE: temporary! Should be dynamically allocated!
+   // or just 3 (max segs for RDOff?)
 } rZeroObj;
 
 extern rZeroSymbolInfo rZeroExports[];
 extern rZeroSymbolInfo rZeroImports[];
 
-void rZeroParse(rZeroObj *obj);
-void rZeroParseHeader(rZeroObj *obj);
-void rZeroParseSegments(rZeroObj *obj);
+void rZeroParse(rZeroObj * obj);
+void rZeroParseHeader(rZeroObj * obj);
+void rZeroParseSegments(rZeroObj * obj);
 void rZeroClearSegments(void);
-int  rZeroFindSymbol(char *symbol, rZeroSymbolInfo *symInfo);
-int  rZeroFindSegment(short segment, rZeroSymbolInfo *symInfo);
+int rZeroFindSymbol(char *symbol, rZeroSymbolInfo * symInfo);
+int rZeroFindSegment(short segment, rZeroSymbolInfo * symInfo);
 
-long  volatile readLong(rZeroObj *obj);
-short volatile readShort(rZeroObj *obj);
-char  volatile readByte(rZeroObj *obj);
+long volatile readLong(rZeroObj * obj);
+short volatile readShort(rZeroObj * obj);
+char volatile readByte(rZeroObj * obj);
 #endif
 
 /** @} */

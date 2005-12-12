@@ -24,8 +24,8 @@ typedef struct _Semaphore *Semaphore;
 
 typedef enum _SemaphoreType
 {
-	SemaphoreTypeFIFO,
-	SemaphoreTypePriority
+   SemaphoreTypeFIFO,
+   SemaphoreTypePriority
 } SemaphoreType;
 
 /**
@@ -35,7 +35,7 @@ typedef enum _SemaphoreType
  * @param type The type of semaphore to create
  * @param initial The initial count of the semaphore
  */
-ErrorCode semaphoreCreate(Semaphore *semaphore, SemaphoreType type, uint32 initial);
+ErrorCode semaphoreCreate(Semaphore * semaphore, SemaphoreType type, uint32 initial);
 
 /**
  * Increment the semaphore count
@@ -58,7 +58,7 @@ ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout);
  *
  * @param semaphore The semaphore to destroy
  */
-ErrorCode semaphoreDestroy(Semaphore *semaphore);
+ErrorCode semaphoreDestroy(Semaphore * semaphore);
 
 #endif
 

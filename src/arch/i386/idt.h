@@ -26,6 +26,7 @@
 extern Array IDT;
 
 void idtInit(void);
+
 /*
 void stdHandler (short exceptionNum,
                  short cs,

@@ -10,33 +10,35 @@
 
 #include "debug.h"
 
-void debugEnter(char *func, char *pattern, ...) {
+void debugEnter(char *func, char *pattern, ...)
+{
 #ifdef DEBUG_ENTER_LEAVE
-  char **arg = (char **) &pattern;
+   char **arg = (char **) &pattern;
 
-  arg++;
+   arg++;
 
-  printf("+ %s: [", func);
-  printf(pattern, arg);
-  printf("]\n");
+   printf("+ %s: [", func);
+   printf(pattern, arg);
+   printf("]\n");
 #endif
-  return;
+   return;
 }
 
-void debugLeave(char *func, char *pattern, ...) {
+void debugLeave(char *func, char *pattern, ...)
+{
 #ifdef DEBUG_ENTER_LEAVE
-  char **arg = (char **) &pattern;
+   char **arg = (char **) &pattern;
 
-  arg++;
+   arg++;
 
-  printf("- %s: [", func);
+   printf("- %s: [", func);
 
-  if(pattern)
-    printf(pattern, arg);
-  else
-    printf("void");
+   if(pattern)
+      printf(pattern, arg);
+   else
+      printf("void");
 
-  printf("]\n");
+   printf("]\n");
 #endif
-  return;
+   return;
 }

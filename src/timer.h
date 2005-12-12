@@ -20,8 +20,8 @@
 #include <types.h>
 #include <errorCodes.h>
 
-typedef void (*TimerFunction)(void *data);
-typedef struct _Timer* Timer;
+typedef void (*TimerFunction) (void *data);
+typedef struct _Timer *Timer;
 
 /**
  * Set the timer base frequency
@@ -35,14 +35,14 @@ ErrorCode timerSetFreq(uint32 freq);
  *
  * @param freq The frequency, in x/s
  */
-ErrorCode timerGetFreq(uint32 *freq);
+ErrorCode timerGetFreq(uint32 * freq);
 
 /**
  * Get the number of ticks since ndk started
  *
  * @param ticks Pointer to integer to fill with ticks
  */
-ErrorCode timerGetTicks(uint32 *ticks);
+ErrorCode timerGetTicks(uint32 * ticks);
 
 /**
  * Delay for a period of x * (1/1000th of a second)
@@ -64,7 +64,7 @@ ErrorCode timerDelay(uint32 usec);
  * @param func The actual callback function
  * @param data A parameter to pass to the callback function
  */
-ErrorCode timerCreate(Timer *t, uint32 usec, TimerFunction func, void *data);
+ErrorCode timerCreate(Timer * t, uint32 usec, TimerFunction func, void *data);
 
 /**
  * Start a timer object
@@ -102,7 +102,7 @@ ErrorCode timerSetRepeat(Timer t, Boolean repeat);
  *
  * @param t The timer to destroy
  */
-ErrorCode timerDestroy(Timer *t);
+ErrorCode timerDestroy(Timer * t);
 
 /** @} */
 #endif

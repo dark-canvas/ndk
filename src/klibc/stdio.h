@@ -9,6 +9,6 @@ typedef long FILE;
 #define stdout ((FILE*)(1))
 #define stderr ((FILE*)(2))
 
-int fprintf(FILE *stream, const char *format, ...);
+int fprintf(FILE * stream, const char *format, ...);
 
 #endif

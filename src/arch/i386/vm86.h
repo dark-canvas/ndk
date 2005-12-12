@@ -22,12 +22,14 @@
 #include "task.h"
 #include "pager.h"
 
-typedef struct {
-  long eax, ebx, ecx, edx;
-  long cs, ds, es, fs, gs;
-  long eip, esp, ebp;
-  long esi, edi;
+typedef struct
+{
+   long eax, ebx, ecx, edx;
+   long cs, ds, es, fs, gs;
+   long eip, esp, ebp;
+   long esi, edi;
 } regs;
+
 /*
 void vm86Init(void);
 void vm86CreatePagingInfo(void);
@@ -38,8 +40,8 @@ void vm86Int(long int);
 extern void vm86IntHandler(void);
 extern void vm86Test(void);
 extern long iretInstruction;
-//extern pageDirectory *vm86PageDir;
 
+//extern pageDirectory *vm86PageDir;
 
 #endif
 

@@ -50,12 +50,11 @@ extern void int1Dh_wrapper(void);
 extern void int1Eh_wrapper(void);
 extern void int1Fh_wrapper(void);
 
-extern void int20h_wrapper(void);	// timer
-extern void int21h_wrapper(void);	// keyboard
+extern void int20h_wrapper(void);   // timer
+extern void int21h_wrapper(void);   // keyboard
 
 extern char exceptionHasErrorCode[0x20];
 
 #endif
 
 /** @} */
-
