@@ -384,6 +384,14 @@ ErrorCode taskPrintStackTrace(Task task)
 	// p0 stack, but we want the p3 stack, usually!
 	uint32 *stackPtr = (uint32 *)&task;
 	Pointer stackBase;
+	
+	/* uncomment to remove (lengthy) stack output on each trap/exception
+	while(1)
+	{
+		printf("fault, pausing\n");
+		asm("stop: \n hlt \n jmp stop\n");
+	}
+	*/	
 
 	/* ensure we use the fullscreen when printing the stack trace */
 	consoleLockScrollWindow(1, 25);
