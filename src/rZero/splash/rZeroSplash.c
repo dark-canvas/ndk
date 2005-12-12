@@ -57,6 +57,8 @@ Fixed32 halfXResF = 0, halfYResF = 0;
 
 Fixed32 one = intToFixed(1);
 
+uint32 someBss, moreBss, lastBss;
+
 long loadStatus = 1;
 long loadPercent = 1;
 
@@ -77,23 +79,11 @@ void splashScreen(void *arg) {
   //Mutex test = (Mutex)arg;
   splashQueue = (MessageQueue)arg;
 
-  /*
-  if(mutexLock(test, 2000) == ErrorTimedOut)
-  {
-    printf("Timed out\n");
-  }
-  */
-
-  //printf("Value is %d\n", value);
-  //return;
   openWindow();
-  //printf("Value is %d\n", value);
   preCalculate();
   loadImage();
   doPlasma();
   closeWindow();
-
-  //mutexUnlock(test);
 }
 
 void openWindow(void) {
