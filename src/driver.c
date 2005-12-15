@@ -10,6 +10,7 @@
 #include <task.h>
 #include <ctype.h>
 #include <assert.h>
+#include <string.h>
 
 typedef enum _DriverEvent
 {
@@ -40,7 +41,7 @@ static ErrorCode _driverManagerAdd(List children, DriverItem item);
 static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem * end);
 static ErrorCode _driverManagerFindOrAdd(String loc, uint32 len, DriverItem from, DriverItem * end);
 static ErrorCode _driverManagerShowTree(DriverItem item, uint32 level);
-static ErrorCode _driverContextTraverse(DriverContext * to, DriverContext from, String url,
+static ErrorCode _driverContextTraverse(DriverContext to, DriverContext from, String url,
                                         DriverContextTraversalType type);
 
 static ErrorCode _driverUrlParseWhitespace(String * url);
@@ -625,8 +626,10 @@ static ErrorCode _driverManagerFindOrAdd(String name, uint32 len, DriverItem fro
 Boolean _driverManagerListComparator(Pointer key, Pointer data)
 {
    String one = (String) key;
-   String two = (String) ((DriverItem) data)->name;
+   String two;
 
+   printf("_driverManagerListComparator %x %x\n", key, data);
+   two = (String) ((DriverItem) data)->name;
    return (strcmp(one, two) == 0);
 }
 
@@ -673,16 +676,8 @@ ErrorCode driverContextCreate(DriverContext * dc, String url)
    DriverContext context;
    ErrorCode err;
 
-   context = (DriverContext) malloc(sizeof(struct _DriverContext));
-   if(context)
-   {
-      err = driverContextTraverse(&context, rootContext, url);
-      *dc = context;
-   }
-   else
-   {
-      err = ErrorOutOfMemory;
-   }
+   err = driverContextTraverse(&context, rootContext, url);
+   *dc = context;
 
    return err;
 }
@@ -690,15 +685,22 @@ ErrorCode driverContextCreate(DriverContext * dc, String url)
 ErrorCode driverContextExecute(DriverContext dc, String url)
 {
    ErrorCode err = ErrorNoError;
-   struct _DriverContext dcCopy = *dc;
+   struct _DriverContext dcCopy;
+   int i;
+   static int test = 0;
 
    /**
-	* Note that we've made a copy of dc on the stack due to the fact that 
-	* _driverContextTraverse() will corrupt the value in its 'from' argument.
-	* It uses 'from' to perform incremental updates and then eventually copy into 'to'
-	*/
+   * Note that we've made a copy of dc on the stack due to the fact that 
+   * _driverContextTraverse() will corrupt the value in its 'from' argument.
+   * It uses 'from' to perform incremental updates and then eventually copy into 'to'
+   */
+   /*
+   dcCopy.driver = dc->driver;
+   dcCopy.location = dc->location;
+   dcCopy.contextInfo = dc->contextInfo;
+   */
+   dcCopy = *dc;
 
-   printf("dc execute %x %s\n", dc, url);
    if(dc)
    {
       if(url)
@@ -724,20 +726,25 @@ ErrorCode driverContextExecute(DriverContext dc, String url)
 ErrorCode driverContextTraverse(DriverContext * to, DriverContext from, String url)
 {
    ErrorCode err = ErrorNoError;
-   struct _DriverContext dcCopy = *from;
+   struct _DriverContext dcCopy;// = *from;
+   DriverContext context;
 
    /**
 	* For the same reasons stated in driverContextExecute(), we make a copy of 'from' 
 	* before passing into _driverContextTraverse()
 	*/
+   memcpy(&dcCopy, from, sizeof( struct _DriverContext ) );
+
+   context = (DriverContext) malloc(sizeof(struct _DriverContext));
 
    if(from && to)
    {
       if(url)
       {
          printf("Travsering to %s\n", url);
-         _driverContextTraverse(to, &dcCopy, url,
+         _driverContextTraverse(context, &dcCopy, url,
                                 DriverContextTraversalTraverse | DriverContextTraversalExecute);
+         *to = context;
       }
       else
       {
@@ -761,7 +768,7 @@ ErrorCode driverContextTraverse(DriverContext * to, DriverContext from, String u
 * @param url  The path to traverse/execute
 * @param type Specifies the types of traveral that are allowed
 */
-static ErrorCode _driverContextTraverse(DriverContext * to, DriverContext from, String url,
+static ErrorCode _driverContextTraverse(DriverContext to, DriverContext from, String url,
                                         DriverContextTraversalType type)
 {
    ErrorCode err = ErrorNoError;
@@ -773,10 +780,10 @@ static ErrorCode _driverContextTraverse(DriverContext * to, DriverContext from, 
    endLoc = url;
    _driverUrlParseName(itemName, &endLoc);
 
-   //printf("___traverse %s\n", itemName);
+   printf("___traverse %s %x %x\n", itemName, from, from->location);
    if(listFind
       (from->location->subItems, _driverManagerListComparator, itemName,
-       (Pointer *) & newItem) == 0)
+       (Pointer *) &newItem) == 0)
    {
       /* immediatly traverse to this point (ie, simply update the current location */
       from->location = newItem;
@@ -870,7 +877,7 @@ static ErrorCode _driverContextTraverse(DriverContext * to, DriverContext from, 
          if(to)
          {
             /* NEEDS TO BE A COPY... IS THERE A BETTER WAY OF DOING THIS? */
-            *to = from;
+            *to = *from;
          }
       }
       else
@@ -1182,8 +1189,10 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable * inpu
       ErrorNoError)
    {
       //printf("___sending message to queue %x\n", ctx->driver->queue);
-      messageQueueSend(ctx->driver->queue, (Pointer) msg);
-      semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
+      if(messageQueueSend(ctx->driver->queue, (Pointer) msg) == ErrorNoError)
+      {
+         semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
+      }
    }
 
    return err;
