@@ -235,7 +235,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
 
    driverContextCreate(&drvCtx, "io.serial(0)");
    /** TODO: fix ddfc... trace should *not* be a part of communication! */
-   driverContextExecute(drvCtx, "communication.trace.enable(1)");
+   driverContextExecute(drvCtx, "trace.enable(1)");
    //driverContextExecute(drvCtx, "get()");
 
    driverContextExecute(drvCtx, "put(65)");

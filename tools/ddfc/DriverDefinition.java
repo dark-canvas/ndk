@@ -363,7 +363,7 @@ public class DriverDefinition
 				if((subItems != null) && (subItems.size() > 0))
 				{
 					text.append(indentation + "{\n");
-					text.append(indentation + "\tcurrentHub = driverItem;\n\n");
+					text.append(indentation + "\tDriverItem currentHub = driverItem;\n\n");
 					writeDriverItems(text, subItems, indentationLevels+1);
 				}
 				else
