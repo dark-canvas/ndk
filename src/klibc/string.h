@@ -20,5 +20,7 @@ char *strchr(const char *s, int c);
 
 void *memcpy(void *dst0, void *src0, long size);
 void *memset(void *dst, int c, int n);
+//int memcmp( const void * s1, const void * s2, size_t n );
+int memcmp( const void * s1, const void * s2, int n );
 
 #endif
