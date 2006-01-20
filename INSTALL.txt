@@ -1,0 +1,78 @@
+ndk installation document
+-------------------------
+
+introduction
+------------
+Please note that this document is nowhere near finished and describes, only in quick point form, what is
+required to get an ndk build up and running.  As ndk matures, so will this document.
+
+prerequisits
+------------
+1. java (required for the build system.  I use 1.4, but any recent version should be acceptable)
+2. ant (available through the apache project.  I use version 1.6.2 but any recent version should do)
+3. c compiler (I'm assumin ga unix build machine, so this is pretty much a given)
+4. modified lcc 3.6 compiler (this is a specific c compiler used for created drivers)
+   see ndk/tools/lcc/
+5. nasm (x86 assembler)
+   see ndk/tools/nasm
+6. grub
+
+steps
+-----
+NOTE: Each distribution should come with a bootable floppy image that can be used to boot the current ndk
+kernel will all drivers installed.  This image is located at ndk/vmware/floppy.img
+
+1. install java
+2. install ant
+3. build lcc
+   3.1 cd ndk/tools/lcc
+   3.1 gunzip -c lcc-3.6.tar.gz | tar xvf -
+   3.2 overwrite the lcc distributions 'makefile' and 'bind.c' with the provided files in ndk/tools/lcc
+   3.3 copy ndk/tools/lcc x86nasm.md into the src directory
+   3.4 copy lin-rdoff.c into the etc directory
+   3.5 build using lin-rdoff as the system-dependant part of lcc wrapper
+   NOTE: The ndk changes to lcc were adopted from prior work which is described in ndk/tools/lcc/Readme.Original
+4. install nasm
+   4.1 cd ndk/tools/nasm
+   4.1 bunzip2 -c nasm-0.98.38.tar.bz2 | tar xvf -
+   4.2 cd nasm-0.98.38
+   4.3 ./configure
+   4.4 make
+5. build custom ndk ant tasks
+   5.1 ant ant.tasks
+   5.2 set CLASSPATH=$CLASSPATH:<installdir>/ndk/ant/lib/ndk.ant.jar
+   5.3 ant ddfc
+   5.4 set CLASSPATH=$CLASSPATH:<installdir>/build/tools/ddfc/ddfc.jar
+6. compile kernel
+   6.1 ant compile
+   6.2 ant link
+7. compile drivers
+   7.1 ant compile.drivers
+   5.2 ant link.drivers
+8. create a floppy image
+   8.1 dd if=/dev/zero of=floppy.img bs=512 count=2280
+   8.2 mke2fs floppy.img
+9. install grub onto the floppy
+   9.1 follow the steps at http://neuraldk.org/document.php?grubKernel
+10. install ndk onto floppy
+   10.1 create sample mount/boot/grub/menu.lst:
+      default 0
+      timeout 15
+      display vga16
+      splashimage (fd0)/boot/grub/ndk_splash.xpm.gz
+
+      title   Current_Kernel
+      root    (fd0)
+      kernel  /boot/grub/test
+      module  /boot/grub/splash.rdf
+      module  /boot/grub/driverSerial.o
+   10.2 cp ndk/built/bin/ndk.i386.kernel mount/boot/grub/test
+   10.3 cp ndk/built/bin/splash.rdf mount/boot/grub/
+   10.4 cp ndk/build/bin/driverSerial.o mount/boot/grub
+11. boot the floppy - I perfer to use qemu as the kernel has been configured to send trace via the serial port,
+    and qemu can read this and output to serial
+    11.1 qemu -fda floppy.img -serial stdio > ndk.log
+
+
+
+j. weeks / neuraldk
