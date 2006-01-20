@@ -2,361 +2,390 @@
 
 <project name="ndk operating system" default="all" basedir="">
 
-	<description>
-		This is an Ant build file for the ndk operating system
+   <description>
+      This is an Ant build file for the ndk operating system
 
-		Copyright 2005 dcipher, http://www.neuraldk.org
-	</description>
+      Copyright 2005 dcipher, http://www.neuraldk.org
+   </description>
 
-	<!-- Basic ant methods -->
-	<target name="all" depends="init, ant.tasks, compile, assemble, link">
-	</target>
+   <!-- Basic ant methods -->
+   <target name="all" depends="init, ant.tasks, compile, assemble, link">
+   </target>
 
-	<target name="clean" depends="ant.tasks.clean, compile.clean">
-	</target>
+   <target name="clean" depends="ant.tasks.clean, compile.clean">
+   </target>
 
-	<target name="ant.tasks" description="create the ant tasks for this ant build.xml">
-		<javac srcdir="ant/src/" destdir="ant/classes/" includes="org/neuraldk/ant/*.java" deprecation="on"/>
-		<jar  basedir="ant/classes/" destfile="ant/lib/ndk.ant.jar" includes="org/neuraldk/ant/*.class"/>
-	</target>
+   <target name="ant.tasks" description="create the ant tasks for this ant build.xml">
+      <javac srcdir="ant/src/" destdir="ant/classes/" includes="org/neuraldk/ant/*.java" deprecation="on"/>
+      <jar  basedir="ant/classes/" destfile="ant/lib/ndk.ant.jar" includes="org/neuraldk/ant/*.class"/>
+   </target>
 
-	<target name="ant.tasks.clean">
-		<delete dir="ant/classes/org/"/>
-		<delete file="ant/lib/ndk.ant.jar"/>
-	</target>
+   <target name="ant.tasks.clean">
+      <delete dir="ant/classes/org/"/>
+      <delete file="ant/lib/ndk.ant.jar"/>
+   </target>
 
-	<target name="docs" description="create kernel doxygen docs">
-		<!-- <delete dir="${path.docs}"/> -->
-		<!-- <mkdir dir="${path.docs}"/> -->
-		<exec dir="src" command="doxygen"/>
-	</target>
+   <target name="docs" description="create kernel doxygen docs">
+      <!-- <delete dir="${path.docs}"/> -->
+      <!-- <mkdir dir="${path.docs}"/> -->
+      <exec dir="src" command="doxygen"/>
+   </target>
 
-	<!-- perhaps indent should copy to build/indentSrc directory? -->
-	<target name="indent" depends="init" description="properly indent/format the C source code">
-		<taskdef name="indent" classname="org.neuraldk.ant.Indent"/>
+   <!-- perhaps indent should copy to build/indentSrc directory? -->
+   <target name="indent" depends="init" description="properly indent/format the C source code">
+      <taskdef name="indent" classname="org.neuraldk.ant.Indent"/>
 
-		<mkdir dir="${path.built}/indent"/>
-		<mkdir dir="${path.built}/indent/klibc"/>
-		<mkdir dir="${path.built}/indent/arch"/>
-		<mkdir dir="${path.built}/indent/arch/${platform.architecture}"/>
-		<mkdir dir="${path.built}/indent/tests"/>
-		<mkdir dir="${path.built}/indent/drivers"/>
-		<mkdir dir="${path.built}/indent/drivers/arch"/>
-		<mkdir dir="${path.built}/indent/drivers/arch/${platform.architecture}"/>
-		<indent>
-			<!-- flags for the current neuraldk coding style -->
-			<flag name="-bad"/> <!-- blank lines after declarations -->
-			<flag name="-bap"/> <!-- blank lines after proceedures -->
-			<!-- <flag name="-br"/> --> <!-- braces on if line -->
-			<flag name="-bl"/> <!-- braces on line after if -->
-			<flag name="-bli0"/>
-			<!-- <flag name="-brs"/> --> <!-- Put braces on struct declaration line -->
-			<flag name="-bls"/> <!-- Put braces on the line after struct declaration lines -->
-			<flag name="-ip0"/>
-			<flag name="-cli0"/>
-			<flag name="-i3"/>	<!-- indent level = 3 spaces -->
-			<flag name="-l100"/>	<!-- 100 character line length -->
-			<flag name="-lp"/>	<!-- line up paramters to function, if split on different lines ? -->
-			<flag name="-nbbo"/>
-			<!-- <flag name="-hnl"/> --> <!-- honour new lines -->
-			<flag name="-nbc"/>
-			<flag name="-nbs"/>
-			<flag name="-di1"/>
-			<flag name="-nhnl"/>  <!-- Do not prefer to break long lines at newlines -->
-			<flag name="-npsl"/>
-			<flag name="-npcs"/>
-			<flag name="-nsaf"/>
-			<flag name="-nsai"/>
-			<flag name="-nsaw"/>
-			<flag name="-nprs"/>
-			<flag name="-ts3"/>	<!-- tab size 3 spaces -->
-			<flag name="-sob"/>	<!-- swallow extra blank lines -->
-			<flag name="-nbfda"/>
-			<flag name="-nut"/>		<!-- never use tabs -->
-			<flag name="-v"/>
-			<fileset dir="${path.src}/" includes="**.c, **.h"/>
-			<fileset dir="${path.src}/" includes="klibc/**.c, klibc/**.h" />
-			<!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
-			<fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.c, arch/${platform.architecture}/**.h"/>
-			<fileset dir="${path.src}/" includes="tests/**.c, tests/**.h"/>
-			<fileset dir="${path.src}/" includes="drivers/**.c, drivers/**.h"/>
-			<fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.c, drivers/arch/${platform.architecture}/**.h"/>
-		</indent>
-	</target>
+      <mkdir dir="${path.built}/indent"/>
+      <mkdir dir="${path.built}/indent/klibc"/>
+      <mkdir dir="${path.built}/indent/arch"/>
+      <mkdir dir="${path.built}/indent/arch/${platform.architecture}"/>
+      <mkdir dir="${path.built}/indent/tests"/>
+      <mkdir dir="${path.built}/indent/drivers"/>
+      <mkdir dir="${path.built}/indent/drivers/arch"/>
+      <mkdir dir="${path.built}/indent/drivers/arch/${platform.architecture}"/>
+      <indent>
+         <!-- flags for the current neuraldk coding style -->
+         <flag name="-bad"/>      <!-- blank lines after declarations -->
+         <flag name="-bap"/>      <!-- blank lines after proceedures -->
+         <!-- <flag name="-br"/> --> <!-- braces on if line -->
+         <flag name="-bl"/>       <!-- braces on line after if -->
+         <flag name="-bli0"/>     <!-- indent braces n spaces -->
+         <!-- <flag name="-brs"/> --> <!-- Put braces on struct declaration line -->
+         <flag name="-bls"/>      <!-- Put braces on the line after struct declaration lines -->
+         <!-- <flag name="-ip0"/> -->      <!-- indent paramter types in old-style function definitions by n spaces -->
+         <flag name="-cli0"/>     <!-- case label indent of n spaces -->
+         <flag name="-i3"/>       <!-- indent level = 3 spaces -->
+         <flag name="-l100"/>     <!-- 100 character line length -->
+         <flag name="-lp"/>       <!-- line up paramters to function, if split on different lines -->
+         <flag name="-nbbo"/>     <!-- do not prefer to break longh lines before boolean operators -->
+         <!-- <flag name="-hnl"/> --> <!-- honour new lines -->
+         <flag name="-ncs"/>      <!-- no space after casts -->
+         <flag name="-nbc"/>      <!-- do not force newlines after commas in declaration -->
+         <!-- <flag name="-nbs"/> -->
+         <flag name="-di0"/>      <!-- put variables in column n -->
+         <flag name="-nhnl"/>     <!-- Do not prefer to break long lines at newlines -->
+         <flag name="-npsl"/>     <!-- put type of proceedure on same line as its name -->
+         <flag name="-npcs"/>     <!-- no space after function call names -->
+         <flag name="-nsaf"/>     <!-- no space after for -->
+         <flag name="-nsai"/>     <!-- no space after if -->
+         <flag name="-nsaw"/>     <!-- do not put a space after every while -->
+         <flag name="-nprs"/>     <!-- do not put a space after ever parenthese -->
+         <flag name="-ts3"/>      <!-- tab size 3 spaces -->
+         <flag name="-sob"/>      <!-- swallow extra blank lines -->
+         <flag name="-nbfda"/>    <!-- dont put each argument in a function decl on a separate line -->
+         <flag name="-nut"/>      <!-- never use tabs -->
+         <flag name="-v"/>
+         <fileset dir="${path.src}/" includes="**.c, **.h"/>
+         <fileset dir="${path.src}/" includes="klibc/**.c, klibc/**.h" />
+         <!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
+         <fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.c, arch/${platform.architecture}/**.h"/>
+         <fileset dir="${path.src}/" includes="tests/**.c, tests/**.h"/>
+         <fileset dir="${path.src}/" includes="drivers/**.c, drivers/**.h"/>
+         <fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.c, drivers/arch/${platform.architecture}/**.h"/>
+      </indent>
+   </target>
 
-	<target name="indent.clean" depends="init" description="Deletes the c files generated by src.indent">
-		<echo message="${path.src}"/>
-		<delete verbose="true" dir="${path.built}/indent"/>
-			<!-- <fileset dir="${path.src}/" includes="**/*.ci, **/*.hi"/> -->
-	</target>
+   <target name="indent.clean" depends="init" description="Deletes the c files generated by src.indent">
+      <echo message="${path.src}"/>
+      <delete verbose="true" dir="${path.built}/indent"/>
+         <!-- <fileset dir="${path.src}/" includes="**/*.ci, **/*.hi"/> -->
+   </target>
 
-	<!-- copy indentSrc directory to src, overwritting all files -->
-	<target name="indent.apply" depends="init" description="Copy all indented src over to the C files">
-		<copy todir="${path.src}">
-			<fileset dir="${path.built}/indent" includes="**/*.c, **/*.h"/>
-		</copy>
-	</target>
-	
-	<!-- TODO: for some reason this doesn't work... fix it! -->
-	<target name="indent.finalize" depends="init" description="Remove any backup files created in the process of applying an 'indent' change">
-		<echo message="${path.src}"/>
-		<delete verbose="true">
-			<fileset dir="${path.src}/" includes="**.c~, **.h~"/>
-			<!--<fileset dir="${path.src}/" includes="klibc/**.c~"/>
-			<fileset dir="${path.src}" includes="arch/${platform.architecture}/*.*~"/>
-			<fileset dir="${path.src}" includes="tests/*.*~"/>
-			<fileset dir="${path.src}" includes="drivers/*.*~"/>
-			<fileset dir="${path.src}" includes="drivers/arch/${platform.architecture}/*.*~"/>-->
-		</delete>
-	</target>
+   <!-- copy indentSrc directory to src, overwritting all files -->
+   <target name="indent.apply" depends="init" description="Copy all indented src over to the C files">
+      <copy todir="${path.src}">
+         <fileset dir="${path.built}/indent" includes="**/*.c, **/*.h"/>
+      </copy>
+   </target>
+   
+   <!-- TODO: for some reason this doesn't work... fix it! -->
+   <target name="indent.finalize" depends="init" description="Remove any backup files created in the process of applying an 'indent' change">
+      <echo message="${path.src}"/>
+      <delete verbose="true">
+         <fileset dir="${path.src}/" includes="**.c~, **.h~"/>
+         <!--<fileset dir="${path.src}/" includes="klibc/**.c~"/>
+         <fileset dir="${path.src}" includes="arch/${platform.architecture}/*.*~"/>
+         <fileset dir="${path.src}" includes="tests/*.*~"/>
+         <fileset dir="${path.src}" includes="drivers/*.*~"/>
+         <fileset dir="${path.src}" includes="drivers/arch/${platform.architecture}/*.*~"/>-->
+      </delete>
+   </target>
 
-	<target name="modules" depends="init, splash">
-	</target>
-	
-	<target name="tools" depends="init, ddfc">
-	</target>
-	
-	<target name="splash" depends="init">
-		<taskdef name="cc"   classname="org.neuraldk.ant.CCompiler"/>
-		<taskdef name="asm"  classname="org.neuraldk.ant.Assembler"/>
-		<taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
-		<taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
+   <target name="modules" depends="init, splash">
+   </target>
+   
+   <target name="tools" depends="init, ddfc">
+   </target>
+   
+   <target name="splash" depends="init">
+      <taskdef name="cc"   classname="org.neuraldk.ant.CCompiler"/>
+      <taskdef name="asm"  classname="org.neuraldk.ant.Assembler"/>
+      <taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
+      <taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
 
-		<asm assembler="nasm" output="${path.built}/obj">
-			<flag name="-f"/>
-			<flag name="rdf"/>
-			<fileset dir="${path.src}/" includes="rZero/splash/**.asm"/>
-		</asm>
+      <asm assembler="nasm" output="${path.built}/obj">
+         <flag name="-f"/>
+         <flag name="rdf"/>
+         <fileset dir="${path.src}/" includes="rZero/splash/**.asm"/>
+      </asm>
 
-		<cc compiler="lcc" output="${path.built}/obj">
-			<fileset dir="${path.src}/" includes="rZero/splash/**.c" />
-			<dirset dir="${path.src}/">
-				<include name="."/>
-				<include name="rZero"/>
-				<include name="rZero/splash"/>
-				<include name="klibc"/>
-				<!--<include name="klibc/arch/${platform.architecture}/"/>-->
-				<!-- <include name="arch/${platform.architecture}/"/> -->
-			</dirset>
-		</cc>
-		<ld linker="ldrdf" outputDir="${path.bin}" outputFile="splash.rdf">
-			<fileset dir="${path.built}" includes="obj/rZero/splash/**.o"/>
-		</ld>
-	</target>
-	
-	<target name="ddfc" depends="directories.init">
-		<!-- TODO: move source of ddfc to tools/ddfc/src/org/neuraldk/ddfc/ in order to prevent all classes 
-			        having to be recompiled each time (javac isn't smart enough to tell which file creates which 
-					  class, and therefore recompiles them all
-		-->
-		<javac srcdir="tools/ddfc/" destdir="${path.built}/tools/ddfc" includes="*.java" deprecation="on"/>
-		<jar  basedir="${path.built}/tools/ddfc" destfile="${path.built}/tools/ddfc/ddfc.jar" 
-				includes="org/neuraldk/ddfc/*.class" manifest="${path.tools}/ddfc/manifest.mf"/>
-	</target>
-
-
-	<target name="compile.drivers" depends="init, assemble">
-		<taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
-		<taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
-		<taskdef name="ddfc"    classname="org.neuraldk.ant.DCompiler"/>
-		
-		<ddfc output="${path.src}/drivers">
-			<fileset dir="${path.src}/" includes="drivers/**.ddf" />
-		</ddfc>
-		
-		<ddfc output="${path.src}/drivers/arch/${platform.architecture}">
-			<fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.ddf" />
-		</ddfc>
-
-		<cc compiler="lcc" output="${path.built}">
-			<fileset dir="${path.src}/" includes="drivers/**.c" />
-			<fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.c" />
-			<!-- include file directories... -->
-			<dirset dir="${path.src}/">
-				<include name="."/>
-				<include name="drivers/arch/${platform.architecture}"/>
-				<include name="arch/${platform.architecture}"/>
-				<include name="src"/>
-				<include name="klibc"/>
-			</dirset>
-		</cc>
-	</target>
-	
-	<target name="link.drivers" depends="compile.drivers,driver.serial">
-	</target>
-	
-	<target name="driver.serial" depends="compile.drivers">
-		<taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
-		
-		<ld linker="ldrdf" outputDir="${path.built}/drivers/arch/i386/" outputFile="driverSerial.o">
-			<fileset dir="${path.built}" includes="drivers/arch/i386/serialInterface.o drivers/arch/i386/serialImplementation.o"/>
-		</ld>
-	</target>
-
-	<target name="compile.standalone" depends="init, assemble">
-		<taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
-		<taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
-
-		<cc compiler="gcc" output="${path.built}/obj">
-			<flag name="-g"/>
-			<flag name="-DSTANDALONE"/>
-			<fileset dir="${path.src}/" includes="**.c" excludes="arch rZero"/>
-			<fileset dir="${path.src}/" includes="tests/**.c"/>
-
-			<!-- include directories ... -->
-			<dirset dir="${path.src}/">
-				<include name="."/>
-				<include name="rZero"/>
-				<include name="klibc"/>
-				<include name="tests"/>
-			</dirset>
-		</cc>
-	</target>
-
-	<target name="compile" depends="init, assemble">
-		<taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
-		<taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
-		<!-- <typedef name="includes" classname="org.apache.tools.ant.types.DirSet"/> -->
-
-		<cc compiler="gcc" output="${path.built}/obj">
-			<!-- <flag name="-O2"/> -->
-			<!-- <flag name="-WALL"/> -->
-			<flag name="-ffreestanding"/>
-			<flag name="-fno-builtin"/>
-			<flag name="-nostdlib"/>
-			<flag name="-nostartfiles"/>
-			<flag name="-g"/>
-			<!-- <flag name="-s"/> Let's not strip symbols yet! -->
-			<!-- source code ... -->
-			<fileset dir="${path.src}/" includes="**.c" excludes="arch rZero"/>
-			<fileset dir="${path.src}/" includes="klibc/**.c" />
-			<fileset dir="${path.src}/" includes="tests/**.c" excludes="tests/standalone.c" />
-			<!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
-			<fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.c"/>
-
-			<!-- compile the drivers (possibly separate this step?) -->
-			<!--
-			<fileset dir="${path.src}/" includes="drivers/**.c" />
-			<fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.c"/>
-			-->
-
-			<!-- include directories ... -->
-			<dirset dir="${path.src}/">
-				<include name="."/>
-				<include name="rZero"/>
-				<include name="klibc"/>
-				<include name="tests"/>
-				<!--<include name="klibc/arch/${platform.architecture}/"/>-->
-				<include name="arch/${platform.architecture}/"/>
-			</dirset>
-		</cc>
-	</target>
-
-	<target name="assemble" depends="init">
-		<taskdef name="asm"  classname="org.neuraldk.ant.Assembler"/>
-		<taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
-
-		<asm assembler="nasm" output="${path.built}/obj">
-			<flag name="-f"/>
-			<flag name="elf"/>
-			<fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.asm"/>
-			<fileset dir="${path.src}/" includes="**.asm" excludes="arch rZero"/>
-		</asm>
-	</target>
-
-	<target name="link.standalone" depends="compile.standalone, assemble, init">
-		<taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
-		<taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
-
-		<!-- use GCC to link, such that it includes all of libc, etc for the standalone build-->
-		<ld outputDir="${path.bin}" outputFile="standalone" linker="gcc">
-			<!-- this should really include all objects, and the source files that cannot be build as a standalone should
-			     have #if !STANDALONE ... #end's around them!
-			  -->
-			<fileset dir="${path.built}" includes="obj/debug.o,obj/array.o,obj/binaryTree.o,obj/expandingQueue.o,obj/list.o,obj/queue.o,obj/stack.o,obj/driver.o,obj/object.o,obj/klibc/assert.o"/>
-			<fileset dir="${path.built}" includes="obj/tests/**.o"/>
-		</ld>
-	</target>
-
-	<target name="link" depends="compile, assemble, init">
-		<taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
-		<taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
-
-		<ld outputDir="${path.bin}" outputfile="ndk.${platform.architecture}.kernel" script="${path.src}/ldscript">
-			<!-- <flag name="-s"/> do not strip! -->
-			<flag name="-nostdlib"/>
-			<flag name="-nostartfiles"/>
-
-			<!-- ensure start.o is the *first* object to be linked!  Contains multiboot header -->
-			<fileset dir="${path.built}" includes="obj/arch/${platform.architecture}/start.o"/>
-			<fileset dir="${path.built}" includes="obj/arch/${platform.architecture}/**.o"
-			                             excludes="obj/arch/${platform.architecture}/start.o"/>
-			<fileset dir="${path.built}" includes="obj/**.o"/>
-			<fileset dir="${path.built}" includes="obj/tests/**.o" excludes="obj/tests/standalone.o"/>
-			<fileset dir="${path.built}" includes="obj/klibc/**.o"/>
-			<!--<fileset dir="${path.built}" includes="obj/klibc/arch/${platform.architecture}/**.o"/>-->
-		</ld>
-	</target>
+      <cc compiler="lcc" output="${path.built}/obj">
+         <fileset dir="${path.src}/" includes="rZero/splash/**.c" />
+         <dirset dir="${path.src}/">
+            <include name="."/>
+            <include name="rZero"/>
+            <include name="rZero/splash"/>
+            <include name="klibc"/>
+            <!--<include name="klibc/arch/${platform.architecture}/"/>-->
+            <!-- <include name="arch/${platform.architecture}/"/> -->
+         </dirset>
+      </cc>
+      <ld linker="ldrdf" outputDir="${path.bin}" outputFile="splash.rdf">
+         <fileset dir="${path.built}" includes="obj/rZero/splash/**.o"/>
+      </ld>
+   </target>
+   
+   <target name="ddfc" depends="directories.init">
+      <!-- TODO: move source of ddfc to tools/ddfc/src/org/neuraldk/ddfc/ in order to prevent all classes 
+                 having to be recompiled each time (javac isn't smart enough to tell which file creates which 
+                 class, and therefore recompiles them all
+      -->
+      <javac srcdir="tools/ddfc/" destdir="${path.built}/tools/ddfc" includes="*.java" deprecation="on"/>
+      <jar  basedir="${path.built}/tools/ddfc" destfile="${path.built}/tools/ddfc/ddfc.jar" 
+            includes="org/neuraldk/ddfc/*.class" manifest="${path.tools}/ddfc/manifest.mf"/>
+   </target>
 
 
-	<target name="init" depends="props.init, directories.init" description="Initialize environment">
-	</target>
+   <target name="compile.drivers" depends="init, assemble">
+      <taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
+      <taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
+      <taskdef name="ddfc"    classname="org.neuraldk.ant.DCompiler"/>
+      
+      <ddfc output="${path.src}/drivers">
+         <fileset dir="${path.src}/" includes="drivers/**.ddf" />
+      </ddfc>
+      
+      <ddfc output="${path.src}/drivers/arch/${platform.architecture}">
+         <fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.ddf" />
+      </ddfc>
 
-	<target name="props.init">
-		<property name="path.built" value="built"/>
-		<property name="path.bin" value="built/bin"/>
-		<property name="path.docs" value="docs"/>
-		<property name="path.src" value="src"/>
-		<property name="path.props" value="props"/>
-		<property name="path.tools" value="tools"/>
-		<property name="compile.debug" value="true"/>
-		<property name="compile.optimize" value="true"/>
-		<property file="props/build.properties"/>
-	</target>
+      <cc compiler="lcc" output="${path.built}">
+         <fileset dir="${path.src}/" includes="drivers/**.c" />
+         <fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.c" />
+         <!-- include file directories... -->
+         <dirset dir="${path.src}/">
+            <include name="."/>
+            <include name="drivers/arch/${platform.architecture}"/>
+            <include name="arch/${platform.architecture}"/>
+            <include name="src"/>
+            <include name="klibc"/>
+         </dirset>
+      </cc>
+   </target>
+   
+   <target name="link.drivers" depends="compile.drivers,driver.serial">
+   </target>
+   
+   <target name="driver.serial" depends="compile.drivers">
+      <taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
+      
+      <ld linker="ldrdf" outputDir="${path.built}/drivers/arch/i386/" outputFile="driverSerial.o">
+         <fileset dir="${path.built}" includes="drivers/arch/i386/serialInterface.o drivers/arch/i386/serialImplementation.o"/>
+      </ld>
+   </target>
+
+   <target name="compile.standalone" depends="init, assemble">
+      <taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
+      <taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
+
+      <cc compiler="gcc" output="${path.built}/obj">
+         <flag name="-g"/>
+         <flag name="-DSTANDALONE"/>
+         <fileset dir="${path.src}/" includes="**.c" excludes="arch rZero"/>
+         <fileset dir="${path.src}/" includes="tests/**.c"/>
+
+         <!-- include directories ... -->
+         <dirset dir="${path.src}/">
+            <include name="."/>
+            <include name="rZero"/>
+            <include name="klibc"/>
+            <include name="tests"/>
+         </dirset>
+      </cc>
+   </target>
+
+   <target name="compile" depends="init, assemble">
+      <taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
+      <taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
+      <!-- <typedef name="includes" classname="org.apache.tools.ant.types.DirSet"/> -->
+
+      <cc compiler="gcc" output="${path.built}/obj">
+         <!-- <flag name="-O2"/> -->
+         <!-- <flag name="-WALL"/> -->
+         <flag name="-ffreestanding"/>
+         <flag name="-fno-builtin"/>
+         <flag name="-nostdlib"/>
+         <flag name="-nostartfiles"/>
+         <flag name="-g"/>
+         <!-- <flag name="-s"/> Let's not strip symbols yet! -->
+         <!-- source code ... -->
+         <fileset dir="${path.src}/" includes="**.c" excludes="arch rZero"/>
+         <fileset dir="${path.src}/" includes="klibc/**.c" />
+         <fileset dir="${path.src}/" includes="tests/**.c" excludes="tests/standalone.c" />
+         <!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
+         <fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.c"/>
+
+         <!-- compile the drivers (possibly separate this step?) -->
+         <!--
+         <fileset dir="${path.src}/" includes="drivers/**.c" />
+         <fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.c"/>
+         -->
+
+         <!-- include directories ... -->
+         <dirset dir="${path.src}/">
+            <include name="."/>
+            <include name="rZero"/>
+            <include name="klibc"/>
+            <include name="tests"/>
+            <!--<include name="klibc/arch/${platform.architecture}/"/>-->
+            <include name="arch/${platform.architecture}/"/>
+         </dirset>
+      </cc>
+   </target>
+
+   <target name="assemble" depends="init">
+      <taskdef name="asm"  classname="org.neuraldk.ant.Assembler"/>
+      <taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
+
+      <asm assembler="nasm" output="${path.built}/obj">
+         <flag name="-f"/>
+         <flag name="elf"/>
+         <fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.asm"/>
+         <fileset dir="${path.src}/" includes="**.asm" excludes="arch rZero"/>
+      </asm>
+   </target>
+
+   <target name="link.standalone" depends="compile.standalone, assemble, init">
+      <taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
+      <taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
+
+      <!-- use GCC to link, such that it includes all of libc, etc for the standalone build-->
+      <ld outputDir="${path.bin}" outputFile="standalone" linker="gcc">
+         <!-- this should really include all objects, and the source files that cannot be build as a standalone should
+              have #if !STANDALONE ... #end's around them!
+           -->
+         <fileset dir="${path.built}" includes="obj/debug.o,obj/array.o,obj/binaryTree.o,obj/expandingQueue.o,obj/list.o,obj/queue.o,obj/stack.o,obj/driver.o,obj/object.o,obj/klibc/assert.o"/>
+         <fileset dir="${path.built}" includes="obj/tests/**.o"/>
+      </ld>
+   </target>
+
+   <target name="link" depends="compile, assemble, init">
+      <taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
+      <taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
+
+      <ld outputDir="${path.bin}" outputfile="ndk.${platform.architecture}.kernel" script="${path.src}/ldscript">
+         <!-- <flag name="-s"/> do not strip! -->
+         <flag name="-nostdlib"/>
+         <flag name="-nostartfiles"/>
+
+         <!-- ensure start.o is the *first* object to be linked!  Contains multiboot header -->
+         <fileset dir="${path.built}" includes="obj/arch/${platform.architecture}/start.o"/>
+         <fileset dir="${path.built}" includes="obj/arch/${platform.architecture}/**.o"
+                                      excludes="obj/arch/${platform.architecture}/start.o"/>
+         <fileset dir="${path.built}" includes="obj/**.o"/>
+         <fileset dir="${path.built}" includes="obj/tests/**.o" excludes="obj/tests/standalone.o"/>
+         <fileset dir="${path.built}" includes="obj/klibc/**.o"/>
+         <!--<fileset dir="${path.built}" includes="obj/klibc/arch/${platform.architecture}/**.o"/>-->
+      </ld>
+   </target>
 
 
-	<target name="directories.init" depends="props.init" description="Creates all project directories">
-		<mkdir dir="${path.built}/obj"/>
-		<mkdir dir="${path.built}/obj/rZero"/>
-		<mkdir dir="${path.built}/obj/rZero/splash"/>
-		<mkdir dir="${path.built}/obj/klibc"/>
-		<mkdir dir="${path.built}/obj/tests"/>
-		<mkdir dir="${path.built}/obj/arch"/>
-		<mkdir dir="${path.built}/obj/arch/${platform.architecture}"/>
-		<!--
-		<mkdir dir="${path.built}/obj/drivers"/>
-		<mkdir dir="${path.built}/obj/drivers/arch"/>
-		<mkdir dir="${path.built}/obj/drivers/arch/${platform.architecture}"/>
-		-->
-		<mkdir dir="${path.built}/drivers"/>
-		<mkdir dir="${path.built}/drivers/arch"/>
-		<mkdir dir="${path.built}/drivers/arch/${platform.architecture}"/>
-		<mkdir dir="${path.built}/tools"/>
-		<mkdir dir="${path.built}/tools/ddfc"/>
-		<mkdir dir="${path.built}/bin"/>
-	</target>
+   <target name="init" depends="props.init, directories.init" description="Initialize environment">
+   </target>
 
-	<target name="compile.clean" depends="init" description="Wipeout all generated files">
-		<delete dir="${path.built}/obj"/>
-		<delete dir="${path.built}/bin"/>
-	</target>
+   <target name="props.init">
+      <property file="props/build.properties"/>
+      <property name="path.built" value="built"/>
+      <property name="path.bin" value="built/bin"/>
+      <property name="path.dist" value="built/distrib"/>
+      <property name="path.docs" value="docs"/>
+      <property name="path.src" value="src"/>
+      <property name="path.props" value="props"/>
+      <property name="path.tools" value="tools"/>
+      <property name="compile.debug" value="true"/>
+      <property name="compile.optimize" value="true"/>
+      <property name="distrib.name" value="ndk-${distrib.version.major}.${distrib.version.minor}.${distrib.version.patch}"/>
+   </target>
 
-	<target name="src-zip" depends="compile" description="Creates source distribution">
-		<copy file="LICENSE" todir="${path.src.java}"/>
-		<delete>
-				<fileset dir="${path.dist.lib}" includes="*-src.zip"/>
-		</delete>
-		<zip basedir="." destfile="${path.dist.lib}/${component.name}-${component.version}-src.zip" whenempty="fail">
-				<include name="**/*.*"/>
-				<include name="*"/>
-				<include name="**/*"/>
-				<exclude name="${path.dist}/**/*.*"/>
-				<exclude name="*.*~"/>      <!-- JEdit backups -->
-				<exclude name=".nbattrs"/>  <!-- Netbeans filesystem attributes -->
-				<exclude name="*.old"/>
-		</zip>
-	</target>
 
-	<target name="dist" depends="src-zip"/>
+   <target name="directories.init" depends="props.init" description="Creates all project directories">
+      <mkdir dir="${path.built}/obj"/>
+      <mkdir dir="${path.built}/obj/rZero"/>
+      <mkdir dir="${path.built}/obj/rZero/splash"/>
+      <mkdir dir="${path.built}/obj/klibc"/>
+      <mkdir dir="${path.built}/obj/tests"/>
+      <mkdir dir="${path.built}/obj/arch"/>
+      <mkdir dir="${path.built}/obj/arch/${platform.architecture}"/>
+      <!--
+      <mkdir dir="${path.built}/obj/drivers"/>
+      <mkdir dir="${path.built}/obj/drivers/arch"/>
+      <mkdir dir="${path.built}/obj/drivers/arch/${platform.architecture}"/>
+      -->
+      <mkdir dir="${path.built}/drivers"/>
+      <mkdir dir="${path.built}/drivers/arch"/>
+      <mkdir dir="${path.built}/drivers/arch/${platform.architecture}"/>
+      <mkdir dir="${path.built}/tools"/>
+      <mkdir dir="${path.built}/tools/ddfc"/>
+      <mkdir dir="${path.built}/bin"/>
+      <mkdir dir="${path.built}/distrib"/>
+      <mkdir dir="${path.built}/distrib/${distrib.name}"/>
+
+   </target>
+
+   <target name="compile.clean" depends="init" description="Wipeout all generated files">
+      <delete dir="${path.built}/obj"/>
+      <delete dir="${path.built}/bin"/>
+   </target>
+
+   <!--
+   <target name="src-zip" depends="compile" description="Creates source distribution">
+      <copy file="LICENSE" todir="${path.src.java}"/>
+      <delete>
+            <fileset dir="${path.dist.lib}" includes="*-src.zip"/>
+      </delete>
+      <zip basedir="." destfile="${path.dist.lib}/${component.name}-${component.version}-src.zip" whenempty="fail">
+            <include name="**/*.*"/>
+            <include name="*"/>
+            <include name="**/*"/>
+            <exclude name="${path.dist}/**/*.*"/>
+            <exclude name="*.*~"/>
+            <exclude name=".nbattrs"/>
+            <exclude name="*.old"/>
+      </zip>
+   </target>
+
+   <target name="dist" depends="src-zip"/>
+   -->
+
+   <!-- ensure kernel is build properly first! -->
+   <target name="distrib" depends="init">
+      <taskdef name="package" classname="org.neuraldk.ant.Package"/>
+
+      <!-- create a package ant task!  tar's and gzips (-9) the entire distribution directory -->
+      <copy todir="${path.built}/distrib/${distrib.name}">
+         <fileset dir="." includes="ant/**/**" excludes="ant/classes CVS"/>
+         <fileset dir="." includes="docs/**/**"/>
+         <fileset dir="." includes="libc/**/**"/>
+         <fileset dir="." includes="logs/**/**"/>
+         <fileset dir="." includes="props/**/**"/>
+         <fileset dir="." includes="src/**/*.c src/**/*.h src/**/*.asm" excludes="CVS"/>
+         <fileset dir="." includes="tools/**/**" excludes="tools/ddfc/classes"/>
+         <fileset dir="." includes="vmware/floppy.img"/>
+         <fileset dir="." includes="build.xml README"/>
+      </copy>
+
+      <package dir="${path.built}/distrib" includes="${distrib.name}"/>
+      <move file="${distrib.name}.tar.gz" todir="${path.built}/distrib"/>
+   </target>
 
 </project>
