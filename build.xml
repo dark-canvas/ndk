@@ -74,6 +74,49 @@
          <flag name="-sob"/>      <!-- swallow extra blank lines -->
          <flag name="-nbfda"/>    <!-- dont put each argument in a function decl on a separate line -->
          <flag name="-nut"/>      <!-- never use tabs -->
+         <!-- define all tabs used in ndk (else pointers end up as 'type * name'
+              rather then my preferred 'type *name' -->
+         <flag name="-TArray"/>
+         <flag name="-TBinaryTree"/>
+         <flag name="-TBinaryTreeIterator"/>
+         <flag name="-TConsole"/>
+         <flag name="-TDriver"/>
+         <flag name="-TDriverItem"/>
+         <flag name="-TDriverParam"/>
+         <flag name="-TDriverParamType"/>
+         <flag name="-TDriverVariable"/>
+         <flag name="-TDriverContext"/>
+         <flag name="-TExpandingQueue"/>
+         <flag name="-THashTable"/>
+         <flag name="-TList"/>
+         <flag name="-TMessageQueue"/>
+         <flag name="-TMutex"/>
+         <flag name="-TObject"/>
+         <flag name="-TObjectParser"/>
+         <flag name="-TObjectSection"/>
+         <flag name="-TObjectSymbol"/>
+         <flag name="-TObjectRelocation"/>
+         <flag name="-TQueue"/>
+         <flag name="-TSemaphore"/>
+         <flag name="-TStack"/>
+         <flag name="-TTask"/>
+         <flag name="-TTimer"/>
+         <!-- all of the above types are from the module headers, below are from types.h -->
+         <flag name="-Tuint8"/>
+         <flag name="-Tuint16"/>
+         <flag name="-Tuint32"/>
+         <flag name="-Tuint64"/>
+         <flag name="-Tint8"/>
+         <flag name="-Tint16"/>
+         <flag name="-Tint32"/>
+         <flag name="-Tint64"/>
+         <flag name="-TString"/>
+         <flag name="-TString16"/>
+         <flag name="-TPointer"/>
+         <flag name="-TPointerType"/>
+         <flag name="-TTimeout"/>
+         <flag name="-TBoolean"/>
+
          <flag name="-v"/>
          <fileset dir="${path.src}/" includes="**.c, **.h"/>
          <fileset dir="${path.src}/" includes="klibc/**.c, klibc/**.h" />
