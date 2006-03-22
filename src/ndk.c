@@ -43,10 +43,10 @@
  * assigned to the stack in C, and I haven't
  * defined separate stacks for each tasks yet ;)
  */
-char *videoOne = (char *) 0x000B8000 + 0xA0;
-char *videoTwo = (char *) 0x000B8002 + 0xA0;
-char *videoThree = (char *) 0x000B8004 + (0xA0 * 11);
-char *videoFour = (char *) 0x000b8004 + (0xA0 * 12);
+char *videoOne = (char *)0x000B8000 + 0xA0;
+char *videoTwo = (char *)0x000B8002 + 0xA0;
+char *videoThree = (char *)0x000B8004 + (0xA0 * 11);
+char *videoFour = (char *)0x000b8004 + (0xA0 * 12);
 
 #define TASK_STACK_SIZE 4096
 #define MAX_TASKS	5
@@ -102,10 +102,10 @@ void ndkStart(unsigned long magic, unsigned long addr)
    void (*rZeroFunction) (void *);
    void (*rZeroSetProgress) (long);
    int x = 3, y = 0;
-   short *rmIDT = (short *) 0x00001000;
+   short *rmIDT = (short *)0x00001000;
    short c;
    long cs, eip;
-   long *pages = (long *) 0xffc00000;
+   long *pages = (long *)0xffc00000;
 
    int i;
    long progress = 0;
@@ -140,8 +140,8 @@ void ndkStart(unsigned long magic, unsigned long addr)
    driverManagerInit();
 
    // NOTE: these are hardcoded, and should be changed!!!
-   rZeroFunction = (void (*)(void *)) rZeroImports[4].symbolLocation;
-   rZeroSetProgress = (void (*)(long)) rZeroImports[3].symbolLocation;
+   rZeroFunction = (void (*)(void *))rZeroImports[4].symbolLocation;
+   rZeroSetProgress = (void (*)(long))rZeroImports[3].symbolLocation;
 
    mutexCreate(&testMutex, MutexTypeRecursive | MutexTypeFIFO);
    printf("Creating mutex %x\n", testMutex);
@@ -178,7 +178,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
       //obj.name = (char *)mod[i].string;
       printf("Inspecting boot module %s\n", mod[i].string);
       ec =
-         objectCreate(&obj, (char *) mod[i].string, (void *) mod[i].mod_start,
+         objectCreate(&obj, (char *)mod[i].string, (void *)mod[i].mod_start,
                       mod[i].mod_end - mod[i].mod_start);
       if(ec == ErrorNoError)
       {

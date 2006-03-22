@@ -38,7 +38,7 @@ typedef struct _ObjectRDOFF2
    uint32 pos;
    uint8 *mem;
    uint8 *end;
-} *ObjectRDOFF2;
+}            *ObjectRDOFF2;
 
 static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length);
 static ErrorCode rdoff2Destroy(Object obj);
@@ -54,7 +54,7 @@ static char *formatName = "RDOFF2";
 static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
 {
    ObjectRDOFF2 rdoff2;
-   uint8 *data = (uint8 *) buffer;
+   uint8 *data = (uint8 *)buffer;
 
    // Does the module have the rdoff signature?
    if(strncmp(data, "RDOFF", 5))
@@ -75,7 +75,7 @@ static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
 
    // skip past the signature
    rdoff2->mem = buffer;
-   rdoff2->end = (uint8 *) ((long) buffer + length);
+   rdoff2->end = (uint8 *)((long)buffer + length);
    rdoff2->pos = 6;
 
    // this length read doesn't work properly!
@@ -83,7 +83,7 @@ static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
    if(rdoff2->version > 1)
    {
       rdoff2->length = readLong(rdoff2);
-      printf("Object content size: %d bytes\n", (int) rdoff2->length);
+      printf("Object content size: %d bytes\n", (int)rdoff2->length);
    }
 
    // find the length of the header and record it
@@ -295,7 +295,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
           * function exists
           */
          // TODO: need way to free this memory
-         symbolName = (char *) malloc(strlen(buf) + 1);
+         symbolName = (char *)malloc(strlen(buf) + 1);
          strcpy(symbolName, buf);
 
          //printf("  %simport: segment %04x = %s\n",t == 7 ? "far " : "",
@@ -343,7 +343,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
          //printf("%s %d\n", buf, segment);
 
          // TODO: need elegant way to free this memory
-         symbolName = (char *) malloc(strlen(buf) + 1);
+         symbolName = (char *)malloc(strlen(buf) + 1);
          strcpy(symbolName, buf);
 
          objectParserCreateSymbol(&symbol, symbolName, RDOFF2_SYMBOL_ID + segment, offset);
@@ -432,10 +432,10 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
          break;
       default:
          // print out the details of an unknown type...
-         printf("  unrecognised record (type %d", (int) type);
+         printf("  unrecognised record (type %d", (int)type);
          if(rdoff2->version > 1)
          {
-            printf(", length %d)\n", (int) recordLength);
+            printf(", length %d)\n", (int)recordLength);
             rdoff2->pos += recordLength;
          }
 
@@ -544,21 +544,21 @@ static void rdoff2Relocate(Object obj, ObjectRDOFF2 rdoff2)
    objectGetSectionIterator(obj, &it);
 
    listIteratorReset(it);
-   while(listIteratorGetNext(it, (void **) &section) == ErrorNoError)
+   while(listIteratorGetNext(it, (void **)&section) == ErrorNoError)
    {
       totalLength += section->length;
    }
 
-   newLoc = (void *) malloc(totalLength);
+   newLoc = (void *)malloc(totalLength);
 
    totalLength = 0;
    listIteratorReset(it);
-   while(listIteratorGetNext(it, (void **) &section) == ErrorNoError)
+   while(listIteratorGetNext(it, (void **)&section) == ErrorNoError)
    {
       /* copy the section to its new location */
-      printf("___copying to %d from %d\n", ((long) newLoc) + totalLength,
-             ((long) obj->base) + section->offset);
-      memcpy(((long) newLoc) + totalLength, ((long) obj->base) + section->offset, section->length);
+      printf("___copying to %d from %d\n", ((long)newLoc) + totalLength,
+             ((long)obj->base) + section->offset);
+      memcpy(((long)newLoc) + totalLength, ((long)obj->base) + section->offset, section->length);
 
       /* and update its location in the section object */
       section->offset = /*((long)newLoc) + */ totalLength;
@@ -584,7 +584,7 @@ static long volatile readLong(ObjectRDOFF2 rdoff2)
       r = (r << 8) + start[0];
     */
 
-   r = *(long *) start;
+   r = *(long *)start;
 
    rdoff2->pos += 4;
    return r;
@@ -596,7 +596,7 @@ static short volatile readShort(ObjectRDOFF2 rdoff2)
    short r = 0;
 
    //r = (start[1] << 8) + *start;
-   r = *(short *) start;
+   r = *(short *)start;
 
    rdoff2->pos += 2;
    return r;

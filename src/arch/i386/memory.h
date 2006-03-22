@@ -24,11 +24,11 @@
 #include "stack.h"
 #include <types.h>
 
-ErrorCode memoryGetKernelBase(Pointer * base);
-ErrorCode memoryGetKernelSize(uint32 * size);
-ErrorCode memoryGetModulesBase(Pointer * base);
-ErrorCode memoryGetModulesSize(uint32 * size);
-ErrorCode memoryGetModulesCount(uint32 * count);
+ErrorCode memoryGetKernelBase(Pointer *base);
+ErrorCode memoryGetKernelSize(uint32 *size);
+ErrorCode memoryGetModulesBase(Pointer *base);
+ErrorCode memoryGetModulesSize(uint32 *size);
+ErrorCode memoryGetModulesCount(uint32 *count);
 
 #endif
 

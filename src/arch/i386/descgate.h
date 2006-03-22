@@ -23,8 +23,8 @@
 typedef struct _Descriptor Descriptor;
 typedef struct _Gate Gate;
 
-void createDescriptor(Array * table, short desc_num, long base, long limit, long control);
-void createGate(Array * table, short gate_num, long offset, short selector, long control);
+void createDescriptor(Array *table, short desc_num, long base, long limit, long control);
+void createGate(Array *table, short gate_num, long offset, short selector, long control);
 
 // Types of descriptors
 #define D_LDT          0x200    /* LDT segment                      */

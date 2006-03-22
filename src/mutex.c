@@ -18,11 +18,11 @@ struct _Mutex
    Task owner;
 };
 
-ErrorCode mutexCreate(Mutex * mutex, MutexType type)
+ErrorCode mutexCreate(Mutex *mutex, MutexType type)
 {
    Mutex mu;
 
-   mu = (Mutex) malloc(sizeof(struct _Mutex));
+   mu = (Mutex)malloc(sizeof(struct _Mutex));
    listCreate(&(mu->waitingTasks));
    mu->type = type;
    mu->locked = False;
@@ -98,9 +98,9 @@ ErrorCode mutexUnlock(Mutex mutex)
             case MutexTypePriority:
             }
           */
-         if(listGetFirst(mutex->waitingTasks, (void **) &task) == ErrorNoError)
+         if(listGetFirst(mutex->waitingTasks, (void **)&task) == ErrorNoError)
          {
-            listRemove(mutex->waitingTasks, (void *) task);
+            listRemove(mutex->waitingTasks, (void *)task);
             mutex->owner = task;
 
             taskSetState(task, TaskStateAlive);
@@ -126,7 +126,7 @@ ErrorCode mutexUnlock(Mutex mutex)
    }
 }
 
-ErrorCode mutexDestroy(Mutex * mutex)
+ErrorCode mutexDestroy(Mutex *mutex)
 {
    listDestroy(&((*mutex)->waitingTasks));
    free(*mutex);

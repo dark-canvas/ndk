@@ -36,12 +36,12 @@ static ErrorCode testBTreeAdd(TestCase me)
    for(i = 1; i <= 256; i++)
    {
       printf("Adding %d\n", i);
-      binaryTreeAdd(btree, (void *) i);
+      binaryTreeAdd(btree, (void *)i);
    }
 
    for(i = 1; i <= 256; i++)
    {
-      ec = binaryTreeFind(btree, (void *) i, (void **) &i);
+      ec = binaryTreeFind(btree, (void *)i, (void **)&i);
       printf("Got back %d %x\n", i, ec);
    }
 }
@@ -50,8 +50,8 @@ static int32 btreeNumberComparator(Boolean keyComparison, void *data1, void *dat
 {
    uint32 int1, int2;
 
-   int1 = (uint32) data1;
-   int2 = (uint32) data2;
+   int1 = (uint32)data1;
+   int2 = (uint32)data2;
 
    switch (keyComparison)
    {

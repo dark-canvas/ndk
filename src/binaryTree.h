@@ -32,17 +32,17 @@ typedef struct _BinaryTreeIterator *BinaryTreeIterator;
  *  -1 if data1 < data2
  *   0 if data1 = data2 (this shouldn't happen in a bTree)
  */
-typedef int32(*BinaryTreeComparator) (Boolean keyComparison, void *data1, void *data2);
+typedef int32 (*BinaryTreeComparator) (Boolean keyComparison, void *data1, void *data2);
 
 /**
  * Creates an empty binary tree
  */
-ErrorCode binaryTreeCreate(BinaryTree * bTree, BinaryTreeComparator comparator);
+ErrorCode binaryTreeCreate(BinaryTree *bTree, BinaryTreeComparator comparator);
 
 /**
  * Delete a binary tree
  */
-ErrorCode binaryTreeDestroy(BinaryTree * bTree);
+ErrorCode binaryTreeDestroy(BinaryTree *bTree);
 
 /**
  * Add an item to the binary tree
@@ -67,7 +67,7 @@ ErrorCode binaryTreeFind(BinaryTree bTree, void *key, void **data);
 /**
  * Get the total number of items in this btree
  */
-ErrorCode binaryTreeGetLength(BinaryTree bTree, uint32 * length);
+ErrorCode binaryTreeGetLength(BinaryTree bTree, uint32 *length);
 
 /**
  * Get the first/lowest node in the tree
@@ -82,7 +82,7 @@ ErrorCode binaryTreeGetLast(BinaryTree bTree, void **data);
 /**
  * Create an iterator for a list
  */
-ErrorCode binaryTreeIteratorCreate(BinaryTreeIterator * bti, BinaryTree bTree);
+ErrorCode binaryTreeIteratorCreate(BinaryTreeIterator *bti, BinaryTree bTree);
 
 /**
  * Reset the iterator to point to the beginning on the list.
@@ -104,7 +104,7 @@ ErrorCode binaryTreeIteratorGetPrevious(BinaryTreeIterator bti, void **data);
 /**
  * Destroy a list iterator
  */
-ErrorCode binaryTreeIteratorDestroy(BinaryTreeIterator * bti);
+ErrorCode binaryTreeIteratorDestroy(BinaryTreeIterator *bti);
 
 #endif
 

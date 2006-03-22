@@ -23,7 +23,7 @@ static uint32 getBytes(void *from, uint32 size);
 static uint32 hashTableDefaultFunc(void *key, uint32 keySize)
 {
    uint32 index = 0;
-   uint32 *key4Byte = (uint32 *) key;
+   uint32 *key4Byte = (uint32 *)key;
    uint32 num4Bytes = keySize / 4;
    uint32 remaining = keySize - num4Bytes * 4;
    uint32 currentKey = 0;
@@ -75,29 +75,29 @@ static uint32 getBytes(void *from, uint32 size)
    switch (size)
    {
    case 1:
-      result = ((uint8 *) from)[0];
+      result = ((uint8 *)from)[0];
       break;
    case 2:
-      result = ((uint16 *) from)[0];
+      result = ((uint16 *)from)[0];
       break;
    case 3:
       /*
        * we're effectively making a 3-byte integer here out of a 16-bit 
        * and an 8-bit integer
        */
-      result = (((uint16 *) from)[0] << 8) + ((uint8 *) from)[3];
+      result = (((uint16 *)from)[0] << 8) + ((uint8 *)from)[3];
       break;
    case 4:
-      result = ((uint32 *) from)[0];
+      result = ((uint32 *)from)[0];
    }
 
    return result;
 }
 
-ErrorCode hashTableCreate(HashTable * table, uint32 size, HashFunction hashFunction)
+ErrorCode hashTableCreate(HashTable *table, uint32 size, HashFunction hashFunction)
 {
    ErrorCode err = ErrorNoError;
-   HashTable tbl = (HashTable) malloc(sizeof(struct _HashTable));
+   HashTable tbl = (HashTable)malloc(sizeof(struct _HashTable));
 
    if(size == 0)
    {
@@ -118,7 +118,7 @@ ErrorCode hashTableCreate(HashTable * table, uint32 size, HashFunction hashFunct
       /* create pointers for each of the linked lists that will serve as 
        * hashtable indices, and null them out, for now
        */
-      tbl->table = (List *) malloc(tbl->tableSize * sizeof(List));
+      tbl->table = (List *)malloc(tbl->tableSize * sizeof(List));
       memset(tbl->table, 0, tbl->tableSize * sizeof(List));
 
       *table = tbl;
@@ -166,7 +166,7 @@ ErrorCode hashTableAddString(HashTable table, String key, Pointer object)
    return err;
 }
 
-ErrorCode hashTableGet(HashTable table, void *key, uint32 keySize, Pointer * object)
+ErrorCode hashTableGet(HashTable table, void *key, uint32 keySize, Pointer *object)
 {
    ErrorCode err = ErrorNoError;
    uint32 hash, tableIndex;
@@ -194,7 +194,7 @@ ErrorCode hashTableGet(HashTable table, void *key, uint32 keySize, Pointer * obj
    return err;
 }
 
-ErrorCode hashTableGetString(HashTable table, String key, Pointer * object)
+ErrorCode hashTableGetString(HashTable table, String key, Pointer *object)
 {
    ErrorCode err;
 
@@ -203,7 +203,7 @@ ErrorCode hashTableGetString(HashTable table, String key, Pointer * object)
    return err;
 }
 
-ErrorCode hashTableDestroy(HashTable * table)
+ErrorCode hashTableDestroy(HashTable *table)
 {
    ErrorCode err = ErrorNoError;
    uint32 i;

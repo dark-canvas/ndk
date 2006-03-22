@@ -11,12 +11,12 @@ struct _Queue
    uint32 currentIndex;
 };
 
-ErrorCode queueCreate(Queue * q, uint32 size)
+ErrorCode queueCreate(Queue *q, uint32 size)
 {
    Queue queue;
 
-   queue = (Queue) malloc(sizeof(struct _Queue));
-   queue->start = (Pointer *) malloc(sizeof(Pointer) * size);
+   queue = (Queue)malloc(sizeof(struct _Queue));
+   queue->start = (Pointer *)malloc(sizeof(Pointer) * size);
    queue->size = size;
    queue->used = 0;
    queue->startIndex = 0;
@@ -47,41 +47,41 @@ ErrorCode queueAdd(Queue q, Pointer item)
    return ErrorNoError;
 }
 
-ErrorCode queueGet(Queue q, Pointer * item)
+ErrorCode queueGet(Queue q, Pointer *item)
 {
    if(q->used == 0)
       return ErrorOutOfBounds;
 
    q->used--;
-   *item = (Pointer) q->start[q->startIndex++];
+   *item = (Pointer)q->start[q->startIndex++];
 
    return ErrorNoError;
 }
 
-ErrorCode queuePeek(Queue q, Pointer * item)
+ErrorCode queuePeek(Queue q, Pointer *item)
 {
    if(q->used == 0)
       return ErrorOutOfBounds;
 
    printf("start %x startIndex %d\n", q->start, q->startIndex);
 
-   *item = (Pointer) q->start[q->startIndex];
+   *item = (Pointer)q->start[q->startIndex];
    return ErrorNoError;
 }
 
-ErrorCode queueGetSize(Queue q, uint32 * size)
+ErrorCode queueGetSize(Queue q, uint32 *size)
 {
    *size = q->size;
    return ErrorNoError;
 }
 
-ErrorCode queueGetRemaining(Queue q, uint32 * rem)
+ErrorCode queueGetRemaining(Queue q, uint32 *rem)
 {
    *rem = q->size - q->used;
    return ErrorNoError;
 }
 
-ErrorCode queueDestroy(Queue * q)
+ErrorCode queueDestroy(Queue *q)
 {
    free((*q)->start);
    free(*q);

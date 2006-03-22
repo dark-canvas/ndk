@@ -40,11 +40,11 @@ ErrorCode _binaryTreeRemove(BinaryTree bTree, void *key, Boolean isKey);
 BTreeNode _findLeafNode(BTreeNode node, BTreeNode parent, BTreeNode item,
                         BinaryTreeComparator comparator);
 void _computeAveragePathLength(BinaryTree bTree);
-void _computeDepths(BTreeNode node, uint32 * depth, uint32 * sum, uint32 * numNodes);
+void _computeDepths(BTreeNode node, uint32 *depth, uint32 *sum, uint32 *numNodes);
 
-ErrorCode binaryTreeCreate(BinaryTree * bTree, BinaryTreeComparator comparator)
+ErrorCode binaryTreeCreate(BinaryTree *bTree, BinaryTreeComparator comparator)
 {
-   BinaryTree tree = (BinaryTree) malloc(sizeof(struct _BinaryTree));
+   BinaryTree tree = (BinaryTree)malloc(sizeof(struct _BinaryTree));
 
    tree->root = NULL;
    tree->averagePathLength = 0;
@@ -56,7 +56,7 @@ ErrorCode binaryTreeCreate(BinaryTree * bTree, BinaryTreeComparator comparator)
    return ErrorNoError;
 }
 
-ErrorCode binaryTreeDestroy(BinaryTree * bTree)
+ErrorCode binaryTreeDestroy(BinaryTree *bTree)
 {
    free(*bTree);
 
@@ -145,7 +145,7 @@ ErrorCode binaryTreeFind(BinaryTree bTree, void *key, void **data)
    return err;
 }
 
-ErrorCode binaryTreeGetLength(BinaryTree bTree, uint32 * length)
+ErrorCode binaryTreeGetLength(BinaryTree bTree, uint32 *length)
 {
    *length = bTree->length;
 
@@ -162,7 +162,7 @@ ErrorCode binaryTreeGetLast(BinaryTree bTree, void **data)
    return ErrorNotSupported;
 }
 
-ErrorCode binaryTreeIteratorCreate(BinaryTreeIterator * bti, BinaryTree bTree)
+ErrorCode binaryTreeIteratorCreate(BinaryTreeIterator *bti, BinaryTree bTree)
 {
    return ErrorNotSupported;
 }
@@ -182,7 +182,7 @@ ErrorCode binaryTreeIteratorGetPrevious(BinaryTreeIterator bti, void **data)
    return ErrorNotSupported;
 }
 
-ErrorCode binaryTreeIteratorDestroy(BinaryTreeIterator * bti)
+ErrorCode binaryTreeIteratorDestroy(BinaryTreeIterator *bti)
 {
    return ErrorNotSupported;
 }
@@ -496,7 +496,7 @@ void _computeAveragePathLength(BinaryTree bTree)
    bTree->averagePathLength = (sum * 256) / numNodes;
 }
 
-void _computeDepths(BTreeNode node, uint32 * depth, uint32 * sum, uint32 * numNodes)
+void _computeDepths(BTreeNode node, uint32 *depth, uint32 *sum, uint32 *numNodes)
 {
    if(node != NULL)
    {

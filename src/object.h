@@ -52,7 +52,7 @@ typedef struct _ObjectSymbol
    uint32 symbolLocation;
    uint32 sectionNumber;
    ObjectSection section;
-} *ObjectSymbol;
+}            *ObjectSymbol;
 
 typedef struct _ObjectRelocation
 {
@@ -64,7 +64,7 @@ typedef struct _ObjectRelocation
    uint32 location;
    uint8 length;
    Boolean relative;
-} *ObjectRelocation;
+}                *ObjectRelocation;
 
 struct _ObjectSection
 {
@@ -92,13 +92,13 @@ struct _ObjectParser
  * objectCreate() will take the C object code pointed to by 'buffer' and
  * gather all the appropriate information from it (symbols, sections, etc)
  */
-ErrorCode objectCreate(Object * obj, String name, void *buffer, uint32 length);
-ErrorCode objectCreateEmpty(Object * obj);
-ErrorCode objectDestroy(Object * obj);
-ErrorCode objectGetImportList(Object obj, List * imports);
-ErrorCode objectGetExportList(Object obj, List * exports);
+ErrorCode objectCreate(Object *obj, String name, void *buffer, uint32 length);
+ErrorCode objectCreateEmpty(Object *obj);
+ErrorCode objectDestroy(Object *obj);
+ErrorCode objectGetImportList(Object obj, List *imports);
+ErrorCode objectGetExportList(Object obj, List *exports);
 ErrorCode objectGetSectionIterator(Object obj, ListIterator * iterator);
-ErrorCode objectGetSectionList(Object obj, List * sections);
+ErrorCode objectGetSectionList(Object obj, List *sections);
 ErrorCode objectSetBase(Object obj, void *base);
 ErrorCode objectLink(Object obj1, Object obj2);
 ErrorCode objectDump(Object obj);
@@ -109,13 +109,13 @@ ErrorCode objectParserAdd(String formatName, ObjectParserCreateFunction create,
                           ObjectParserDestroyFunction destroy);
 ErrorCode objectParserRemove(ObjectParser parser);
 
-ErrorCode objectParserCreateSection(ObjectSection * section, String name, uint32 id, uint32 offset,
+ErrorCode objectParserCreateSection(ObjectSection *section, String name, uint32 id, uint32 offset,
                                     uint32 length, uint32 alignment);
 ErrorCode objectParserAddSection(Object obj, ObjectSection section);
-ErrorCode objectParserGetSection(Object obj, String name, ObjectSection * section);
-ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection * section);
+ErrorCode objectParserGetSection(Object obj, String name, ObjectSection *section);
+ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection *section);
 
-ErrorCode objectParserCreateSymbol(ObjectSymbol * symbol, String name, uint32 id, uint32 location);
+ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, String name, uint32 id, uint32 location);
 
 //ErrorCode objectParsetSymbolSetSection(ObjectSymbol symbol, ObjectSection section);
 //ErrorCode objectParserAddSymbol(ObjectSection section, ObjectSymbol symbol);
@@ -123,11 +123,11 @@ ErrorCode objectParserCreateSymbol(ObjectSymbol * symbol, String name, uint32 id
 ErrorCode objectParserAddImport(Object obj, ObjectSymbol import);
 ErrorCode objectParserAddExport(Object obj, ObjectSymbol export, ObjectSection section);
 
-ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol * symbol);
-ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol * symbol);
+ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol *symbol);
+ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol *symbol);
 
-ErrorCode objectParserGetImportByName(Object obj, String name, ObjectSymbol * symbol);
-ErrorCode objectParserGetExportByName(Object obj, String name, ObjectSymbol * symbol);
+ErrorCode objectParserGetImportByName(Object obj, String name, ObjectSymbol *symbol);
+ErrorCode objectParserGetExportByName(Object obj, String name, ObjectSymbol *symbol);
 
 /**
  * Create a relocation record for a symbol at a certain location and length.
@@ -145,10 +145,10 @@ ErrorCode objectParserGetExportByName(Object obj, String name, ObjectSymbol * sy
     ErrorCode objectParserCreateRelocation(ObjectRelocation *reloc, ObjectSection section, ObjectSymbol symbol,
     uint32 location, uint8 length, Boolean relative);
   */
-ErrorCode objectParserCreateSymbolRelocation(ObjectRelocation * reloc, ObjectSection sourceSection,
+ErrorCode objectParserCreateSymbolRelocation(ObjectRelocation *reloc, ObjectSection sourceSection,
                                              uint32 offset, ObjectSymbol symbol, uint8 length,
                                              Boolean relative);
-ErrorCode objectParserCreateSectionRelocation(ObjectRelocation * reloc, ObjectSection sourceSection,
+ErrorCode objectParserCreateSectionRelocation(ObjectRelocation *reloc, ObjectSection sourceSection,
                                               uint32 offset, ObjectSection section, uint8 length,
                                               Boolean relative);
 ErrorCode objectParserAddRelocation(Object obj, ObjectRelocation rec);

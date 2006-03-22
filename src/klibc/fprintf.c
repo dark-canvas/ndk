@@ -2,13 +2,13 @@
 
 int fprintf(FILE * stream, const char *format, ...)
 {
-   switch ((int) stream)
+   switch ((int)stream)
    {
-   case (int) stdin:
+   case (int)stdin:
       break;
-   case (int) stderr:
+   case (int)stderr:
       printf("[err] ");
-   case (int) stdout:
+   case (int)stdout:
       printf(format);
       break;
    }

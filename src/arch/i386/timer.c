@@ -84,7 +84,7 @@ ErrorCode timerInit(void)
    listCreate(&timers);
    listIteratorCreate(&li, timers);
 
-   createGate(&IDT, 0x20, (long) int20h_wrapper, SEL_P0_CODE, D_TRAP);
+   createGate(&IDT, 0x20, (long)int20h_wrapper, SEL_P0_CODE, D_TRAP);
    timerSetFreq(200);
    picEnableIRQ(0);
    printf("pass\n");
@@ -108,14 +108,14 @@ ErrorCode timerSetFreq(uint32 freq)
    return ErrorNoError;
 }
 
-ErrorCode timerGetFreq(uint32 * freq)
+ErrorCode timerGetFreq(uint32 *freq)
 {
    *freq = mainTimer.freq;
 
    return ErrorNoError;
 }
 
-ErrorCode timerGetTicks(uint32 * ticks)
+ErrorCode timerGetTicks(uint32 *ticks)
 {
    *ticks = mainTimer.totalTicks;
    return ErrorNoError;
@@ -133,11 +133,11 @@ ErrorCode timerDelay(uint32 usec)
    return ErrorNoError;
 }
 
-ErrorCode timerCreate(Timer * t, uint32 usec, TimerFunction func, void *data)
+ErrorCode timerCreate(Timer *t, uint32 usec, TimerFunction func, void *data)
 {
    Timer timer;
 
-   timer = (Timer) malloc(sizeof(struct _Timer));
+   timer = (Timer)malloc(sizeof(struct _Timer));
    timer->active = False;
    timer->repeat = False;       // TODO: add as argument?
    timer->timeout = usec;
@@ -145,7 +145,7 @@ ErrorCode timerCreate(Timer * t, uint32 usec, TimerFunction func, void *data)
    timer->callback = func;
 
    printf("Add to list %x\n", timer);
-   listAddFront(timers, (void *) timer);
+   listAddFront(timers, (void *)timer);
    printf("Add to list 2\n");
 
    *t = timer;
@@ -179,7 +179,7 @@ ErrorCode timerSetRepeat(Timer t, Boolean repeat)
    return ErrorNoError;
 }
 
-ErrorCode timerDestroy(Timer * t)
+ErrorCode timerDestroy(Timer *t)
 {
    listRemove(timers, *t);
 
@@ -196,7 +196,7 @@ ErrorCode timerDestroy(Timer * t)
  */
 void timerHandler(void)
 {
-   char *scr = (char *) 0x000b8000;
+   char *scr = (char *)0x000b8000;
 
    // VIDINC scr[0]++;
    mainTimer.totalTicks++;
@@ -264,7 +264,7 @@ void newTimerHandler(void)
    // frequency is above 1000.
    ms = 1000 / mainTimer.freq;
    listIteratorReset(li);
-   while(listIteratorGetNext(li, (void **) &timer) == ErrorNoError)
+   while(listIteratorGetNext(li, (void **)&timer) == ErrorNoError)
    {
       //printf("tmr - %x!\n", timer);
       if(timer->active == True)

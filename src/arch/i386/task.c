@@ -147,8 +147,8 @@ ErrorCode taskInit(void)
    mainTask.priority = 0;
    mainTask.timeout = 0;
    mainTask.stackSize = 0x1000;
-   mainTask.p0Stack = (Pointer) & systemStack;
-   mainTask.p3Stack = (Pointer) 0xdeeffeed;
+   mainTask.p0Stack = (Pointer)&systemStack;
+   mainTask.p3Stack = (Pointer)0xdeeffeed;
    strcpy(mainTask.name, "main");
    taskAdd(&mainTask, &mainTss);
    //printf("Task Main: 0x%x\n", task[0].selector);
@@ -170,7 +170,7 @@ ErrorCode taskInit(void)
 }
 
 /** \TODO stackSize references p0 or p3 or both stacks? */
-ErrorCode taskCreate(Task * task, Task parent, String name, void (*entry) (void *), void *argument,
+ErrorCode taskCreate(Task *task, Task parent, String name, void (*entry) (void *), void *argument,
                      TaskType type, uint32 stackSize, uint8 priority)
 {
    Task newTask;
@@ -178,7 +178,7 @@ ErrorCode taskCreate(Task * task, Task parent, String name, void (*entry) (void 
    IOMap *iomap;
    void *p0_stack, *p3_stack;
 
-   newTask = (Task) malloc(sizeof(struct _Task));
+   newTask = (Task)malloc(sizeof(struct _Task));
    tss = (TSS *) malloc(sizeof(TSS));
 
    if(parent != NULL)
@@ -199,22 +199,21 @@ ErrorCode taskCreate(Task * task, Task parent, String name, void (*entry) (void 
    strcpy(newTask->name, name);
 
    // p0 stack always 4kb?
-   p0_stack = (void *) malloc(4096);
+   p0_stack = (void *)malloc(4096);
    newTask->p0Stack = p0_stack;
    switch (type)
    {
    case TaskTypeUser:
-      p3_stack = (void *) malloc(stackSize);
+      p3_stack = (void *)malloc(stackSize);
       //((long*)p3_stack)[(stackSize/4)-1] = (long)argument;
       newTask->p3Stack = p3_stack;
-      taskFillTSSApp(tss, (long) taskCommonEntry, (long) p0_stack + 4096,
-                     (long) p3_stack + stackSize);
+      taskFillTSSApp(tss, (long)taskCommonEntry, (long)p0_stack + 4096, (long)p3_stack + stackSize);
       break;
    case TaskTypeOS:
       //((long*)p0_stack)[1024-1] = (long)argument;
-      newTask->p3Stack = (Pointer) 0xbaabbaab;
+      newTask->p3Stack = (Pointer)0xbaabbaab;
       memset(p0_stack, 0x11, 4096);
-      taskFillTSSOS(tss, (long) taskCommonEntry, (long) p0_stack + 4096);
+      taskFillTSSOS(tss, (long)taskCommonEntry, (long)p0_stack + 4096);
       break;
    }
    messageQueueCreate(&newTask->queue, 0);
@@ -226,7 +225,7 @@ ErrorCode taskCreate(Task * task, Task parent, String name, void (*entry) (void 
 }
 
 // \TODO this should be taskDestroy!
-ErrorCode taskDestroy(Task * task)
+ErrorCode taskDestroy(Task *task)
 {
    (*task)->state = TaskStateDead;
 
@@ -238,7 +237,7 @@ ErrorCode taskDestroy(Task * task)
    return ErrorNotImplemented;
 }
 
-ErrorCode taskGetCurrent(Task * task)
+ErrorCode taskGetCurrent(Task *task)
 {
    *task = currentTask;
    return ErrorNoError;
@@ -256,7 +255,7 @@ ErrorCode taskSetState(Task task, TaskState state)
    return ErrorNoError;
 }
 
-ErrorCode taskGetMessageQueue(Task task, MessageQueue * queue)
+ErrorCode taskGetMessageQueue(Task task, MessageQueue *queue)
 {
    ErrorCode err = ErrorNoError;
 
@@ -330,16 +329,15 @@ ErrorCode taskPrintStackTrace(Task task)
 
    // if used in an interrupt, this wont be true!  This will be the task's
    // p0 stack, but we want the p3 stack, usually!
-   uint32 *stackPtr = (uint32 *) & task;
+   uint32 *stackPtr = (uint32 *)&task;
    Pointer stackBase;
 
-   /* uncomment to remove (lengthy) stack output on each trap/exception
-      while(1)
-      {
+   /* uncomment to remove (lengthy) stack output on each trap/exception */
+   while(1)
+   {
       printf("fault, pausing\n");
       asm("stop: \n hlt \n jmp stop\n");
-      }
-    */
+   }
 
    /* ensure we use the fullscreen when printing the stack trace */
    consoleLockScrollWindow(1, 25);
@@ -356,11 +354,11 @@ ErrorCode taskPrintStackTrace(Task task)
    //stackDirection = -stackDirection;
    taskGetStackBase(task, &stackBase);
    // or should offset == stackPtr - stackBase > 0 ? 1 : 0
-   taskGetStackPointer(task, (Pointer *) & stackPtr);
+   taskGetStackPointer(task, (Pointer *)&stackPtr);
 
    printf("Stacktrace %x %x %d %d:\n", stackBase, stackPtr, stackSize, stackDirection);
-   if(stackSize > 48)
-      stackSize = 48;           // limit ourselves for now
+   if(stackSize > 64)
+      stackSize = 64;           // limit ourselves for now
    for(i = 0; i < stackSize; i++)
    {
       //printf("0x%8x  ", stackBase + stackOffset + (i * stackDirection);
@@ -377,7 +375,7 @@ ErrorCode taskPrintStackTrace(Task task)
    return ErrorNoError;
 }
 
-ErrorCode taskGetStackPointer(Task task, Pointer * ptr)
+ErrorCode taskGetStackPointer(Task task, Pointer *ptr)
 {
    Task current;
    Boolean isCurrent = False;
@@ -394,12 +392,12 @@ ErrorCode taskGetStackPointer(Task task, Pointer * ptr)
       {
          // if we're in an OS task, and it's the current one, we'll
          // grab the stack pointer from the current stack pointer
-         *ptr = (Pointer) ((uint32) & task - 8);   // \TODO: fix/calc this!
+         *ptr = (Pointer)((uint32)&task - 8);   // \TODO: fix/calc this!
       }
       else
       {
          // otherwise, grab it from the TSS, as it's been saved!
-         *ptr = (Pointer) tss->esp0;
+         *ptr = (Pointer)tss->esp0;
       }
       break;
    case TaskTypeUser:
@@ -412,7 +410,7 @@ ErrorCode taskGetStackPointer(Task task, Pointer * ptr)
       else
       {
          // grab from the TSS
-         *ptr = (Pointer) tss->esp;
+         *ptr = (Pointer)tss->esp;
       }
       break;
    }
@@ -420,29 +418,29 @@ ErrorCode taskGetStackPointer(Task task, Pointer * ptr)
    return ErrorNoError;
 }
 
-ErrorCode taskGetStackBase(Task task, Pointer * ptr)
+ErrorCode taskGetStackBase(Task task, Pointer *ptr)
 {
    switch (task->type)
    {
    case TaskTypeOS:
-      *ptr = (Pointer) task->p0Stack;
+      *ptr = (Pointer)task->p0Stack;
       break;
    case TaskTypeUser:
-      *ptr = (Pointer) task->p3Stack;
+      *ptr = (Pointer)task->p3Stack;
       break;
    }
 
    return ErrorNoError;
 }
 
-ErrorCode taskGetStackSize(Task task, uint32 * size)
+ErrorCode taskGetStackSize(Task task, uint32 *size)
 {
    *size = task->stackSize;
 
    return ErrorNoError;
 }
 
-ErrorCode taskGetStackDirection(int32 * direction)
+ErrorCode taskGetStackDirection(int32 *direction)
 {
    // \TODO: I don't even remember what kind of stacks I have defined here...!
    // This may be false!
@@ -522,7 +520,7 @@ static void taskAdd(Task task, TSS * tss)
 
    printf("adding task %x ", task);
 
-   task->tss = (long) tss;
+   task->tss = (long)tss;
    taskCreateSelector(task);
 
    printf("with selector %x\n", task->selector);
@@ -531,12 +529,12 @@ static void taskAdd(Task task, TSS * tss)
    if(firstTask == NULL)
    {
       printf("firstTask is null\n");
-      firstTask = (Task) task;
-      currentTask = (Task) task;
+      firstTask = (Task)task;
+      currentTask = (Task)task;
    }
    else
    {
-      task->next = (long) firstTask;
+      task->next = (long)firstTask;
       firstTask = task;
    }
    asm("sti");
@@ -554,7 +552,7 @@ static void taskCreateTaskGate(Task task, TSS * tss)
    Task llTask;
    int selectorIndex;
 
-   task->tss = (long) tss;
+   task->tss = (long)tss;
    taskCreateSelector(task);    // create selector in GDT
 
    //selectorIndex = 128;
@@ -611,7 +609,7 @@ static Boolean taskIsBusy(Task task)
    int temp;
 
    /* check to see if current task's busy bit is set */
-   desc = (char *) arrayElementAt(&GDT, task->selector / 8);
+   desc = (char *)arrayElementAt(&GDT, task->selector / 8);
    desc += 5;
    temp = *desc;
    if(temp & 2)
@@ -622,7 +620,7 @@ static Boolean taskIsBusy(Task task)
 
 static Task taskGetNext(Task from)
 {
-   return (Task) from->next;
+   return (Task)from->next;
 }
 
 static short taskGetSelector(Task from)
@@ -705,7 +703,7 @@ static void taskScheduler(void *arg)
    while(test->next)
    {
       numTasks++;
-      test = (Task) test->next;
+      test = (Task)test->next;
    }
 
    //printf("%d\n", numTasks);
@@ -727,7 +725,7 @@ static void taskScheduler(void *arg)
       currentTask = taskGetNext(currentTask);   //(Task)currentTask->next;
 
       if(currentTask == NULL)
-         currentTask = (Task) firstTask;
+         currentTask = (Task)firstTask;
 
       // if the tasks is in the waiting state, check to see if it
       // can become active now

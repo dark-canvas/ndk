@@ -39,35 +39,35 @@
 // TODO: only OS API in here...!  klibc prob'ly shouldn't really be here...?
 // TODO: alphabetize
 rZeroSymbolInfo rZeroExports[] = {
-   {"consoleClear", (long) consoleClear, 0},
-   {"consoleLockScrollWindow", (long) consoleLockScrollWindow, 0},
-   {"printf", (long) printf, 0},
-   {"inportb", (long) inportb, 0},
-   {"memcpy", (long) memcpy, 0},
+   {"consoleClear", (long)consoleClear, 0},
+   {"consoleLockScrollWindow", (long)consoleLockScrollWindow, 0},
+   {"printf", (long)printf, 0},
+   {"inportb", (long)inportb, 0},
+   {"memcpy", (long)memcpy, 0},
 //  { "memoryAllocPage", (long)memoryAllocPage, 0 },
 //  { "memoryFreePage" , (long)memoryFreePage , 0 },
 // TODO: remove the memory* entirely!
-   {"memoryAllocPage", (long) 0, 0},
-   {"memoryFreePage", (long) 0, 0},
+   {"memoryAllocPage", (long)0, 0},
+   {"memoryFreePage", (long)0, 0},
 //  { "malloc"         , (long)malloc         , 0 },
-   {"memset", (long) memset, 0},
-   {"messageQueueCreate", (long) messageQueueCreate, 0},
-   {"messageQueueDestroy", (long) messageQueueDestroy, 0},
-   {"messageQueuePeek", (long) messageQueuePeek, 0},
-   {"messageQueueReceive", (long) messageQueueReceive, 0},
-   {"messageQueueSend", (long) messageQueueSend, 0},
-   {"mutexCreate", (long) mutexCreate, 0},
-   {"mutexDestroy", (long) mutexDestroy, 0},
-   {"mutexLock", (long) mutexLock, 0},
-   {"mutexUnlock", (long) mutexUnlock, 0},
-   {"outportb", (long) outportb, 0},
-   {"outportw", (long) outportw, 0},
-   {"printf", (long) printf, 0},
+   {"memset", (long)memset, 0},
+   {"messageQueueCreate", (long)messageQueueCreate, 0},
+   {"messageQueueDestroy", (long)messageQueueDestroy, 0},
+   {"messageQueuePeek", (long)messageQueuePeek, 0},
+   {"messageQueueReceive", (long)messageQueueReceive, 0},
+   {"messageQueueSend", (long)messageQueueSend, 0},
+   {"mutexCreate", (long)mutexCreate, 0},
+   {"mutexDestroy", (long)mutexDestroy, 0},
+   {"mutexLock", (long)mutexLock, 0},
+   {"mutexUnlock", (long)mutexUnlock, 0},
+   {"outportb", (long)outportb, 0},
+   {"outportw", (long)outportw, 0},
+   {"printf", (long)printf, 0},
 //{ "multibootInfo"  , (long)multibootInfo  , 0 },
-   {"strcmp", (long) strcmp, 0},
-   {"strncmp", (long) strncmp, 0},
-   {"timerGetTicks", (long) timerGetTicks, 0},
-   {(char *) NULL, NULL, 0}
+   {"strcmp", (long)strcmp, 0},
+   {"strncmp", (long)strncmp, 0},
+   {"timerGetTicks", (long)timerGetTicks, 0},
+   {(char *)NULL, NULL, 0}
 };
 
 /* And here are all the symbols we wanted imported from
@@ -84,7 +84,7 @@ rZeroSymbolInfo rZeroImports[] = {
    {"splashScreen", NULL, 0},
    {"taskNew", NULL, 0},
    {"taskSwitch", NULL, 0},
-   {(char *) NULL, NULL, 0}
+   {(char *)NULL, NULL, 0}
 };
 
 void rZeroInit(void)
@@ -106,8 +106,8 @@ void rZeroInit(void)
       //exit(1);
    }
 
-   printf("Total rZero Modules: %d, Starting at: 0x%8x\n", (int) multibootInfo->mods_count,
-          (int) multibootInfo->mods_addr);
+   printf("Total rZero Modules: %d, Starting at: 0x%8x\n", (int)multibootInfo->mods_count,
+          (int)multibootInfo->mods_addr);
 
    /* loop through all the modules, and parse/link them
     * into the kernel
@@ -115,9 +115,9 @@ void rZeroInit(void)
    mod = (module_t *) multibootInfo->mods_addr;
    for(i = 0; i < multibootInfo->mods_count; i++)
    {
-      obj.mem = (char *) mod[i].mod_start;
-      obj.end = (char *) mod[i].mod_end;
-      obj.name = (char *) mod[i].string;
+      obj.mem = (char *)mod[i].mod_start;
+      obj.end = (char *)mod[i].mod_end;
+      obj.name = (char *)mod[i].string;
       rZeroClearSegments();
       rZeroParse(&obj);
       //rZeroRelocate(&obj);
@@ -199,7 +199,7 @@ void rZeroParse(rZeroObj * obj)
    if(obj->version > 1)
    {
       obj->length = readLong(obj);
-      printf("Object content size: %d bytes\n", (int) obj->length);
+      printf("Object content size: %d bytes\n", (int)obj->length);
    }
 
    // find the length of the header and record it
@@ -273,7 +273,7 @@ void rZeroParseHeader(rZeroObj * obj)
          // working with either the text, code or bss segment
          if(refSegment < 3)
          {
-            relocation = (long) obj->mem + obj->segment[refSegment].offset;
+            relocation = (long)obj->mem + obj->segment[refSegment].offset;
          }
          // otherwise, it's a segment/symbol which must be imported
          else
@@ -295,13 +295,13 @@ void rZeroParseHeader(rZeroObj * obj)
          // relocation is defined as relative to the start of the
          // proper segment
          if(isRelative)
-            relocation -= (long) obj->mem + obj->segment[segment].offset;
+            relocation -= (long)obj->mem + obj->segment[segment].offset;
 
          // calculate the address of the segment we're going to patch
          if(segment == 0)
-            segReloc = (char *) obj->mem + obj->segment[0].offset;
+            segReloc = (char *)obj->mem + obj->segment[0].offset;
          else if(segment == 1)
-            segReloc = (char *) obj->mem + obj->segment[1].offset;
+            segReloc = (char *)obj->mem + obj->segment[1].offset;
          else
          {
             // ??? BSS relocation ever needed?
@@ -312,21 +312,20 @@ void rZeroParseHeader(rZeroObj * obj)
          // debugging info...
          printf("obj->mem: %x, obj->mem + seg[0].off %x\n", obj->mem,
                 obj->mem + obj->segment[segment].offset);
-         printf("patching area: %x + %x with %x\n", (long) segReloc, (long) offset,
-                (long) relocation);
+         printf("patching area: %x + %x with %x\n", (long)segReloc, (long)offset, (long)relocation);
 
          // and, finally, perform the patch, based on the relocation size
          switch (length)
          {
          case 1:
-            segReloc[offset] += (char) relocation;
+            segReloc[offset] += (char)relocation;
             break;
          case 2:
-            *(short *) (segReloc + offset) += (short) relocation;
+            *(short *)(segReloc + offset) += (short)relocation;
             break;
          case 4:
             //printf("current mem: %x\n", *(long *)(seg + o));
-            *(long *) (segReloc + offset) += (long) relocation;
+            *(long *)(segReloc + offset) += (long)relocation;
             break;
          default:
             printf("unknown relocation size!\n");
@@ -426,7 +425,7 @@ void rZeroParseHeader(rZeroObj * obj)
          symbolIndex = rZeroFindSymbol(buf, rZeroImports);
          if(symbolIndex != -1)
             rZeroImports[symbolIndex].symbolLocation =
-               (long) obj->mem + obj->segment[segment].offset + offset;
+               (long)obj->mem + obj->segment[segment].offset + offset;
          else
             printf("couldn't export\n");
 
@@ -482,10 +481,10 @@ void rZeroParseHeader(rZeroObj * obj)
          break;
       default:
          // print out the details of an unknown type...
-         printf("  unrecognised record (type %d", (int) type);
+         printf("  unrecognised record (type %d", (int)type);
          if(obj->version > 1)
          {
-            printf(", length %d)\n", (int) recordLength);
+            printf(", length %d)\n", (int)recordLength);
             obj->pos += recordLength;
          }
 
@@ -552,7 +551,7 @@ long volatile readLong(rZeroObj * obj)
       r = (r << 8) + start[0];
     */
 
-   r = *(long *) start;
+   r = *(long *)start;
 
    obj->pos += 4;
    return r;
@@ -564,7 +563,7 @@ short volatile readShort(rZeroObj * obj)
    short r = 0;
 
    //r = (start[1] << 8) + *start;
-   r = *(short *) start;
+   r = *(short *)start;
 
    obj->pos += 2;
    return r;

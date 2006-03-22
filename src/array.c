@@ -13,12 +13,12 @@
 
 #include "array.h"
 
-void *arrayElementAt(Array * array, long eNum)
+void *arrayElementAt(Array *array, long eNum)
 {
-   return (void *) (array->baseAddress + (eNum * array->sizeOfElement));
+   return (void *)(array->baseAddress + (eNum * array->sizeOfElement));
 }
 
-long arrayFindNthEmptyElement(Array * array, int n)
+long arrayFindNthEmptyElement(Array *array, int n)
 {
    int i;
    void *currentElement;
@@ -32,9 +32,9 @@ long arrayFindNthEmptyElement(Array * array, int n)
    return -1;
 }
 
-long arrayIsElementEmpty(Array * array, long eNum)
+long arrayIsElementEmpty(Array *array, long eNum)
 {
-   char *element = (char *) (array->baseAddress + (eNum * array->sizeOfElement));
+   char *element = (char *)(array->baseAddress + (eNum * array->sizeOfElement));
    int i = 0;
 
    while(i < array->sizeOfElement && element[i] == 0)

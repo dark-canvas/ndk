@@ -19,9 +19,9 @@ struct _Semaphore
    Mutex mutex;                 // to syncronize operations on this semaphore
 };
 
-ErrorCode semaphoreCreate(Semaphore * semaphore, SemaphoreType type, uint32 initial)
+ErrorCode semaphoreCreate(Semaphore *semaphore, SemaphoreType type, uint32 initial)
 {
-   Semaphore sem = (Semaphore) malloc(sizeof(struct _Semaphore));
+   Semaphore sem = (Semaphore)malloc(sizeof(struct _Semaphore));
 
    sem->value = initial;
    listCreate(&(sem->waitingTasks));
@@ -51,10 +51,10 @@ ErrorCode semaphoreUp(Semaphore semaphore)
          case MutexTypePriority:
          }
        */
-      if(listGetFirst(semaphore->waitingTasks, (void **) &task) == ErrorNoError)
+      if(listGetFirst(semaphore->waitingTasks, (void **)&task) == ErrorNoError)
       {
          // remove the task from the waiting state, and activate it
-         listRemove(semaphore->waitingTasks, (void *) task);
+         listRemove(semaphore->waitingTasks, (void *)task);
          taskSetState(task, TaskStateAlive);
          printf("marked task active\n");
       }
@@ -142,7 +142,7 @@ ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout)
    return err;
 }
 
-ErrorCode semaphoreDestroy(Semaphore * semaphore)
+ErrorCode semaphoreDestroy(Semaphore *semaphore)
 {
    listDestroy(&((*semaphore)->waitingTasks));
    mutexDestroy(&((*semaphore)->mutex));

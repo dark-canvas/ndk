@@ -73,14 +73,14 @@ ErrorCode testsStart(void)
    printf("There are %d test groups\n", length);
 
    listIteratorReset(testGroupIterator);
-   while((ec = listIteratorGetNext(testGroupIterator, (void **) &testGroup)) == ErrorNoError)
+   while((ec = listIteratorGetNext(testGroupIterator, (void **)&testGroup)) == ErrorNoError)
    {
       printf("executing test group %s\n", testGroup->name);
       listIteratorCreate(&testCaseIterator, testGroup->testCases);
 
       //timerDelay(2000);
 
-      while(listIteratorGetNext(testCaseIterator, (void **) &testCase) == ErrorNoError)
+      while(listIteratorGetNext(testCaseIterator, (void **)&testCase) == ErrorNoError)
       {
          printf("  executing test case %s\n", testCase->name);
          testCase->exec(testCase);
@@ -121,6 +121,6 @@ ErrorCode testGroupCreate(TestGroup * group, String name)
 
 ErrorCode testGroupAddTestCase(TestGroup group, TestCase tc)
 {
-   listAddBack(group->testCases, (void *) tc);
+   listAddBack(group->testCases, (void *)tc);
    return ErrorNoError;
 }

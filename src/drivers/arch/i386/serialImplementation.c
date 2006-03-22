@@ -42,6 +42,14 @@
 #define REGISTER_VALUE_DATA_FORMAT_DBIT_7					(0x02)
 #define REGISTER_VALUE_DATA_FORMAT_DBIT_8					(0x03)
 
+/** TODO: Need to figure out how to handle private context data generally, and also
+* in this driver.  Private context data should probably be attached to a DriverContext, not
+* a driver.  As such, these functions should accept DriverContext params, rather then Driver
+* params (A driver can be returned from a DriverContext anyway!).
+*
+* In the case of this serial driver, however, it may almost make more sense to simply have a
+* global array of 4 _SerialContext structures.
+*/
 typedef struct _SerialContext
 {
    uint8 port;
@@ -49,7 +57,7 @@ typedef struct _SerialContext
    uint8 stopBits;
    uint8 parity;
    uint32 baud;
-} *SerialContext;
+}             *SerialContext;
 
 ErrorCode _consoleCharListener(int c);
 void _serialPutChar(uint8 port, int c);
@@ -57,6 +65,7 @@ uint8 _serialGetDataBits(uint8 port);
 uint8 _serialGetStopBits(uint8 port);
 uint8 _serialGetParity(uint8 port);
 uint32 _serialGetBaud(uint8 port);
+void _serialAccessDivisorLatch(Boolean accessable);
 
 uint16 _baseRegister[4] = { 0X3f8, 0X2f8, 0x3e8, 0x2e8 };
 
@@ -66,6 +75,10 @@ ErrorCode serialDetect(Driver drv)
 
    printf("serialDetect() called %d times\n", ++times);
 
+   /* As a result of a strange object linking bug, an unlinked symbol call resulted
+    * in calling this serialDetect() function instead.  The below code is a remanent
+    * of that, and left as a reminder, for the time being
+    */
    if(times == 2)
       assert(0);
 
@@ -94,8 +107,8 @@ DriverVariable driverSerialRoot(Driver drv, DriverVariable vars[])
    ctx->parity = _serialGetParity(ctx->port);
    ctx->baud = _serialGetBaud(ctx->port);
 
-   printf("driver settings %d,%d%c%d\n", ctx->baud, (int) ctx->dataBits, (char) ctx->parity,
-          (int) ctx->stopBits);
+   printf("driver settings %d,%d%c%d\n", ctx->baud, (int)ctx->dataBits, (char)ctx->parity,
+          (int)ctx->stopBits);
 
    // TODO: set context
 
@@ -105,8 +118,13 @@ DriverVariable driverSerialRoot(Driver drv, DriverVariable vars[])
 DriverVariable driverSerialGet(Driver drv, DriverVariable vars[])
 {
    DriverVariable ret;
+   uint8 port = 0;
+
+   /** TODO: get context! */
 
    printf("driverSerialGet()\n");
+
+   ret = _serialGetChar(port);
 
    return ret;
 }
@@ -128,8 +146,23 @@ DriverVariable driverSerialPut(Driver drv, DriverVariable vars[])
 DriverVariable driverSerialRead(Driver drv, DriverVariable vars[])
 {
    DriverVariable ret;
+   uint32 bufferSize, i;
+   char *buffer;
+   uint8 port = 0;
+
+   /** TODO: get context! */
 
    printf("driverSerialRead()\n");
+
+   bufferSize = vars[0].integer;
+   buffer = (char *)malloc(bufferSize);
+   if(buffer)
+   {
+      for(i = 0; i < bufferSize; i++)
+      {
+         buffer[i] = _serialGetChar(port);
+      }
+   }
 
    return ret;
 }
@@ -137,8 +170,23 @@ DriverVariable driverSerialRead(Driver drv, DriverVariable vars[])
 DriverVariable driverSerialWrite(Driver drv, DriverVariable vars[])
 {
    DriverVariable ret;
+   uint32 bufferSize, i;
+   char *buffer;
+   uint8 port = 0;
+
+   /** TODO: get context! */
 
    printf("driverSerialWrite()\n");
+
+   bufferSize = vars[0].integer;
+   buffer = (char *)vars[1].pointer;
+   if(bufferSize && buffer)
+   {
+      for(i = 0; i < bufferSize; i++)
+      {
+         _serialPutChar(port, buffer[i]);
+      }
+   }
 
    return ret;
 }
@@ -320,24 +368,22 @@ uint8 _serialGetParity(uint8 port)
       parity = '0';
    }
 
-   return (uint8) parity;
+   return (uint8)parity;
 }
 
 uint32 _serialGetBaud(uint8 port)
 {
-   uint8 dataFormat, divisorHigh, divisorLow;
+   uint8 divisorHigh, divisorLow;
    uint16 baudDivisor;
    uint32 baudRate;
 
-   /* give use access to the divisor latch */
-   dataFormat = inportb(_baseRegister[port] + REGISTER_OFFSET_DATA_FORMAT);
-   dataFormat |= REGISTER_VALUE_DATA_FORMAT_DLAB_ACCESS;
-   outportb(_baseRegister[port] + REGISTER_OFFSET_DATA_FORMAT, dataFormat);
+   /* give access to the divisor latch */
+   _serialAccessDivisorLatch(True);
 
    /* read the divisor halfs, and assemble them together */
    divisorLow = inportb(_baseRegister[port] + REGISTER_OFFSET_DIVISOR_LATCH_LSB);
    divisorHigh = inportb(_baseRegister[port] + REGISTER_OFFSET_DIVISOR_LATCH_MSB);
-   baudDivisor = divisorLow + (((uint16) divisorHigh) << 8);
+   baudDivisor = divisorLow + (((uint16)divisorHigh) << 8);
 
    if(baudDivisor == 0)
    {
@@ -349,9 +395,23 @@ uint32 _serialGetBaud(uint8 port)
    }
 
    /* remove access to divisor latch */
-   dataFormat = inportb(_baseRegister[port] + REGISTER_OFFSET_DATA_FORMAT);
-   dataFormat &= REGISTER_MASK_DATA_FORMAT_NO_DLAB_ACCESS;
-   outportb(_baseRegister[port] + REGISTER_OFFSET_DATA_FORMAT, dataFormat);
+   _serialAccessDivisorLatch(False);
 
    return baudRate;
+}
+
+void _serialAccessDivisorLatch(Boolean accessable)
+{
+   uint8 dataFormat;
+
+   dataFormat = inportb(_baseRegister[port] + REGISTER_OFFSET_DATA_FORMAT);
+   if(accessable)
+   {
+      dataFormat |= REGISTER_VALUE_DATA_FORMAT_DLAB_ACCESS;
+   }
+   else
+   {
+      dataFormat &= REGISTER_MASK_DATA_FORMAT_NO_DLAB_ACCESS;
+   }
+   outportb(_baseRegister[port] + REGISTER_OFFSET_DATA_FORMAT, dataFormat);
 }

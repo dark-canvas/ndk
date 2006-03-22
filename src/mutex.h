@@ -36,7 +36,7 @@ typedef enum _MutexType
  *              a valid mutex upon completion.
  * @param type  The type of mutex to be created
  */
-ErrorCode mutexCreate(Mutex * mutex, MutexType type);
+ErrorCode mutexCreate(Mutex *mutex, MutexType type);
 
 /**
  * @param mutex   The mutex to lock
@@ -53,7 +53,7 @@ ErrorCode mutexUnlock(Mutex mutex);
 /**
  * @param mutex The mutex to destroy
  */
-ErrorCode mutexDestroy(Mutex * mutex);
+ErrorCode mutexDestroy(Mutex *mutex);
 
 #endif
 

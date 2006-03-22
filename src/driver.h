@@ -83,9 +83,9 @@ typedef struct _DriverParam
 {
    DriverParamType type;
    String name;
-} *DriverParam;
+}           *DriverParam;
 
-typedef DriverVariable(*DriverItemHandlerFunction) (Driver driver, DriverVariable vars[]);
+typedef DriverVariable (*DriverItemHandlerFunction) (Driver driver, DriverVariable vars[]);
 
 struct _DriverItem
 {
@@ -133,34 +133,34 @@ typedef struct _DriverContext
    Driver driver;
    DriverItem location;
    Pointer contextInfo;
-} *DriverContext;
+}             *DriverContext;
 
-ErrorCode driverCreate(Driver * driver);
-ErrorCode driverCreateFromObject(Driver * driver, Object object);
+ErrorCode driverCreate(Driver *driver);
+ErrorCode driverCreateFromObject(Driver *driver, Object object);
 ErrorCode driverSetRoot(Driver driver, String loc, DriverItem root);
 ErrorCode driverSetMetaData(Driver driver, String key, String value);
-ErrorCode driverGetMessageQueue(Driver driver, MessageQueue * queue);
+ErrorCode driverGetMessageQueue(Driver driver, MessageQueue *queue);
 ErrorCode driverReserveIrq(Driver drv, uint32 irq);
 ErrorCode driverReservePort(Driver drv, uint32 port);
 ErrorCode driverReserveMemory(Driver drv, uint32 port);
 ErrorCode driverReserveIrqRange(Driver drv, uint32 lowest, uint32 highest);
 ErrorCode driverReservePortRange(Driver drv, uint32 lowest, uint32 highest);
 ErrorCode driverReserveMemoryRange(Driver drv, uint32 lowest, uint32 highest);
-ErrorCode driverDestroy(Driver * driver);
+ErrorCode driverDestroy(Driver *driver);
 
 /** TODO: move to driverItem.[h,c] */
-ErrorCode driverItemCreateFunction(DriverItem * dItem, String name, DriverParamType returnType,
+ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType,
                                    uint32 numParams, DriverParam params[],
                                    DriverItemHandlerFunction func);
-ErrorCode driverItemCreateParameter(DriverItem * dItem, String name, DriverParamType type,
+ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamType type,
                                     DriverItemHandlerFunction getHandler,
                                     DriverItemHandlerFunction setHandler);
-ErrorCode driverItemCreateNamespace(DriverItem * dItem, String name);
+ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name);
 ErrorCode driverItemAdd(DriverItem root, DriverItem child);
 
 /** TODO: mode to driverParam.[h,c] */
-ErrorCode driverParamCreate(DriverParam * param, String name, DriverParamType type);
-ErrorCode driverParamDestroy(DriverParam * param);
+ErrorCode driverParamCreate(DriverParam *param, String name, DriverParamType type);
+ErrorCode driverParamDestroy(DriverParam *param);
 
 /** TODO: move to driverManager.[c,h] */
 ErrorCode driverManagerInit(void);
@@ -172,12 +172,12 @@ ErrorCode driverManagerRemove(Driver driver);
 ErrorCode driverManagerShowTree(void);
 
 /** TODO: move to driverContext.[c,h] */
-ErrorCode driverContextCreate(DriverContext * dc, String url);
+ErrorCode driverContextCreate(DriverContext *dc, String url);
 
 /** TODO: devise method of passing params in (other then just string?) and out (pointer to ret?) */
 ErrorCode driverContextExecute(DriverContext dc, String url);
-ErrorCode driverContextTraverse(DriverContext * to, DriverContext from, String url);
-ErrorCode driverContextDestroy(DriverContext * dc);
+ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String url);
+ErrorCode driverContextDestroy(DriverContext *dc);
 
 /*
 driverCreateItem(&root, "serial", DriverItemCapabilitiesNoAccess, serialFunction);

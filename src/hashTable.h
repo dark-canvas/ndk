@@ -26,21 +26,21 @@
  */
 const uint32 HashTableDefaultSize = 97;
 
-typedef uint32(*HashFunction) (void *key, uint32 keySize);
+typedef uint32 (*HashFunction) (void *key, uint32 keySize);
 
 typedef struct _HashTable *HashTable;
 
-ErrorCode hashTableCreate(HashTable * table, uint32 size, HashFunction hashFunction);
+ErrorCode hashTableCreate(HashTable *table, uint32 size, HashFunction hashFunction);
 
 ErrorCode hashTableAdd(HashTable table, void *key, uint32 keySize, Pointer object);
 
 ErrorCode hashTableAddString(HashTable table, String key, Pointer object);
 
-ErrorCode hashTableGet(HashTable table, void *key, uint32 keySize, Pointer * object);
+ErrorCode hashTableGet(HashTable table, void *key, uint32 keySize, Pointer *object);
 
-ErrorCode hashTableGetString(HashTable table, String key, Pointer * object);
+ErrorCode hashTableGetString(HashTable table, String key, Pointer *object);
 
-ErrorCode hashTableDestroy(HashTable * table);
+ErrorCode hashTableDestroy(HashTable *table);
 
 #endif
 

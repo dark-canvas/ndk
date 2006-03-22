@@ -48,9 +48,9 @@ static ConsoleCharacterListener charListener;
 ErrorCode consoleInit(void)
 {
    // check for mono adaptor?
-   consoleAddr = (unsigned char *) COLOUR_VIDEO;
+   consoleAddr = (unsigned char *)COLOUR_VIDEO;
 
-   windowAddrTop = (unsigned char *) consoleAddr;
+   windowAddrTop = (unsigned char *)consoleAddr;
    windowAddrSize = consoleTotalBytes;
 
    charListener = NULL;
@@ -117,7 +117,7 @@ ErrorCode consolePutChar(int c)
    return ErrorNoError;
 }
 
-ErrorCode consoleGetSize(uint32 * rows, uint32 * cols)
+ErrorCode consoleGetSize(uint32 *rows, uint32 *cols)
 {
    *rows = consoleLines;        // make lines 1 based!
    *cols = consoleCols;         // cols is already 1 based
@@ -130,9 +130,9 @@ ErrorCode consoleGetFormat(ConsoleColourFormat * format)
    return ErrorNoError;
 }
 
-ErrorCode consoleGetFrameBuffer(Pointer * buffer)
+ErrorCode consoleGetFrameBuffer(Pointer *buffer)
 {
-   *buffer = (Pointer) COLOUR_VIDEO;
+   *buffer = (Pointer)COLOUR_VIDEO;
 
    return ErrorNoError;
 }
@@ -166,7 +166,7 @@ ErrorCode consoleLockScrollWindow(uint32 row1, uint32 row2)
    row1--;
    row2--;
 
-   windowAddrTop = (unsigned char *) (consoleAddr + (consoleBytesPerLine * row1));
+   windowAddrTop = (unsigned char *)(consoleAddr + (consoleBytesPerLine * row1));
    windowAddrSize = ((row2 - row1) + 1) * consoleBytesPerLine;
 
    return ErrorNoError;

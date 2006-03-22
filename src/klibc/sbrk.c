@@ -50,10 +50,10 @@ void *sbrk(signed int increment)
    if(increment > 0)
    {
       // allocate more memory, on top of brk...
-      allocBase = (void *) currentBrk;
+      allocBase = (void *)currentBrk;
       //console() << "inc > 0, inPage " << availableInPage << "\t";
 
-      if((unsigned) availableMemory >= (unsigned) increment)
+      if((unsigned)availableMemory >= (unsigned)increment)
       {
          // increase brk -- not yet!
          currentBrk += increment;
@@ -70,7 +70,7 @@ void *sbrk(signed int increment)
                void *pageAddr;
                void *linearAddr = allocBase;
              */
-            linearAddr = (long) allocBase;
+            linearAddr = (long)allocBase;
 
             //console() << "Alloc more then a page\t";
 
@@ -106,7 +106,7 @@ void *sbrk(signed int increment)
       else
       {
          printf("sbrk returning -2\n");
-         return (void *) (-2);
+         return (void *)(-2);
       }
    }
    else if(increment < 0)
@@ -153,10 +153,10 @@ void *sbrk(signed int increment)
       else
       {
          printf("sbrk returning -3\n");
-         return (void *) (-3);
+         return (void *)(-3);
       }
    }
 
    printf("sbrk returning %x\n", currentBrk);
-   return (void *) currentBrk;
+   return (void *)currentBrk;
 }

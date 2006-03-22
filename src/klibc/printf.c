@@ -13,7 +13,7 @@
    function printf. */
 void printf(const char *format, ...)
 {
-   char **arg = (char **) &format;
+   char **arg = (char **)&format;
    int c;
    char buf[20];
    int length;
@@ -41,7 +41,7 @@ void printf(const char *format, ...)
          case 'd':
          case 'u':
          case 'x':
-            itoa(buf, c, *((int *) arg++), length);
+            itoa(buf, c, *((int *)arg++), length);
             p = buf;
             goto string;
             break;
@@ -57,7 +57,7 @@ void printf(const char *format, ...)
             break;
 
          default:
-            consolePutChar(*((int *) arg++));
+            consolePutChar(*((int *)arg++));
             break;
          }
       }

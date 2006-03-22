@@ -36,13 +36,13 @@ typedef struct
    long base;
 } Stack;
 
-void stackPush(Stack * stack, long data);
-long stackPop(Stack * stack);
-long stackPeek(Stack * stack, long offset);
-void stackPoke(Stack * stack, long offset, long data);
-void stackRemove(Stack * stack, long offset, long count);
-void stackInsert(Stack * stack, long offset, long *data, long count);
-void stackDisplay(Stack * stack);
+void stackPush(Stack *stack, long data);
+long stackPop(Stack *stack);
+long stackPeek(Stack *stack, long offset);
+void stackPoke(Stack *stack, long offset, long data);
+void stackRemove(Stack *stack, long offset, long count);
+void stackInsert(Stack *stack, long offset, long *data, long count);
+void stackDisplay(Stack *stack);
 
 #endif
 

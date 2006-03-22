@@ -13,7 +13,7 @@
 void debugEnter(char *func, char *pattern, ...)
 {
 #ifdef DEBUG_ENTER_LEAVE
-   char **arg = (char **) &pattern;
+   char **arg = (char **)&pattern;
 
    arg++;
 
@@ -27,7 +27,7 @@ void debugEnter(char *func, char *pattern, ...)
 void debugLeave(char *func, char *pattern, ...)
 {
 #ifdef DEBUG_ENTER_LEAVE
-   char **arg = (char **) &pattern;
+   char **arg = (char **)&pattern;
 
    arg++;
 

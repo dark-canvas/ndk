@@ -5,7 +5,7 @@ static List objectParsers;
 static ListIterator objectParserIterator;
 
 static ErrorCode _objectLink(Object obj1, Object obj2);
-static ErrorCode _objectParserCreateRelocation(ObjectRelocation * rec, ObjectSection sourceSection,
+static ErrorCode _objectParserCreateRelocation(ObjectRelocation *rec, ObjectSection sourceSection,
                                                uint32 offset, ObjectSymbol symbol,
                                                ObjectSection section, uint8 length,
                                                Boolean relative);
@@ -24,7 +24,7 @@ ErrorCode objectParsersFinal(void)
 ErrorCode objectParserAdd(String formatName, ObjectParserCreateFunction create,
                           ObjectParserDestroyFunction destroy)
 {
-   ObjectParser parser = (ObjectParser) malloc(sizeof(struct _ObjectParser));
+   ObjectParser parser = (ObjectParser)malloc(sizeof(struct _ObjectParser));
 
    parser->name = formatName;
    parser->create = create;
@@ -47,10 +47,10 @@ ErrorCode objectParserGetPrivateData(Object obj, void **privateData)
    return ErrorNoError;
 }
 
-ErrorCode objectParserCreateSection(ObjectSection * objSection, String name, uint32 id,
+ErrorCode objectParserCreateSection(ObjectSection *objSection, String name, uint32 id,
                                     uint32 offset, uint32 length, uint32 alignment)
 {
-   ObjectSection section = (ObjectSection) malloc(sizeof(struct _ObjectSection));
+   ObjectSection section = (ObjectSection)malloc(sizeof(struct _ObjectSection));
 
    section->name = name;
    section->id = id;
@@ -73,14 +73,14 @@ ErrorCode objectParserAddSection(Object obj, ObjectSection section)
    return ErrorNoError;
 }
 
-ErrorCode objectParserGetSection(Object obj, String name, ObjectSection * section)
+ErrorCode objectParserGetSection(Object obj, String name, ObjectSection *section)
 {
    ErrorCode err = ErrorNotFound;
    ObjectSection asection;
 
    listIteratorReset(obj->sectionsIterator);
 
-   while(listIteratorGetNext(obj->sectionsIterator, (void **) &asection) == ErrorNoError)
+   while(listIteratorGetNext(obj->sectionsIterator, (void **)&asection) == ErrorNoError)
    {
       if(strcmp(asection->name, name) == 0)
       {
@@ -93,14 +93,14 @@ ErrorCode objectParserGetSection(Object obj, String name, ObjectSection * sectio
    return err;
 }
 
-ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection * section)
+ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection *section)
 {
    ErrorCode err = ErrorNotFound;
    ObjectSection asection;
 
    listIteratorReset(obj->sectionsIterator);
 
-   while(listIteratorGetNext(obj->sectionsIterator, (void **) &asection) == ErrorNoError)
+   while(listIteratorGetNext(obj->sectionsIterator, (void **)&asection) == ErrorNoError)
    {
       if(asection->id == id)
       {
@@ -113,7 +113,7 @@ ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection * sect
    return err;
 }
 
-ErrorCode objectCreate(Object * obj, String name, void *buffer, uint32 length)
+ErrorCode objectCreate(Object *obj, String name, void *buffer, uint32 length)
 {
    ObjectParser objectParser;
    Object object;
@@ -127,7 +127,7 @@ ErrorCode objectCreate(Object * obj, String name, void *buffer, uint32 length)
 	 * Loop through all the object parsers and find one that'll be able to
 	 * parse this format of object
 	 */
-   while((ec = listIteratorGetNext(objectParserIterator, (void **) &objectParser)) == ErrorNoError)
+   while((ec = listIteratorGetNext(objectParserIterator, (void **)&objectParser)) == ErrorNoError)
    {
       if((ec = objectParser->create(object, buffer, length)) == ErrorNoError)
       {
@@ -143,12 +143,12 @@ ErrorCode objectCreate(Object * obj, String name, void *buffer, uint32 length)
    return ec;
 }
 
-ErrorCode objectCreateEmpty(Object * obj)
+ErrorCode objectCreateEmpty(Object *obj)
 {
    Object object;
    ErrorCode ec = ErrorNoError;
 
-   object = (Object) malloc(sizeof(struct _Object));
+   object = (Object)malloc(sizeof(struct _Object));
 
    listCreate(&object->sections);
    listIteratorCreate(&object->sectionsIterator, object->sections);
@@ -167,7 +167,7 @@ ErrorCode objectCreateEmpty(Object * obj)
    return ec;
 }
 
-ErrorCode objectDestroy(Object * obj)
+ErrorCode objectDestroy(Object *obj)
 {
    ErrorCode ec = ErrorNoError;
 
@@ -185,7 +185,7 @@ ErrorCode objectDestroy(Object * obj)
    return ec;
 }
 
-ErrorCode objectGetImportList(Object obj, List * imports)
+ErrorCode objectGetImportList(Object obj, List *imports)
 {
    ErrorCode ec = ErrorNoError;
 
@@ -201,7 +201,7 @@ ErrorCode objectGetImportList(Object obj, List * imports)
    return ec;
 }
 
-ErrorCode objectGetExportList(Object obj, List * exports)
+ErrorCode objectGetExportList(Object obj, List *exports)
 {
    ErrorCode ec = ErrorNoError;
 
@@ -234,7 +234,7 @@ ErrorCode objectGetSectionIterator(Object obj, ListIterator * iterator)
    return ec;
 }
 
-ErrorCode objectGetSectionList(Object obj, List * sections)
+ErrorCode objectGetSectionList(Object obj, List *sections)
 {
    ErrorCode ec = ErrorNoError;
 
@@ -256,7 +256,7 @@ ErrorCode objectSetBase(Object obj, void *base)
 
    if(obj)
    {
-      obj->base = (uint8 *) base;
+      obj->base = (uint8 *)base;
    }
    else
    {
@@ -285,7 +285,7 @@ ErrorCode _objectLink(Object obj1, Object obj2)
 
    /* loop through all the relocations of obj1, and see if obj2 can satisfy them */
    listIteratorReset(obj1->relocationsIterator);
-   while(listIteratorGetNext(obj1->relocationsIterator, (void **) &reloc) == ErrorNoError)
+   while(listIteratorGetNext(obj1->relocationsIterator, (void **)&reloc) == ErrorNoError)
    {
       import = reloc->symbol;
       section = reloc->section;
@@ -297,8 +297,8 @@ ErrorCode _objectLink(Object obj1, Object obj2)
          printf("  symbol relocation for %s\n", import->symbolName);
          if(objectParserGetExportByName(obj2, import->symbolName, &export) == ErrorNoError)
          {
-            relocation = (PointerType) export->symbolLocation;
-            relocation += ((PointerType) obj2->base + (PointerType) export->section->offset);
+            relocation = (PointerType)export->symbolLocation;
+            relocation += ((PointerType)obj2->base + (PointerType)export->section->offset);
             printf("  relocation = %x\n", relocation);
          }
          else
@@ -310,21 +310,21 @@ ErrorCode _objectLink(Object obj1, Object obj2)
       else
       {
          // section relocation
-         relocation = (PointerType) obj1->base + (PointerType) section->offset;
+         relocation = (PointerType)obj1->base + (PointerType)section->offset;
          printf("  section relocation for %s %x\n", section->name, relocation);
       }
 
       if(reloc->relative)
       {
          /* TODO: confirm sourceSection in here... section? */
-         relocation -= (PointerType) obj1->base + (PointerType) sourceSection->offset;
+         relocation -= (PointerType)obj1->base + (PointerType)sourceSection->offset;
          if(import == NULL)
          {
             printf("relative segment reloc!?\n");
          }
       }
 
-      segmentBase = (char *) obj1->base + sourceSection->offset;
+      segmentBase = (char *)obj1->base + sourceSection->offset;
       offset = reloc->location;
 
       /*
@@ -340,10 +340,10 @@ ErrorCode _objectLink(Object obj1, Object obj2)
       switch (reloc->length)
       {
       case 1:
-         segmentBase[offset] += (char) relocation;
+         segmentBase[offset] += (char)relocation;
          break;
       case 2:
-         *(short *) (segmentBase + offset) += (short) relocation;
+         *(short *)(segmentBase + offset) += (short)relocation;
          break;
       case 4:
          if(segmentBase[offset] == relocation)
@@ -353,7 +353,7 @@ ErrorCode _objectLink(Object obj1, Object obj2)
          }
          if(import == NULL)
             printf("previous (%x %d) ", segmentBase[offset], segmentBase[offset]);
-         *(long *) (segmentBase + offset) += (long) relocation;
+         *(long *)(segmentBase + offset) += (long)relocation;
          if(import == NULL)
             printf("current (%x %d)\n", segmentBase[offset], segmentBase[offset]);
          break;
@@ -379,7 +379,7 @@ ErrorCode objectDump(Object obj)
 
    printf("Sections:\n");
    listIteratorReset(obj->sectionsIterator);
-   while(listIteratorGetNext(obj->sectionsIterator, (void **) &section) == ErrorNoError)
+   while(listIteratorGetNext(obj->sectionsIterator, (void **)&section) == ErrorNoError)
    {
       printf("   %s (%d) @ %d for %d bytes with %d**2 alignment\n", section->name, section->id,
              section->offset, section->length, section->alignment);
@@ -419,9 +419,9 @@ ErrorCode objectDump(Object obj)
     */
 }
 
-ErrorCode objectParserCreateSymbol(ObjectSymbol * symbol, String name, uint32 id, uint32 location)
+ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, String name, uint32 id, uint32 location)
 {
-   ObjectSymbol sym = (ObjectSymbol) malloc(sizeof(struct _ObjectSymbol));
+   ObjectSymbol sym = (ObjectSymbol)malloc(sizeof(struct _ObjectSymbol));
 
    sym->symbolName = name;
    sym->symbolId = id;
@@ -443,7 +443,7 @@ ErrorCode objectParserAddExport(Object obj, ObjectSymbol export, ObjectSection s
    listAddBack(obj->exports, export);
 }
 
-ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol * symbol)
+ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol *symbol)
 {
    ErrorCode ec = ErrorNotFound;
    ObjectSymbol sym;
@@ -451,7 +451,7 @@ ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol * symbol
    *symbol = NULL;
 
    listIteratorReset(obj->importsIterator);
-   while(listIteratorGetNext(obj->importsIterator, (void **) &sym) == ErrorNoError)
+   while(listIteratorGetNext(obj->importsIterator, (void **)&sym) == ErrorNoError)
    {
       if(sym->symbolId == id)
       {
@@ -464,7 +464,7 @@ ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol * symbol
    return ec;
 }
 
-ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol * symbol)
+ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol *symbol)
 {
    ErrorCode ec = ErrorNotFound;
    ObjectSymbol sym;
@@ -472,7 +472,7 @@ ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol * symbol
    *symbol = NULL;
 
    listIteratorReset(obj->exportsIterator);
-   while(listIteratorGetNext(obj->exportsIterator, (void **) &sym) == ErrorNoError)
+   while(listIteratorGetNext(obj->exportsIterator, (void **)&sym) == ErrorNoError)
    {
       if(sym->symbolId == id)
       {
@@ -485,7 +485,7 @@ ErrorCode objectParserGetExportById(Object obj, uint32 id, ObjectSymbol * symbol
    return ec;
 }
 
-ErrorCode objectParserGetImportByName(Object obj, String name, ObjectSymbol * symbol)
+ErrorCode objectParserGetImportByName(Object obj, String name, ObjectSymbol *symbol)
 {
    ErrorCode ec = ErrorNotFound;
    ObjectSymbol sym;
@@ -493,7 +493,7 @@ ErrorCode objectParserGetImportByName(Object obj, String name, ObjectSymbol * sy
    *symbol = NULL;
 
    listIteratorReset(obj->importsIterator);
-   while(listIteratorGetNext(obj->importsIterator, (void **) &sym) == ErrorNoError)
+   while(listIteratorGetNext(obj->importsIterator, (void **)&sym) == ErrorNoError)
    {
       if(strcmp(sym->symbolName, name) == 0)
       {
@@ -506,7 +506,7 @@ ErrorCode objectParserGetImportByName(Object obj, String name, ObjectSymbol * sy
    return ec;
 }
 
-ErrorCode objectParserGetExportByName(Object obj, String name, ObjectSymbol * symbol)
+ErrorCode objectParserGetExportByName(Object obj, String name, ObjectSymbol *symbol)
 {
    ErrorCode ec = ErrorNotFound;
    ObjectSymbol sym;
@@ -514,7 +514,7 @@ ErrorCode objectParserGetExportByName(Object obj, String name, ObjectSymbol * sy
    *symbol = NULL;
 
    listIteratorReset(obj->exportsIterator);
-   while(listIteratorGetNext(obj->exportsIterator, (void **) &sym) == ErrorNoError)
+   while(listIteratorGetNext(obj->exportsIterator, (void **)&sym) == ErrorNoError)
    {
       if(strcmp(sym->symbolName, name) == 0)
       {
@@ -527,7 +527,7 @@ ErrorCode objectParserGetExportByName(Object obj, String name, ObjectSymbol * sy
    return ec;
 }
 
-ErrorCode objectParserCreateSymbolRelocation(ObjectRelocation * rec, ObjectSection sourceSection,
+ErrorCode objectParserCreateSymbolRelocation(ObjectRelocation *rec, ObjectSection sourceSection,
                                              uint32 offset, ObjectSymbol symbol, uint8 length,
                                              Boolean relative)
 {
@@ -536,7 +536,7 @@ ErrorCode objectParserCreateSymbolRelocation(ObjectRelocation * rec, ObjectSecti
    return _objectParserCreateRelocation(rec, sourceSection, offset, symbol, NULL, length, relative);
 }
 
-ErrorCode objectParserCreateSectionRelocation(ObjectRelocation * rec, ObjectSection sourceSection,
+ErrorCode objectParserCreateSectionRelocation(ObjectRelocation *rec, ObjectSection sourceSection,
                                               uint32 offset, ObjectSection section, uint8 length,
                                               Boolean relative)
 {
@@ -546,11 +546,11 @@ ErrorCode objectParserCreateSectionRelocation(ObjectRelocation * rec, ObjectSect
                                         relative);
 }
 
-ErrorCode _objectParserCreateRelocation(ObjectRelocation * rec, ObjectSection sourceSection,
+ErrorCode _objectParserCreateRelocation(ObjectRelocation *rec, ObjectSection sourceSection,
                                         uint32 offset, ObjectSymbol symbol, ObjectSection section,
                                         uint8 length, Boolean relative)
 {
-   ObjectRelocation reloc = (ObjectRelocation) malloc(sizeof(struct _ObjectRelocation));
+   ObjectRelocation reloc = (ObjectRelocation)malloc(sizeof(struct _ObjectRelocation));
 
    // must have either a section or a symbol!
    if((symbol == NULL) && (section == NULL))

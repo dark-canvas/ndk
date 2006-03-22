@@ -12,7 +12,7 @@
  */
 #include "descgate.h"
 
-void createDescriptor(Array * table, short descNum, long base, long limit, long control)
+void createDescriptor(Array *table, short descNum, long base, long limit, long control)
 {
    Descriptor *desc;
 
@@ -30,7 +30,7 @@ void createDescriptor(Array * table, short descNum, long base, long limit, long 
    return;
 }
 
-void createGate(Array * table, short descNum, long offset, short selector, long control)
+void createGate(Array *table, short descNum, long offset, short selector, long control)
 {
    Gate *gate;
 

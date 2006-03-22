@@ -41,7 +41,7 @@ int strncmp(char *s1, char *s2, long n)
    do
    {
       if(*s1 != *s2++)
-         return (*(unsigned char *) s1 - *(unsigned char *) --s2);
+         return (*(unsigned char *)s1 - *(unsigned char *)--s2);
 
       if(*s1++ == 0)
          break;
@@ -57,7 +57,7 @@ int strcmp(char *s1, char *s2)
       if(*s1++ == 0)
          return 0;
 
-   return (*(char *) s1 - *(char *) --s2);
+   return (*(char *)s1 - *(char *)--s2);
 }
 
 // not from BSD...
@@ -109,9 +109,9 @@ char *strchr(const char *s, int c)
 {
    do
    {
-      if(*s == (char) c)
+      if(*s == (char)c)
       {
-         return (char *) s;
+         return (char *)s;
       }
    }
    while(*s++);
@@ -138,19 +138,19 @@ void *memcpy(void *dst0, void *src0, long length)
 #define TLOOP(s) if (t) TLOOP1(s)
 #define TLOOP1(s) do { s; } while (--t)
 
-   if((unsigned long) dst < (unsigned long) src)
+   if((unsigned long)dst < (unsigned long)src)
    {
       /*
        * Copy forward.
        */
-      t = (long) src;           /* only need low bits */
-      if((t | (long) dst) & wmask)
+      t = (long)src;            /* only need low bits */
+      if((t | (long)dst) & wmask)
       {
          /*
           * Try to align operands.  This cannot be done
           * unless the low bits match.
           */
-         if((t ^ (long) dst) & wmask || length < wsize)
+         if((t ^ (long)dst) & wmask || length < wsize)
             t = length;
          else
             t = wsize - (t & wmask);
@@ -161,7 +161,9 @@ void *memcpy(void *dst0, void *src0, long length)
        * Copy whole words, then mop up any trailing bytes.
        */
       t = length / wsize;
-      TLOOP(*(word *) dst = *(word *) src; src += wsize; dst += wsize);
+      TLOOP(*(word *) dst = *(word *) src;
+            src += wsize;
+            dst += wsize);
       t = length & wmask;
       TLOOP(*dst++ = *src++);
    }
@@ -174,10 +176,10 @@ void *memcpy(void *dst0, void *src0, long length)
        */
       src += length;
       dst += length;
-      t = (long) src;
-      if((t | (long) dst) & wmask)
+      t = (long)src;
+      if((t | (long)dst) & wmask)
       {
-         if((t ^ (long) dst) & wmask || length <= wsize)
+         if((t ^ (long)dst) & wmask || length <= wsize)
             t = length;
          else
             t &= wmask;
@@ -185,7 +187,9 @@ void *memcpy(void *dst0, void *src0, long length)
          TLOOP1(*--dst = *--src);
       }
       t = length / wsize;
-      TLOOP(src -= wsize; dst -= wsize; *(word *) dst = *(word *) src);
+      TLOOP(src -= wsize;
+            dst -= wsize;
+            *(word *) dst = *(word *) src);
       t = length & wmask;
       TLOOP(*--dst = *--src);
    }
@@ -208,13 +212,14 @@ void *memset(void *dst, int c, int n)
    return (dst);
 }
 
-int memcmp( const void * s1, const void * s2, int n )
+int memcmp(const void *s1, const void *s2, int n)
 {
-   const unsigned char * p1 = (const unsigned char *) s1;
-   const unsigned char * p2 = (const unsigned char *) s2;
-   while ( n-- )
+   const unsigned char *p1 = (const unsigned char *)s1;
+   const unsigned char *p2 = (const unsigned char *)s2;
+
+   while(n--)
    {
-      if ( *p1 != *p2 )
+      if(*p1 != *p2)
       {
          return *p2 - *p1;
       }
@@ -223,4 +228,3 @@ int memcmp( const void * s1, const void * s2, int n )
    }
    return 0;
 }
-

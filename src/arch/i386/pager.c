@@ -50,11 +50,10 @@ ErrorCode pagerInit(void)
    pTable = (PageTable *) 0x00091000;
 
    // assign 1st page directory entry to page table
-   sysPageDir->pageTable[0] = (long) pTable | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;
+   sysPageDir->pageTable[0] = (long)pTable | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;
    // assign the last page table to the page directory!
    // This will aid in memory management (doc/memoryManagement.kwd)
-   sysPageDir->pageTable[1023] =
-      (long) sysPageDir | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;
+   sysPageDir->pageTable[1023] = (long)sysPageDir | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;
 
    // clear the rest of the page directory
    for(i = 1; i < 1023; i++)
@@ -72,7 +71,7 @@ ErrorCode pagerInit(void)
 
    // load CR3 with the address of our page directory
    printf("setting CR3: (0x%8x)\n", sysPageDir);
-   setCR3(((getCR3() & 0xfff) | (long) sysPageDir));
+   setCR3(((getCR3() & 0xfff) | (long)sysPageDir));
    printf("CR3: 0x%x\n", getCR3());
 
    // and enable the paging bit in CR0
@@ -86,8 +85,8 @@ ErrorCode pagerInit(void)
    memoryGetKernelSize(&ksize);
    memoryGetModulesBase(&mbase);
    memoryGetModulesSize(&msize);
-   printf("kernel base %x size %d\n", (long) kbase, (long) ksize);
-   printf("moduels base %x size %d\n", (long) mbase, (long) msize);
+   printf("kernel base %x size %d\n", (long)kbase, (long)ksize);
+   printf("moduels base %x size %d\n", (long)mbase, (long)msize);
 
    // allocate the first MB (all of conventional memory and also
    // allocate the space used by the kernel and modules
@@ -106,7 +105,7 @@ ErrorCode pagerInit(void)
    return ErrorNoError;
 }
 
-ErrorCode pagerGetPageSize(uint32 * page)
+ErrorCode pagerGetPageSize(uint32 *page)
 {
    *page = 4096;
    return ErrorNoError;
@@ -123,7 +122,7 @@ ErrorCode pagerGetNewPhysical(PhysicalAddress * addr)
    // place the physical address onto the used stack, and
    // return it
    *addr = (PhysicalAddress) stackPop(&pageStack.avail);
-   stackPush(&pageStack.used, (long) *addr);
+   stackPush(&pageStack.used, (long)*addr);
 
    return ErrorNoError;
 }
@@ -141,7 +140,7 @@ ErrorCode pagerGetNewLinear(LinearAddress * addr)
    if(pagerGetNewPhysical(&pAddr) == ErrorNoError)
    {
       printf("Got physical %x\n", pAddr);
-      *addr = (LinearAddress) pagerMapPage((uint32) pAddr);
+      *addr = (LinearAddress) pagerMapPage((uint32)pAddr);
       printf("Got linear %x\n", *addr);
       return ErrorNoError;
    }
@@ -152,11 +151,11 @@ ErrorCode pagerGetNewLinear(LinearAddress * addr)
 // TODO: error check if page exists!
 ErrorCode pagerMapPhysicalToLinear(PhysicalAddress physicalAddr, LinearAddress linearAddr)
 {
-   long *pageMap = (long *) 0xffc00000;
-   long allocPageOffset = ((long) linearAddr / 4096);
+   long *pageMap = (long *)0xffc00000;
+   long allocPageOffset = ((long)linearAddr / 4096);
    long pointer;
 
-   printf("pagerMapPhysicalToLinear %x -> %x\n", (long) physicalAddr, (long) linearAddr);
+   printf("pagerMapPhysicalToLinear %x -> %x\n", (long)physicalAddr, (long)linearAddr);
    pointer = allocPageOffset;
 
    // make sure to create a page table if it doesn't exist!!!
@@ -168,7 +167,7 @@ ErrorCode pagerMapPhysicalToLinear(PhysicalAddress physicalAddr, LinearAddress l
 
    // put physical page into linear space
    //console().WriteFormat("tableNum %d, index %d, value 0x%8x\n", pointer / 1024, pointer, physicalAddr);
-   pageMap[pointer] = (long) physicalAddr | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;
+   pageMap[pointer] = (long)physicalAddr | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;
    //physAddr = (PhysicalAddress)(pointer*4096);
    return ErrorNoError;
 }
@@ -176,7 +175,7 @@ ErrorCode pagerMapPhysicalToLinear(PhysicalAddress physicalAddr, LinearAddress l
 ErrorCode pagerGetPhysical(LinearAddress lin, PhysicalAddress * addr)
 {
    // TODO: clean this up... pagerLinToPhys is an old API!!!
-   *addr = pagerLinToPhys((void *) lin);
+   *addr = pagerLinToPhys((void *)lin);
 }
 
 ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress * addr)
@@ -211,7 +210,7 @@ void pagerCreatePageStack(void)
 
    // get the end address of the last module
    mod = (module_t *) multibootInfo->mods_addr;
-   addr = (long) mod[multibootInfo->mods_count - 1].mod_end;
+   addr = (long)mod[multibootInfo->mods_count - 1].mod_end;
 
    // make sure it's at least dword aligned (rounding up!)
    addr += 4 - (addr & 3);
@@ -247,15 +246,15 @@ void pagerCreatePageStack(void)
 
 Boolean pagerTableExists(unsigned long tableNum)
 {
-   long *pgDir = (long *) 0xfffff000;
+   long *pgDir = (long *)0xfffff000;
 
-   return pgDir[(unsigned long) tableNum] == 0 ? False : True;
+   return pgDir[(unsigned long)tableNum] == 0 ? False : True;
 }
 
 void pagerCreateTable(unsigned long tableNum)
 {
-   long *pageDirectory = (long *) 0xfffff000;
-   long *pages = (long *) 0xffc00000;
+   long *pageDirectory = (long *)0xfffff000;
+   long *pages = (long *)0xffc00000;
    long *pageTable;
    long i;
 
@@ -267,7 +266,7 @@ void pagerCreateTable(unsigned long tableNum)
 
    printf("Adding to directory\n");
    // and assign it to our page directory (must do before we write to it)
-   pageDirectory[tableNum] = (long) pageTable | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;;
+   pageDirectory[tableNum] = (long)pageTable | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;;
 
    // zero it out
    printf("And clearing\n");
@@ -277,7 +276,7 @@ void pagerCreateTable(unsigned long tableNum)
 
 long pagerMapPage(unsigned long physAddr)
 {
-   long *pages = (long *) 0xffc00000;
+   long *pages = (long *)0xffc00000;
    long allocPageOffset = (4 * 1024 * 1024) / 4096;
    long pointer;
 
@@ -292,8 +291,8 @@ long pagerMapPage(unsigned long physAddr)
 
 void *pagerLinToPhys(void *linearAddr)
 {
-   long *pages = (long *) 0xffc00000;
-   long linAddr = (long) linearAddr;
+   long *pages = (long *)0xffc00000;
+   long linAddr = (long)linearAddr;
    long physAddr;
    long bottom4k;
    unsigned long pageTableNum;
@@ -307,7 +306,7 @@ void *pagerLinToPhys(void *linearAddr)
    printf("page aligned linAddr: 0x%8x\n", linAddr);
 
    // calculate which page table to look into
-   pageTableNum = (unsigned long) linAddr / (4096 * 1024);
+   pageTableNum = (unsigned long)linAddr / (4096 * 1024);
    //printf("table %d, index %d\n", pageTableNum, pageTableIndex);
    // Check if this page table exists!
    if(!pagerTableExists(pageTableNum))
@@ -317,11 +316,11 @@ void *pagerLinToPhys(void *linearAddr)
    }
 
    // calculate the offset into the page tables, and get our physical address
-   pageIndex = (unsigned long) linAddr >> 12;
-   physAddr = pages[(unsigned long) pageIndex] & 0xfffff000;
+   pageIndex = (unsigned long)linAddr >> 12;
+   physAddr = pages[(unsigned long)pageIndex] & 0xfffff000;
 
    // add the bottom 4k
    physAddr += bottom4k;
 
-   return (void *) physAddr;
+   return (void *)physAddr;
 }

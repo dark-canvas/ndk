@@ -38,30 +38,29 @@ static ListIterator driverCollectionIterator = NULL;
 static DriverContext rootContext;
 
 static ErrorCode _driverManagerAdd(List children, DriverItem item);
-static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem * end);
-static ErrorCode _driverManagerFindOrAdd(String loc, uint32 len, DriverItem from, DriverItem * end);
+static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *end);
+static ErrorCode _driverManagerFindOrAdd(String loc, uint32 len, DriverItem from, DriverItem *end);
 static ErrorCode _driverManagerShowTree(DriverItem item, uint32 level);
 static ErrorCode _driverContextTraverse(DriverContext to, DriverContext from, String url,
                                         DriverContextTraversalType type);
 
-static ErrorCode _driverUrlParseWhitespace(String * url);
-static ErrorCode _driverUrlParseCharacter(char character, String * url);
-static ErrorCode _driverUrlParseName(String name, String * url);
-static ErrorCode _driverUrlParseType(DriverVariable * var, DriverParamType type, String * url);
-static ErrorCode _driverUrlParseInteger(DriverVariable * var, Boolean isSigned, uint32 bitLength,
-                                        String * url);
-static ErrorCode _driverUrlParseDigit(uint8 * digit, String * url);
-static ErrorCode _driverUrlParseAssignment(DriverVariable * var, DriverParamType type,
-                                           String * url);
-static ErrorCode _driverUrlParseParameterList(DriverVariable * vars, DriverItem item, String * url);
-static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable * input,
-                                        DriverVariable * output);
-static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable * output);
-static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable * input);
+static ErrorCode _driverUrlParseWhitespace(String *url);
+static ErrorCode _driverUrlParseCharacter(char character, String *url);
+static ErrorCode _driverUrlParseName(String name, String *url);
+static ErrorCode _driverUrlParseType(DriverVariable *var, DriverParamType type, String *url);
+static ErrorCode _driverUrlParseInteger(DriverVariable *var, Boolean isSigned, uint32 bitLength,
+                                        String *url);
+static ErrorCode _driverUrlParseDigit(uint8 *digit, String *url);
+static ErrorCode _driverUrlParseAssignment(DriverVariable *var, DriverParamType type, String *url);
+static ErrorCode _driverUrlParseParameterList(DriverVariable *vars, DriverItem item, String *url);
+static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input,
+                                        DriverVariable *output);
+static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output);
+static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input);
 static void _driverCommonEntry(void *arg);
 static Boolean _driverManagerListComparator(Pointer key, Pointer data);
 
-ErrorCode driverItemCreateFunction(DriverItem * dItem, String name, DriverParamType returnType,
+ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType,
                                    uint32 numParams, DriverParam params[],
                                    DriverItemHandlerFunction func)
 {
@@ -70,7 +69,7 @@ ErrorCode driverItemCreateFunction(DriverItem * dItem, String name, DriverParamT
 
    if(dItem)
    {
-      item = (DriverItem) malloc(sizeof(struct _DriverItem));
+      item = (DriverItem)malloc(sizeof(struct _DriverItem));
 
       if(item)
       {
@@ -79,7 +78,7 @@ ErrorCode driverItemCreateFunction(DriverItem * dItem, String name, DriverParamT
          item->numParams = numParams;
          if(numParams)
          {
-            item->params = (DriverParam *) malloc(numParams * sizeof(DriverParam));
+            item->params = (DriverParam *)malloc(numParams * sizeof(DriverParam));
             memcpy(item->params, params, numParams * sizeof(DriverParam));
          }
          else
@@ -112,7 +111,7 @@ ErrorCode driverItemCreateFunction(DriverItem * dItem, String name, DriverParamT
    return err;
 }
 
-ErrorCode driverItemCreateParameter(DriverItem * dItem, String name, DriverParamType type,
+ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamType type,
                                     DriverItemHandlerFunction getHandler,
                                     DriverItemHandlerFunction setHandler)
 {
@@ -121,7 +120,7 @@ ErrorCode driverItemCreateParameter(DriverItem * dItem, String name, DriverParam
 
    if(dItem)
    {
-      item = (DriverItem) malloc(sizeof(struct _DriverItem));
+      item = (DriverItem)malloc(sizeof(struct _DriverItem));
 
       if(item)
       {
@@ -155,14 +154,14 @@ ErrorCode driverItemCreateParameter(DriverItem * dItem, String name, DriverParam
    return err;
 }
 
-ErrorCode driverItemCreateNamespace(DriverItem * dItem, String name)
+ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name)
 {
    ErrorCode err = ErrorNoError;
    DriverItem item;
 
    if(dItem)
    {
-      item = (DriverItem) malloc(sizeof(struct _DriverItem));
+      item = (DriverItem)malloc(sizeof(struct _DriverItem));
 
       if(item)
       {
@@ -222,7 +221,7 @@ ErrorCode driverItemAdd(DriverItem root, DriverItem child)
    return err;
 }
 
-ErrorCode driverParamCreate(DriverParam * dParam, String name, DriverParamType type)
+ErrorCode driverParamCreate(DriverParam *dParam, String name, DriverParamType type)
 {
    ErrorCode err = ErrorNoError;
    DriverParam param;
@@ -231,7 +230,7 @@ ErrorCode driverParamCreate(DriverParam * dParam, String name, DriverParamType t
 
    if(dParam)
    {
-      param = (DriverParam) malloc(sizeof(struct _DriverParam));
+      param = (DriverParam)malloc(sizeof(struct _DriverParam));
 
       if(param)
       {
@@ -255,7 +254,7 @@ ErrorCode driverParamCreate(DriverParam * dParam, String name, DriverParamType t
    return err;
 }
 
-ErrorCode driverParamDestroy(DriverParam * param)
+ErrorCode driverParamDestroy(DriverParam *param)
 {
    ErrorCode err = ErrorNoError;
 
@@ -272,10 +271,10 @@ ErrorCode driverParamDestroy(DriverParam * param)
    return err;
 }
 
-ErrorCode driverCreate(Driver * driver)
+ErrorCode driverCreate(Driver *driver)
 {
    ErrorCode err = ErrorNoError;
-   Driver drv = (Driver) malloc(sizeof(struct _Driver));
+   Driver drv = (Driver)malloc(sizeof(struct _Driver));
 
    if(driver)
    {
@@ -298,7 +297,7 @@ ErrorCode driverCreate(Driver * driver)
    return err;
 }
 
-ErrorCode driverCreateFromObject(Driver * driver, Object object)
+ErrorCode driverCreateFromObject(Driver *driver, Object object)
 {
    ErrorCode err = ErrorNoError;
    ObjectSymbol symbol;
@@ -315,15 +314,15 @@ ErrorCode driverCreateFromObject(Driver * driver, Object object)
          if(objectParserGetExportByName(object, "driverInit", &symbol) == ErrorNoError)
          {
             drv->init =
-               (Pointer) ((PointerType) object->base + (PointerType) symbol->section->offset +
-                          (PointerType) symbol->symbolLocation);
+               (Pointer)((PointerType)object->base + (PointerType)symbol->section->offset +
+                         (PointerType)symbol->symbolLocation);
          }
 
          if(objectParserGetExportByName(object, "driverFinal", &symbol) == ErrorNoError)
          {
             drv->final =
-               (Pointer) ((PointerType) object->base + (PointerType) symbol->section->offset +
-                          (PointerType) symbol->symbolLocation);
+               (Pointer)((PointerType)object->base + (PointerType)symbol->section->offset +
+                         (PointerType)symbol->symbolLocation);
          }
 
          /* check if we have the proper functions defined in this object (therefore making a valid 
@@ -416,7 +415,7 @@ ErrorCode driverSetMetaData(Driver driver, String key, String value)
    return err;
 }
 
-ErrorCode driverGetMessageQueue(Driver drv, MessageQueue * queue)
+ErrorCode driverGetMessageQueue(Driver drv, MessageQueue *queue)
 {
    ErrorCode err = ErrorNoError;
 
@@ -495,7 +494,7 @@ ErrorCode driverReserveMemoryRange(Driver drv, uint32 lowest, uint32 highest)
    return err;
 }
 
-ErrorCode driverDestroy(Driver * driver)
+ErrorCode driverDestroy(Driver *driver)
 {
    ErrorCode err = ErrorNoError;
 
@@ -522,7 +521,7 @@ ErrorCode driverManagerInit(void)
    listIteratorCreate(&driverCollectionIterator, driverCollection);
 
    /* create root driverContext */
-   rootContext = (DriverContext) malloc(sizeof(struct _DriverContext));
+   rootContext = (DriverContext)malloc(sizeof(struct _DriverContext));
    rootContext->location = driverRoot;
    rootContext->contextInfo = NULL;
 
@@ -540,7 +539,7 @@ ErrorCode driverManagerAdd(Driver driver)
    DriverItem addTo;
    uint32 size;
 
-   printf("driverManagerAdd %x %x\n", driver, driver ? driver->rootItem : (DriverItem) - 1);
+   printf("driverManagerAdd %x %x\n", driver, driver ? driver->rootItem : (DriverItem)-1);
 
    if(driver && driver->rootItem)
    {
@@ -570,7 +569,7 @@ ErrorCode driverManagerAdd(Driver driver)
 }
 
 /* ensure the url described by 'loc' exists, and return the ending DriverItem of it */
-static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem * end)
+static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *end)
 {
    ErrorCode err = ErrorNoError;
    DriverItem nextFrom;
@@ -579,9 +578,9 @@ static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem * 
 
    /* find the location of the next . or end-line */
    //printf("___ensure %s ->", loc);
-   endLoc = (String) strchr(loc, '.');
+   endLoc = (String)strchr(loc, '.');
    //printf(" %d\n", endLoc);
-   if(endLoc == (String) NULL)
+   if(endLoc == (String)NULL)
    {
       /* at the end of the url, so save off the result in end */
       err = _driverManagerFindOrAdd(loc, strlen(loc), from, end);
@@ -596,7 +595,7 @@ static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem * 
    return err;
 }
 
-static ErrorCode _driverManagerFindOrAdd(String name, uint32 len, DriverItem from, DriverItem * end)
+static ErrorCode _driverManagerFindOrAdd(String name, uint32 len, DriverItem from, DriverItem *end)
 {
    ErrorCode err = ErrorNoError;
    DriverItem match, namespace;
@@ -606,7 +605,7 @@ static ErrorCode _driverManagerFindOrAdd(String name, uint32 len, DriverItem fro
     */
 
    // does this item already exist?
-   if(listFind(from->subItems, _driverManagerListComparator, name, (Pointer *) & match) ==
+   if(listFind(from->subItems, _driverManagerListComparator, name, (Pointer *)&match) ==
       ErrorNoError)
    {
       *end = match;
@@ -625,11 +624,11 @@ static ErrorCode _driverManagerFindOrAdd(String name, uint32 len, DriverItem fro
 
 Boolean _driverManagerListComparator(Pointer key, Pointer data)
 {
-   String one = (String) key;
+   String one = (String)key;
    String two;
 
    printf("_driverManagerListComparator %x %x\n", key, data);
-   two = (String) ((DriverItem) data)->name;
+   two = (String)((DriverItem)data)->name;
    return (strcmp(one, two) == 0);
 }
 
@@ -665,13 +664,13 @@ ErrorCode _driverManagerShowTree(DriverItem rootItem, uint32 level)
    printf("%s\n", rootItem->name);
 
    listIteratorReset(rootItem->subItemsIterator);
-   while(listIteratorGetNext(rootItem->subItemsIterator, (Pointer *) & item) == ErrorNoError)
+   while(listIteratorGetNext(rootItem->subItemsIterator, (Pointer *)&item) == ErrorNoError)
    {
       _driverManagerShowTree(item, level + 1);
    }
 }
 
-ErrorCode driverContextCreate(DriverContext * dc, String url)
+ErrorCode driverContextCreate(DriverContext *dc, String url)
 {
    DriverContext context;
    ErrorCode err;
@@ -695,10 +694,10 @@ ErrorCode driverContextExecute(DriverContext dc, String url)
    * It uses 'from' to perform incremental updates and then eventually copy into 'to'
    */
    /*
-   dcCopy.driver = dc->driver;
-   dcCopy.location = dc->location;
-   dcCopy.contextInfo = dc->contextInfo;
-   */
+      dcCopy.driver = dc->driver;
+      dcCopy.location = dc->location;
+      dcCopy.contextInfo = dc->contextInfo;
+    */
    dcCopy = *dc;
 
    if(dc)
@@ -723,19 +722,19 @@ ErrorCode driverContextExecute(DriverContext dc, String url)
    return err;
 }
 
-ErrorCode driverContextTraverse(DriverContext * to, DriverContext from, String url)
+ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String url)
 {
    ErrorCode err = ErrorNoError;
-   struct _DriverContext dcCopy;// = *from;
+   struct _DriverContext dcCopy; // = *from;
    DriverContext context;
 
    /**
 	* For the same reasons stated in driverContextExecute(), we make a copy of 'from' 
 	* before passing into _driverContextTraverse()
 	*/
-   memcpy(&dcCopy, from, sizeof( struct _DriverContext ) );
+   memcpy(&dcCopy, from, sizeof(struct _DriverContext));
 
-   context = (DriverContext) malloc(sizeof(struct _DriverContext));
+   context = (DriverContext)malloc(sizeof(struct _DriverContext));
 
    if(from && to)
    {
@@ -782,8 +781,7 @@ static ErrorCode _driverContextTraverse(DriverContext to, DriverContext from, St
 
    printf("___traverse %s %x %x\n", itemName, from, from->location);
    if(listFind
-      (from->location->subItems, _driverManagerListComparator, itemName,
-       (Pointer *) &newItem) == 0)
+      (from->location->subItems, _driverManagerListComparator, itemName, (Pointer *)&newItem) == 0)
    {
       /* immediatly traverse to this point (ie, simply update the current location */
       from->location = newItem;
@@ -804,7 +802,7 @@ static ErrorCode _driverContextTraverse(DriverContext to, DriverContext from, St
          {
             if(newItem->numParams)
             {
-               vars = (DriverVariable *) malloc(sizeof(DriverVariable) * newItem->numParams);
+               vars = (DriverVariable *)malloc(sizeof(DriverVariable) * newItem->numParams);
             }
             else
             {
@@ -894,7 +892,7 @@ static ErrorCode _driverContextTraverse(DriverContext to, DriverContext from, St
    return err;
 }
 
-static ErrorCode _driverUrlParseWhitespace(String * url)
+static ErrorCode _driverUrlParseWhitespace(String *url)
 {
    ErrorCode err = ErrorNoError;
    String str = *url;
@@ -909,7 +907,7 @@ static ErrorCode _driverUrlParseWhitespace(String * url)
    return err;
 }
 
-static ErrorCode _driverUrlParseCharacter(char character, String * url)
+static ErrorCode _driverUrlParseCharacter(char character, String *url)
 {
    ErrorCode err = ErrorNoError;
    String str;
@@ -937,7 +935,7 @@ static ErrorCode _driverUrlParseCharacter(char character, String * url)
  * @param name is a caller allocate string of atleast DRIVER_ITEM_MAX_LENGTH characters
  * @param url is the string to parse.  The ending position is then returned in url.
  */
-static ErrorCode _driverUrlParseName(String name, String * url)
+static ErrorCode _driverUrlParseName(String name, String *url)
 {
    ErrorCode err = ErrorNoError;
    String str = *url;
@@ -979,7 +977,7 @@ static ErrorCode _driverUrlParseName(String name, String * url)
    return err;
 }
 
-static ErrorCode _driverUrlParseType(DriverVariable * var, DriverParamType type, String * url)
+static ErrorCode _driverUrlParseType(DriverVariable *var, DriverParamType type, String *url)
 {
    ErrorCode err = ErrorNoError;
    Boolean isSigned;
@@ -1060,8 +1058,8 @@ static ErrorCode _driverUrlParseType(DriverVariable * var, DriverParamType type,
    return err;
 }
 
-static ErrorCode _driverUrlParseInteger(DriverVariable * var, Boolean isSigned, uint32 bitLength,
-                                        String * url)
+static ErrorCode _driverUrlParseInteger(DriverVariable *var, Boolean isSigned, uint32 bitLength,
+                                        String *url)
 {
    ErrorCode err = ErrorNoError;
    Boolean isNegative = False;
@@ -1101,7 +1099,7 @@ static ErrorCode _driverUrlParseInteger(DriverVariable * var, Boolean isSigned, 
    return err;
 }
 
-static ErrorCode _driverUrlParseDigit(uint8 * digit, String * url)
+static ErrorCode _driverUrlParseDigit(uint8 *digit, String *url)
 {
    ErrorCode err;
 
@@ -1121,7 +1119,7 @@ static ErrorCode _driverUrlParseDigit(uint8 * digit, String * url)
    return err;
 }
 
-static ErrorCode _driverUrlParseAssignment(DriverVariable * var, DriverParamType type, String * url)
+static ErrorCode _driverUrlParseAssignment(DriverVariable *var, DriverParamType type, String *url)
 {
    ErrorCode err = ErrorNoError;
    String str = *url;
@@ -1144,7 +1142,7 @@ static ErrorCode _driverUrlParseAssignment(DriverVariable * var, DriverParamType
    return err;
 }
 
-static ErrorCode _driverUrlParseParameterList(DriverVariable * vars, DriverItem item, String * url)
+static ErrorCode _driverUrlParseParameterList(DriverVariable *vars, DriverItem item, String *url)
 {
    ErrorCode err = ErrorNoError;
    DriverParam param;
@@ -1175,8 +1173,8 @@ static ErrorCode _driverUrlParseParameterList(DriverVariable * vars, DriverItem 
    return err;
 }
 
-static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable * input,
-                                        DriverVariable * output)
+static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input,
+                                        DriverVariable *output)
 {
    ErrorCode err = ErrorNoError;
    Message msg;
@@ -1189,7 +1187,7 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable * inpu
       ErrorNoError)
    {
       //printf("___sending message to queue %x\n", ctx->driver->queue);
-      if(messageQueueSend(ctx->driver->queue, (Pointer) msg) == ErrorNoError)
+      if(messageQueueSend(ctx->driver->queue, (Pointer)msg) == ErrorNoError)
       {
          semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
       }
@@ -1198,7 +1196,7 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable * inpu
    return err;
 }
 
-static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable * output)
+static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output)
 {
    ErrorCode err = ErrorNoError;
    Message msg;
@@ -1208,13 +1206,13 @@ static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable * output)
    if(messageCreate(&msg, NULL, NULL, DriverEventQueryParameter, 2, ctx, output) == ErrorNoError)
    {
       //printf("___sending message\n");
-      messageQueueSend(ctx->driver->queue, (Pointer) msg);
+      messageQueueSend(ctx->driver->queue, (Pointer)msg);
       semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
    }
    return err;
 }
 
-static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable * input)
+static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input)
 {
    ErrorCode err = ErrorNoError;
 
@@ -1225,14 +1223,14 @@ static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable * input)
    if(messageCreate(&msg, NULL, NULL, DriverEventSetParameter, 2, ctx, input) == ErrorNoError)
    {
       //printf("___sending message\n");
-      messageQueueSend(ctx->driver->queue, (Pointer) msg);
+      messageQueueSend(ctx->driver->queue, (Pointer)msg);
       semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
    }
 
    return err;
 }
 
-ErrorCode driverContextDestroy(DriverContext * dc)
+ErrorCode driverContextDestroy(DriverContext *dc)
 {
    ErrorCode err = ErrorNoError;
 
@@ -1255,7 +1253,7 @@ static void _driverCommonEntry(void *arg)
    ErrorCode err = ErrorNoError;
    DriverItemHandlerFunction function;
    Boolean running = True;
-   Driver drv = (Driver) arg;
+   Driver drv = (Driver)arg;
    DriverVariable *returnVar;
    DriverVariable *inputVars;
    DriverContext context;
@@ -1283,16 +1281,16 @@ static void _driverCommonEntry(void *arg)
       do
       {
          printf("Waiting for driver event\n");
-         messageQueueReceive(queue, TimeoutInfinite, (Pointer *) & message);
+         messageQueueReceive(queue, TimeoutInfinite, (Pointer *)&message);
 
          messageGetCode(message, &code);
          switch (code)
          {
          case DriverEventExecuteFunction:
             printf("___got execute event\n");
-            messageGetArgument(message, 1, (Pointer *) & context);
-            messageGetArgument(message, 2, (Pointer *) & inputVars);
-            messageGetArgument(message, 3, (Pointer *) & returnVar);
+            messageGetArgument(message, 1, (Pointer *)&context);
+            messageGetArgument(message, 2, (Pointer *)&inputVars);
+            messageGetArgument(message, 3, (Pointer *)&returnVar);
             //messageGetArgumentList(message, (Pointer*)&list, &numArgs);
 
             //printf("___got %x %x %x\n", context, inputVars, returnVar);

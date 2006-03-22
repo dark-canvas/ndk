@@ -17,59 +17,59 @@
 #include "stack.h"
 
 // puts a new value onto the top of the stack, incrementing pointer
-void stackPush(Stack * stack, long data)
+void stackPush(Stack *stack, long data)
 {
    if(stack->flags & STACK_EXPAND_UP)
    {
-      *(long *) (stack->base - (4 * stack->pointer++)) = data;
+      *(long *)(stack->base - (4 * stack->pointer++)) = data;
    }
    else
    {
-      *(long *) (stack->base + (4 * stack->pointer++)) = data;
+      *(long *)(stack->base + (4 * stack->pointer++)) = data;
    }
 }
 
 // returns current value on top of stack, decrementing pointer
-long stackPop(Stack * stack)
+long stackPop(Stack *stack)
 {
    if(stack->flags & STACK_EXPAND_UP)
    {
-      return *(long *) (stack->base - (4 * --stack->pointer));
+      return *(long *)(stack->base - (4 * --stack->pointer));
    }
    else
    {
-      return *(long *) (stack->base + (4 * --stack->pointer));
+      return *(long *)(stack->base + (4 * --stack->pointer));
    }
 }
 
 // return stack data without changing pointer
-long stackPeek(Stack * stack, long offset)
+long stackPeek(Stack *stack, long offset)
 {
    if(stack->flags & STACK_EXPAND_UP)
    {
-      return *(long *) (stack->base - (4 * offset));
+      return *(long *)(stack->base - (4 * offset));
    }
    else
    {
-      return *(long *) (stack->base + (4 * offset));
+      return *(long *)(stack->base + (4 * offset));
    }
 }
 
 // change data in stack without changing pointer
-void stackPoke(Stack * stack, long offset, long data)
+void stackPoke(Stack *stack, long offset, long data)
 {
    if(stack->flags & STACK_EXPAND_UP)
    {
-      *(long *) (stack->base - (4 * offset)) = data;
+      *(long *)(stack->base - (4 * offset)) = data;
    }
    else
    {
-      *(long *) (stack->base + (4 * offset)) = data;
+      *(long *)(stack->base + (4 * offset)) = data;
    }
 }
 
 // remove a chunk of 'count' longs from anywhere withen the stack
-void stackRemove(Stack * stack, long offset, long count)
+void stackRemove(Stack *stack, long offset, long count)
 {
    long src, dst, tot;
 
@@ -116,7 +116,7 @@ void stackRemove(Stack * stack, long offset, long count)
    debugLeave("stackRemove", 0, 0);
 }
 
-void stackDisplay(Stack * stack)
+void stackDisplay(Stack *stack)
 {
    long i;
 

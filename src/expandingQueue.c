@@ -19,12 +19,12 @@ struct _ExpandingQueue
    uint32 totalSize;
 };
 
-ErrorCode expandingQueueCreate(ExpandingQueue * q, uint32 size)
+ErrorCode expandingQueueCreate(ExpandingQueue *q, uint32 size)
 {
    ExpandingQueue queue;
    Queue firstQueue;
 
-   queue = (ExpandingQueue) malloc(sizeof(struct _ExpandingQueue));
+   queue = (ExpandingQueue)malloc(sizeof(struct _ExpandingQueue));
    queue->queueSize = size;
    queueCreate(&firstQueue, size);
 
@@ -59,7 +59,7 @@ ErrorCode expandingQueueAdd(ExpandingQueue q, Pointer item)
    return ErrorNoError;
 }
 
-ErrorCode expandingQueueGet(ExpandingQueue q, Pointer * item)
+ErrorCode expandingQueueGet(ExpandingQueue q, Pointer *item)
 {
    uint32 remaining;
 
@@ -76,7 +76,7 @@ ErrorCode expandingQueueGet(ExpandingQueue q, Pointer * item)
       queueDestroy(&q->head);
 
       // and get the next one
-      listGetFirst(q->queues, (void *) (&(q->head)));
+      listGetFirst(q->queues, (void *)(&(q->head)));
       if(q->head == NULL)
          q->head = q->tail;
    }
@@ -84,7 +84,7 @@ ErrorCode expandingQueueGet(ExpandingQueue q, Pointer * item)
    return ErrorNoError;
 }
 
-ErrorCode expandingQueuePeek(ExpandingQueue q, Pointer * item)
+ErrorCode expandingQueuePeek(ExpandingQueue q, Pointer *item)
 {
    uint32 remaining;
 
@@ -99,13 +99,13 @@ ErrorCode expandingQueuePeek(ExpandingQueue q, Pointer * item)
 }
 
 // returns what!?
-ErrorCode expandingQueueGetSize(ExpandingQueue q, uint32 * size)
+ErrorCode expandingQueueGetSize(ExpandingQueue q, uint32 *size)
 {
    *size = 0;
    return ErrorNotAvailable;
 }
 
-ErrorCode expandingQueueDestroy(ExpandingQueue * q)
+ErrorCode expandingQueueDestroy(ExpandingQueue *q)
 {
    // destroy all queues in the list
 

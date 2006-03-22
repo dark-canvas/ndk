@@ -25,17 +25,17 @@
 typedef struct _List *List;
 typedef struct _ListIterator *ListIterator;
 
-typedef Boolean(*ListComparator) (Pointer key, Pointer data);
+typedef Boolean (*ListComparator) (Pointer key, Pointer data);
 
 /**
  * Creates a doubly-linked list
  */
-ErrorCode listCreate(List * list);
+ErrorCode listCreate(List *list);
 
 /**
  * Delete a doubly-linked list
  */
-ErrorCode listDestroy(List * list);
+ErrorCode listDestroy(List *list);
 
 /**
  * Add an item to the linked list at the front/head
@@ -55,22 +55,22 @@ ErrorCode listRemove(List list, Pointer data);
 /**
  * Get the total number of items in this list
  */
-ErrorCode listGetLength(List list, uint32 * length);
+ErrorCode listGetLength(List list, uint32 *length);
 
 /**
  * Get the first node in the list
  */
-ErrorCode listGetFirst(List list, Pointer * data);
+ErrorCode listGetFirst(List list, Pointer *data);
 
 /**
  * Get the last node in the list
  */
-ErrorCode listGetLast(List list, Pointer * data);
+ErrorCode listGetLast(List list, Pointer *data);
 
 /**
  * Attempt to find an item in the list
  */
-ErrorCode listFind(List list, ListComparator comparator, Pointer key, Pointer * data);
+ErrorCode listFind(List list, ListComparator comparator, Pointer key, Pointer *data);
 
 /**
  * Create an iterator for a list
@@ -87,12 +87,12 @@ ErrorCode listIteratorReset(ListIterator li);
 /**
  * Get the next node in the list
  */
-ErrorCode listIteratorGetNext(ListIterator li, Pointer * data);
+ErrorCode listIteratorGetNext(ListIterator li, Pointer *data);
 
 /**
  * Get the previous node in the list
  */
-ErrorCode listIteratorGetPrevious(ListIterator li, Pointer * data);
+ErrorCode listIteratorGetPrevious(ListIterator li, Pointer *data);
 
 /**
  * Destroy a list iterator

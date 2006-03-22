@@ -95,12 +95,12 @@ static const SymbolMapping symExports[] = {
    addExport(strcmp),
    addExport(strncmp),
    addExport(timerGetTicks),
-   {(char *) NULL, NULL}
+   {(char *)NULL, NULL}
 };
 
 static const SymbolMapping symImports[] = {
    addImport(splashScreen),
-   {(char *) NULL, NULL}
+   {(char *)NULL, NULL}
 };
 
 ErrorCode objectKernelInit(void)
@@ -113,25 +113,24 @@ ErrorCode objectKernelInit(void)
    objectCreateEmpty(&objectKernel);
 
    objectKernel->name = "ndk";
-   objectKernel->base = (uint8 *) 0x00000000;
-   objectKernel->length = (long) bssEnd - 0x00100000;
+   objectKernel->base = (uint8 *)0x00000000;
+   objectKernel->length = (long)bssEnd - 0x00100000;
 
    // add .text and .data sections from textStart...End, etc, linker script defines
    // (remember, multiboot is not portable across arch's)
    printf("___%x %x %x\n", &textEnd, &dataEnd, &bssEnd);
-   objectParserCreateSection(&text, ".text", 1, 0x00100000, (long) &textEnd - 0x00100000, 2);
-   objectParserCreateSection(&data, ".data", 2, (long) &textEnd, (long) &dataEnd - (long) &textEnd,
-                             2);
-   objectParserCreateSection(&bss, ".bss", 3, (long) &dataEnd, (long) &bssEnd - (long) &dataEnd, 2);
+   objectParserCreateSection(&text, ".text", 1, 0x00100000, (long)&textEnd - 0x00100000, 2);
+   objectParserCreateSection(&data, ".data", 2, (long)&textEnd, (long)&dataEnd - (long)&textEnd, 2);
+   objectParserCreateSection(&bss, ".bss", 3, (long)&dataEnd, (long)&bssEnd - (long)&dataEnd, 2);
 
    // create all the exports
    while(symExports[i].name)
    {
       // add symbol in .text section
       printf("___creating export %s at %x\n", symExports[i].name,
-             (long) symExports[i].location - 0x00100000);
+             (long)symExports[i].location - 0x00100000);
       objectParserCreateSymbol(&symbol, symExports[i].name, i,
-                               (long) symExports[i].location - 0x00100000);
+                               (long)symExports[i].location - 0x00100000);
 
       objectParserAddExport(objectKernel, symbol, text);
 
@@ -144,12 +143,12 @@ ErrorCode objectKernelInit(void)
    {
       // add symbol in .text section
       printf("___creating import %s at %x\n", symImports[i].name,
-             (long) symImports[i].location - 0x00100000);
+             (long)symImports[i].location - 0x00100000);
       objectParserCreateSymbol(&symbol, symImports[i].name, i,
-                               (long) symImports[i].location - 0x00100000);
+                               (long)symImports[i].location - 0x00100000);
       objectParserAddImport(objectKernel, symbol);
 
-      objectParserCreateSymbolRelocation(&reloc, text, (long) symImports[i].location - 0x00100000,
+      objectParserCreateSymbolRelocation(&reloc, text, (long)symImports[i].location - 0x00100000,
                                          symbol, 4, False);
       objectParserAddRelocation(objectKernel, reloc);
 

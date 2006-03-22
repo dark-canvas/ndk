@@ -2485,7 +2485,7 @@ static struct malloc_state av_; /* never directly referenced */
 static void malloc_init_state(mstate av)
 #else
 static void malloc_init_state(av)
-mstate av;
+     mstate av;
 #endif
 {
    int i;
@@ -2566,14 +2566,14 @@ static Void_t **iALLOc();
 static void do_check_chunk(mchunkptr p)
 #else
 static void do_check_chunk(p)
-mchunkptr p;
+     mchunkptr p;
 #endif
 {
    mstate av = get_malloc_state();
    CHUNK_SIZE_T sz = chunksize(p);
 
    /* min and max possible addresses assuming contiguous allocation */
-   char *max_address = (char *) (av->top) + chunksize(av->top);
+   char *max_address = (char *)(av->top) + chunksize(av->top);
    char *min_address = max_address - av->sbrked_mem;
 
    if(!chunk_is_mmapped(p))
@@ -2584,8 +2584,8 @@ mchunkptr p;
       {
          if(contiguous(av))
          {
-            assert(((char *) p) >= min_address);
-            assert(((char *) p + sz) <= ((char *) (av->top)));
+            assert(((char *)p) >= min_address);
+            assert(((char *)p + sz) <= ((char *)(av->top)));
          }
       }
       else
@@ -2603,7 +2603,7 @@ mchunkptr p;
       /* address is outside main heap  */
       if(contiguous(av) && av->top != initial_top(av))
       {
-         assert(((char *) p) < min_address || ((char *) p) > max_address);
+         assert(((char *)p) < min_address || ((char *)p) > max_address);
       }
       /* chunk is page-aligned */
       assert(((p->prev_size + sz) & (av->pagesize - 1)) == 0);
@@ -2624,7 +2624,7 @@ mchunkptr p;
 static void do_check_free_chunk(mchunkptr p)
 #else
 static void do_check_free_chunk(p)
-mchunkptr p;
+     mchunkptr p;
 #endif
 {
    mstate av = get_malloc_state();
@@ -2665,7 +2665,7 @@ mchunkptr p;
 static void do_check_inuse_chunk(mchunkptr p)
 #else
 static void do_check_inuse_chunk(p)
-mchunkptr p;
+     mchunkptr p;
 #endif
 {
    mstate av = get_malloc_state();
@@ -2711,8 +2711,8 @@ mchunkptr p;
 static void do_check_remalloced_chunk(mchunkptr p, INTERNAL_SIZE_T s)
 #else
 static void do_check_remalloced_chunk(p, s)
-mchunkptr p;
-INTERNAL_SIZE_T s;
+     mchunkptr p;
+     INTERNAL_SIZE_T s;
 #endif
 {
    INTERNAL_SIZE_T sz = p->size & ~PREV_INUSE;
@@ -2725,8 +2725,8 @@ INTERNAL_SIZE_T s;
    /* ... and alignment */
    assert(aligned_OK(chunk2mem(p)));
    /* chunk is less than MINSIZE more than request */
-   assert((long) (sz) - (long) (s) >= 0);
-   assert((long) (sz) - (long) (s + MINSIZE) < 0);
+   assert((long)(sz) - (long)(s) >= 0);
+   assert((long)(sz) - (long)(s + MINSIZE) < 0);
 }
 
 /*
@@ -2737,8 +2737,8 @@ INTERNAL_SIZE_T s;
 static void do_check_malloced_chunk(mchunkptr p, INTERNAL_SIZE_T s)
 #else
 static void do_check_malloced_chunk(p, s)
-mchunkptr p;
-INTERNAL_SIZE_T s;
+     mchunkptr p;
+     INTERNAL_SIZE_T s;
 #endif
 {
    /* same as recycled case ... */
@@ -2898,8 +2898,8 @@ static void do_check_malloc_state()
 static Void_t *sYSMALLOc(INTERNAL_SIZE_T nb, mstate av)
 #else
 static Void_t *sYSMALLOc(nb, av)
-INTERNAL_SIZE_T nb;
-mstate av;
+     INTERNAL_SIZE_T nb;
+     mstate av;
 #endif
 {
    mchunkptr old_top;           /* incoming value of av->top */
@@ -2964,9 +2964,9 @@ mstate av;
       if((CHUNK_SIZE_T) (size) > (CHUNK_SIZE_T) (nb))
       {
 
-         mm = (char *) (MMAP(0, size, PROT_READ | PROT_WRITE, MAP_PRIVATE));
+         mm = (char *)(MMAP(0, size, PROT_READ | PROT_WRITE, MAP_PRIVATE));
 
-         if(mm != (char *) (MORECORE_FAILURE))
+         if(mm != (char *)(MORECORE_FAILURE))
          {
 
             /*
@@ -3016,9 +3016,9 @@ mstate av;
 
    old_top = av->top;
    old_size = chunksize(old_top);
-   old_end = (char *) (chunk_at_offset(old_top, old_size));
+   old_end = (char *)(chunk_at_offset(old_top, old_size));
 
-   brk = snd_brk = (char *) (MORECORE_FAILURE);
+   brk = snd_brk = (char *)(MORECORE_FAILURE);
 
    /* 
       If not the first time through, we require old_size to be
@@ -3064,7 +3064,7 @@ mstate av;
     */
 
    if(size > 0)
-      brk = (char *) (MORECORE(size));
+      brk = (char *)(MORECORE(size));
 
    /*
       If have mmap, try using it as a backup when MORECORE fails or
@@ -3076,7 +3076,7 @@ mstate av;
     */
 
 #if HAVE_MMAP
-   if(brk == (char *) (MORECORE_FAILURE))
+   if(brk == (char *)(MORECORE_FAILURE))
    {
 
       /* Cannot merge with old top, so add its size back in */
@@ -3091,9 +3091,9 @@ mstate av;
       if((CHUNK_SIZE_T) (size) > (CHUNK_SIZE_T) (nb))
       {
 
-         brk = (char *) (MMAP(0, size, PROT_READ | PROT_WRITE, MAP_PRIVATE));
+         brk = (char *)(MMAP(0, size, PROT_READ | PROT_WRITE, MAP_PRIVATE));
 
-         if(brk != (char *) (MORECORE_FAILURE))
+         if(brk != (char *)(MORECORE_FAILURE))
          {
 
             /* We do not need, and cannot use, another sbrk call to find end */
@@ -3111,7 +3111,7 @@ mstate av;
    }
 #endif
 
-   if(brk != (char *) (MORECORE_FAILURE))
+   if(brk != (char *)(MORECORE_FAILURE))
    {
       av->sbrked_mem += size;
 
@@ -3119,7 +3119,7 @@ mstate av;
          If MORECORE extends previous space, we can likewise extend top size.
        */
 
-      if(brk == old_end && snd_brk == (char *) (MORECORE_FAILURE))
+      if(brk == old_end && snd_brk == (char *)(MORECORE_FAILURE))
       {
          set_head(old_top, (size + old_size) | PREV_INUSE);
       }
@@ -3205,16 +3205,16 @@ mstate av;
             correction += ((end_misalign + pagemask) & ~pagemask) - end_misalign;
 
             assert(correction >= 0);
-            snd_brk = (char *) (MORECORE(correction));
+            snd_brk = (char *)(MORECORE(correction));
 
-            if(snd_brk == (char *) (MORECORE_FAILURE))
+            if(snd_brk == (char *)(MORECORE_FAILURE))
             {
                /*
                   If can't allocate correction, try to at least find out current
                   brk.  It might be enough to proceed without failing.
                 */
                correction = 0;
-               snd_brk = (char *) (MORECORE(0));
+               snd_brk = (char *)(MORECORE(0));
             }
             else if(snd_brk < brk)
             {
@@ -3244,15 +3244,15 @@ mstate av;
             assert(aligned_OK(chunk2mem(brk)));
 
             /* Find out current end of memory */
-            if(snd_brk == (char *) (MORECORE_FAILURE))
+            if(snd_brk == (char *)(MORECORE_FAILURE))
             {
-               snd_brk = (char *) (MORECORE(0));
+               snd_brk = (char *)(MORECORE(0));
                av->sbrked_mem += snd_brk - brk - size;
             }
          }
 
          /* Adjust top based on results of second sbrk */
-         if(snd_brk != (char *) (MORECORE_FAILURE))
+         if(snd_brk != (char *)(MORECORE_FAILURE))
          {
             av->top = (mchunkptr) aligned_brk;
             set_head(av->top, (snd_brk - aligned_brk + correction) | PREV_INUSE);
@@ -3350,8 +3350,8 @@ mstate av;
 static int sYSTRIm(size_t pad, mstate av)
 #else
 static int sYSTRIm(pad, av)
-size_t pad;
-mstate av;
+     size_t pad;
+     mstate av;
 #endif
 {
    long top_size;               /* Amount of top-most memory */
@@ -3374,8 +3374,8 @@ mstate av;
          Only proceed if end of memory is where we last set it.
          This avoids problems if there were foreign sbrk calls.
        */
-      current_brk = (char *) (MORECORE(0));
-      if(current_brk == (char *) (av->top) + top_size)
+      current_brk = (char *)(MORECORE(0));
+      if(current_brk == (char *)(av->top) + top_size)
       {
 
          /*
@@ -3389,11 +3389,11 @@ mstate av;
           */
 
          MORECORE(-extra);
-         new_brk = (char *) (MORECORE(0));
+         new_brk = (char *)(MORECORE(0));
 
-         if(new_brk != (char *) MORECORE_FAILURE)
+         if(new_brk != (char *)MORECORE_FAILURE)
          {
-            released = (long) (current_brk - new_brk);
+            released = (long)(current_brk - new_brk);
 
             if(released != 0)
             {
@@ -3417,7 +3417,7 @@ mstate av;
 Void_t *mALLOc(size_t bytes)
 #else
 Void_t *mALLOc(bytes)
-size_t bytes;
+     size_t bytes;
 #endif
 {
    mstate av = get_malloc_state();
@@ -3797,7 +3797,7 @@ size_t bytes;
 void fREe(Void_t * mem)
 #else
 void fREe(mem)
-Void_t *mem;
+     Void_t *mem;
 #endif
 {
    mstate av = get_malloc_state();
@@ -3858,7 +3858,7 @@ Void_t *mem;
          {
             prevsize = p->prev_size;
             size += prevsize;
-            p = chunk_at_offset(p, -((long) prevsize));
+            p = chunk_at_offset(p, -((long)prevsize));
             unlink(p, bck, fwd);
          }
 
@@ -3948,7 +3948,7 @@ Void_t *mem;
 
          av->n_mmaps--;
          av->mmapped_mem -= (size + offset);
-         ret = munmap((char *) p - offset, size + offset);
+         ret = munmap((char *)p - offset, size + offset);
          /* munmap returns non-zero on failure */
          assert(ret == 0);
 #endif
@@ -3974,7 +3974,7 @@ Void_t *mem;
 static void malloc_consolidate(mstate av)
 #else
 static void malloc_consolidate(av)
-mstate av;
+     mstate av;
 #endif
 {
    mfastbinptr *fb;             /* current fastbin being consolidated */
@@ -4034,7 +4034,7 @@ mstate av;
                {
                   prevsize = p->prev_size;
                   size += prevsize;
-                  p = chunk_at_offset(p, -((long) prevsize));
+                  p = chunk_at_offset(p, -((long)prevsize));
                   unlink(p, bck, fwd);
                }
 
@@ -4088,8 +4088,8 @@ mstate av;
 Void_t *rEALLOc(Void_t * oldmem, size_t bytes)
 #else
 Void_t *rEALLOc(oldmem, bytes)
-Void_t *oldmem;
-size_t bytes;
+     Void_t *oldmem;
+     size_t bytes;
 #endif
 {
    mstate av = get_malloc_state();
@@ -4277,9 +4277,9 @@ size_t bytes;
       if(oldsize == newsize - offset)
          return oldmem;
 
-      cp = (char *) mremap((char *) oldp - offset, oldsize + offset, newsize, 1);
+      cp = (char *)mremap((char *)oldp - offset, oldsize + offset, newsize, 1);
 
-      if(cp != (char *) MORECORE_FAILURE)
+      if(cp != (char *)MORECORE_FAILURE)
       {
 
          newp = (mchunkptr) (cp + offset);
@@ -4332,8 +4332,8 @@ size_t bytes;
 Void_t *mEMALIGn(size_t alignment, size_t bytes)
 #else
 Void_t *mEMALIGn(alignment, bytes)
-size_t alignment;
-size_t bytes;
+     size_t alignment;
+     size_t bytes;
 #endif
 {
    INTERNAL_SIZE_T nb;          /* padded  request size */
@@ -4376,7 +4376,7 @@ size_t bytes;
 
    /* Call malloc with worst case padding to hit alignment. */
 
-   m = (char *) (mALLOc(nb + alignment + MINSIZE));
+   m = (char *)(mALLOc(nb + alignment + MINSIZE));
 
    if(m == 0)
       return 0;                 /* propagate failure */
@@ -4396,12 +4396,12 @@ size_t bytes;
 
       brk =
          (char *)
-         mem2chunk((PTR_UINT) (((PTR_UINT) (m + alignment - 1)) & -((signed long) alignment)));
-      if((CHUNK_SIZE_T) (brk - (char *) (p)) < MINSIZE)
+         mem2chunk((PTR_UINT) (((PTR_UINT) (m + alignment - 1)) & -((signed long)alignment)));
+      if((CHUNK_SIZE_T) (brk - (char *)(p)) < MINSIZE)
          brk += alignment;
 
       newp = (mchunkptr) brk;
-      leadsize = brk - (char *) (p);
+      leadsize = brk - (char *)(p);
       newsize = chunksize(p) - leadsize;
 
       /* For mmapped chunks, just adjust offset */
@@ -4448,8 +4448,8 @@ size_t bytes;
 Void_t *cALLOc(size_t n_elements, size_t elem_size)
 #else
 Void_t *cALLOc(n_elements, elem_size)
-size_t n_elements;
-size_t elem_size;
+     size_t n_elements;
+     size_t elem_size;
 #endif
 {
    mchunkptr p;
@@ -4524,7 +4524,7 @@ size_t elem_size;
 void cFREe(Void_t * mem)
 #else
 void cFREe(mem)
-Void_t *mem;
+     Void_t *mem;
 #endif
 {
    fREe(mem);
@@ -4538,9 +4538,9 @@ Void_t *mem;
 Void_t **iCALLOc(size_t n_elements, size_t elem_size, Void_t * chunks[])
 #else
 Void_t **iCALLOc(n_elements, elem_size, chunks)
-size_t n_elements;
-size_t elem_size;
-Void_t *chunks[];
+     size_t n_elements;
+     size_t elem_size;
+     Void_t *chunks[];
 #endif
 {
    size_t sz = elem_size;       /* serves as 1-element array */
@@ -4557,9 +4557,9 @@ Void_t *chunks[];
 Void_t **iCOMALLOc(size_t n_elements, size_t sizes[], Void_t * chunks[])
 #else
 Void_t **iCOMALLOc(n_elements, sizes, chunks)
-size_t n_elements;
-size_t sizes[];
-Void_t *chunks[];
+     size_t n_elements;
+     size_t sizes[];
+     Void_t *chunks[];
 #endif
 {
    return iALLOc(n_elements, sizes, 0, chunks);
@@ -4579,10 +4579,10 @@ Void_t *chunks[];
 static Void_t **iALLOc(size_t n_elements, size_t * sizes, int opts, Void_t * chunks[])
 #else
 static Void_t **iALLOc(n_elements, sizes, opts, chunks)
-size_t n_elements;
-size_t *sizes;
-int opts;
-Void_t *chunks[];
+     size_t n_elements;
+     size_t *sizes;
+     int opts;
+     Void_t *chunks[];
 #endif
 {
    mstate av = get_malloc_state();
@@ -4714,7 +4714,7 @@ Void_t *chunks[];
 Void_t *vALLOc(size_t bytes)
 #else
 Void_t *vALLOc(bytes)
-size_t bytes;
+     size_t bytes;
 #endif
 {
    /* Ensure initialization */
@@ -4733,7 +4733,7 @@ size_t bytes;
 Void_t *pVALLOc(size_t bytes)
 #else
 Void_t *pVALLOc(bytes)
-size_t bytes;
+     size_t bytes;
 #endif
 {
    mstate av = get_malloc_state();
@@ -4754,7 +4754,7 @@ size_t bytes;
 int mTRIm(size_t pad)
 #else
 int mTRIm(pad)
-size_t pad;
+     size_t pad;
 #endif
 {
    mstate av = get_malloc_state();
@@ -4777,7 +4777,7 @@ size_t pad;
 size_t mUSABLe(Void_t * mem)
 #else
 size_t mUSABLe(mem)
-Void_t *mem;
+     Void_t *mem;
 #endif
 {
    mchunkptr p;
@@ -4902,8 +4902,8 @@ void mSTATs()
 int mALLOPt(int param_number, int value)
 #else
 int mALLOPt(param_number, value)
-int param_number;
-int value;
+     int param_number;
+     int value;
 #endif
 {
    mstate av = get_malloc_state();
@@ -5111,7 +5111,7 @@ int value;
 /* Wait for spin lock */
 static int slwait(int *sl)
 {
-   while(InterlockedCompareExchange((void **) sl, (void *) 1, (void *) 0) != 0)
+   while(InterlockedCompareExchange((void **)sl, (void *)1, (void *)0) != 0)
       Sleep(0);
    return 0;
 }
@@ -5175,9 +5175,9 @@ static int region_list_append(region_list_entry ** last, void *base_reserved, lo
 
    if(!next)
       return FALSE;
-   next->top_allocated = (char *) base_reserved;
-   next->top_committed = (char *) base_reserved;
-   next->top_reserved = (char *) base_reserved + reserve_size;
+   next->top_allocated = (char *)base_reserved;
+   next->top_committed = (char *)base_reserved;
+   next->top_reserved = (char *)base_reserved + reserve_size;
    next->reserve_size = reserve_size;
    next->previous = *last;
    *last = next;
@@ -5209,7 +5209,7 @@ static void *sbrk(long size)
    static long g_pagesize, g_my_pagesize;
    static long g_regionsize, g_my_regionsize;
    static region_list_entry *g_last;
-   void *result = (void *) MORECORE_FAILURE;
+   void *result = (void *)MORECORE_FAILURE;
 
 #ifdef TRACE
    printf("sbrk %d\n", size);
@@ -5236,13 +5236,13 @@ static void *sbrk(long size)
    }
    /* Assert invariants */
    assert(g_last);
-   assert((char *) g_last->top_reserved - g_last->reserve_size <= (char *) g_last->top_allocated &&
+   assert((char *)g_last->top_reserved - g_last->reserve_size <= (char *)g_last->top_allocated &&
           g_last->top_allocated <= g_last->top_committed);
-   assert((char *) g_last->top_reserved - g_last->reserve_size <= (char *) g_last->top_committed &&
+   assert((char *)g_last->top_reserved - g_last->reserve_size <= (char *)g_last->top_committed &&
           g_last->top_committed <= g_last->top_reserved &&
-          (unsigned) g_last->top_committed % g_pagesize == 0);
-   assert((unsigned) g_last->top_reserved % g_regionsize == 0);
-   assert((unsigned) g_last->reserve_size % g_regionsize == 0);
+          (unsigned)g_last->top_committed % g_pagesize == 0);
+   assert((unsigned)g_last->top_reserved % g_regionsize == 0);
+   assert((unsigned)g_last->reserve_size % g_regionsize == 0);
    /* Allocation requested? */
    if(size >= 0)
    {
@@ -5251,7 +5251,7 @@ static void *sbrk(long size)
 
       /* Compute the size to commit */
       long to_commit =
-         (char *) g_last->top_allocated + allocate_size - (char *) g_last->top_committed;
+         (char *)g_last->top_allocated + allocate_size - (char *)g_last->top_committed;
       /* Do we reach the commit limit? */
       if(to_commit > 0)
       {
@@ -5260,17 +5260,17 @@ static void *sbrk(long size)
 
          /* Compute the size to reserve */
          long to_reserve =
-            (char *) g_last->top_committed + commit_size - (char *) g_last->top_reserved;
+            (char *)g_last->top_committed + commit_size - (char *)g_last->top_reserved;
          /* Do we reach the reserve limit? */
          if(to_reserve > 0)
          {
             /* Compute the remaining size to commit in the current region */
             long remaining_commit_size =
-               (char *) g_last->top_reserved - (char *) g_last->top_committed;
+               (char *)g_last->top_reserved - (char *)g_last->top_committed;
             if(remaining_commit_size > 0)
             {
                /* Assert preconditions */
-               assert((unsigned) g_last->top_committed % g_pagesize == 0);
+               assert((unsigned)g_last->top_committed % g_pagesize == 0);
                assert(0 < remaining_commit_size && remaining_commit_size % g_pagesize == 0);
                {
                   /* Commit this */
@@ -5281,12 +5281,12 @@ static void *sbrk(long size)
                   if(base_committed != g_last->top_committed)
                      goto sbrk_exit;
                   /* Assert postconditions */
-                  assert((unsigned) base_committed % g_pagesize == 0);
+                  assert((unsigned)base_committed % g_pagesize == 0);
 #ifdef TRACE
                   printf("Commit %p %d\n", base_committed, remaining_commit_size);
 #endif
                   /* Adjust the regions commit top */
-                  g_last->top_committed = (char *) base_committed + remaining_commit_size;
+                  g_last->top_committed = (char *)base_committed + remaining_commit_size;
                }
             }
             {
@@ -5306,12 +5306,12 @@ static void *sbrk(long size)
                   /* Start with the current region's top */
                   memory_info.BaseAddress = g_last->top_reserved;
                   /* Assert preconditions */
-                  assert((unsigned) memory_info.BaseAddress % g_pagesize == 0);
+                  assert((unsigned)memory_info.BaseAddress % g_pagesize == 0);
                   assert(0 < reserve_size && reserve_size % g_regionsize == 0);
                   while(VirtualQuery(memory_info.BaseAddress, &memory_info, sizeof(memory_info)))
                   {
                      /* Assert postconditions */
-                     assert((unsigned) memory_info.BaseAddress % g_pagesize == 0);
+                     assert((unsigned)memory_info.BaseAddress % g_pagesize == 0);
 #ifdef TRACE
                      printf("Query %p %d %s\n", memory_info.BaseAddress, memory_info.RegionSize,
                             memory_info.State == MEM_FREE ? "FREE" : (memory_info.State ==
@@ -5322,8 +5322,8 @@ static void *sbrk(long size)
 #endif
                      /* Region is free, well aligned and big enough: we are done */
                      if(memory_info.State == MEM_FREE &&
-                        (unsigned) memory_info.BaseAddress % g_regionsize == 0 &&
-                        memory_info.RegionSize >= (unsigned) reserve_size)
+                        (unsigned)memory_info.BaseAddress % g_regionsize == 0 &&
+                        memory_info.RegionSize >= (unsigned)reserve_size)
                      {
                         found = TRUE;
                         break;
@@ -5333,16 +5333,16 @@ static void *sbrk(long size)
                      /* Recompute size to reserve */
                      reserve_size = CEIL(allocate_size, g_my_regionsize);
                      memory_info.BaseAddress =
-                        (char *) memory_info.BaseAddress + memory_info.RegionSize;
+                        (char *)memory_info.BaseAddress + memory_info.RegionSize;
                      /* Assert preconditions */
-                     assert((unsigned) memory_info.BaseAddress % g_pagesize == 0);
+                     assert((unsigned)memory_info.BaseAddress % g_pagesize == 0);
                      assert(0 < reserve_size && reserve_size % g_regionsize == 0);
                   }
                   /* Search failed? */
                   if(!found)
                      goto sbrk_exit;
                   /* Assert preconditions */
-                  assert((unsigned) memory_info.BaseAddress % g_regionsize == 0);
+                  assert((unsigned)memory_info.BaseAddress % g_regionsize == 0);
                   assert(0 < reserve_size && reserve_size % g_regionsize == 0);
                   /* Try to reserve this */
                   base_reserved =
@@ -5363,14 +5363,14 @@ static void *sbrk(long size)
                if(memory_info.BaseAddress && base_reserved != memory_info.BaseAddress)
                   goto sbrk_exit;
                /* Assert postconditions */
-               assert((unsigned) base_reserved % g_regionsize == 0);
+               assert((unsigned)base_reserved % g_regionsize == 0);
 #ifdef TRACE
                printf("Reserve %p %d\n", base_reserved, reserve_size);
 #endif
                /* Did we get contiguous memory? */
                if(contiguous)
                {
-                  long start_size = (char *) g_last->top_committed - (char *) g_last->top_allocated;
+                  long start_size = (char *)g_last->top_committed - (char *)g_last->top_allocated;
 
                   /* Adjust allocation size */
                   allocate_size -= start_size;
@@ -5378,8 +5378,7 @@ static void *sbrk(long size)
                   g_last->top_allocated = g_last->top_committed;
                   /* Recompute the size to commit */
                   to_commit =
-                     (char *) g_last->top_allocated + allocate_size -
-                     (char *) g_last->top_committed;
+                     (char *)g_last->top_allocated + allocate_size - (char *)g_last->top_committed;
                   /* Round size to commit */
                   commit_size = CEIL(to_commit, g_my_pagesize);
                }
@@ -5391,15 +5390,14 @@ static void *sbrk(long size)
                {
                   /* Recompute the size to commit */
                   to_commit =
-                     (char *) g_last->top_allocated + allocate_size -
-                     (char *) g_last->top_committed;
+                     (char *)g_last->top_allocated + allocate_size - (char *)g_last->top_committed;
                   /* Round size to commit */
                   commit_size = CEIL(to_commit, g_my_pagesize);
                }
             }
          }
          /* Assert preconditions */
-         assert((unsigned) g_last->top_committed % g_pagesize == 0);
+         assert((unsigned)g_last->top_committed % g_pagesize == 0);
          assert(0 < commit_size && commit_size % g_pagesize == 0);
          {
             /* Commit this */
@@ -5410,17 +5408,17 @@ static void *sbrk(long size)
             if(base_committed != g_last->top_committed)
                goto sbrk_exit;
             /* Assert postconditions */
-            assert((unsigned) base_committed % g_pagesize == 0);
+            assert((unsigned)base_committed % g_pagesize == 0);
 #ifdef TRACE
             printf("Commit %p %d\n", base_committed, commit_size);
 #endif
             /* Adjust the regions commit top */
-            g_last->top_committed = (char *) base_committed + commit_size;
+            g_last->top_committed = (char *)base_committed + commit_size;
          }
       }
       /* Adjust the regions allocation top */
-      g_last->top_allocated = (char *) g_last->top_allocated + allocate_size;
-      result = (char *) g_last->top_allocated - size;
+      g_last->top_allocated = (char *)g_last->top_allocated + allocate_size;
+      result = (char *)g_last->top_allocated - size;
       /* Deallocation requested? */
    }
    else if(size < 0)
@@ -5428,17 +5426,17 @@ static void *sbrk(long size)
       long deallocate_size = -size;
 
       /* As long as we have a region to release */
-      while((char *) g_last->top_allocated - deallocate_size <
-            (char *) g_last->top_reserved - g_last->reserve_size)
+      while((char *)g_last->top_allocated - deallocate_size <
+            (char *)g_last->top_reserved - g_last->reserve_size)
       {
          /* Get the size to release */
          long release_size = g_last->reserve_size;
 
          /* Get the base address */
-         void *base_reserved = (char *) g_last->top_reserved - release_size;
+         void *base_reserved = (char *)g_last->top_reserved - release_size;
 
          /* Assert preconditions */
-         assert((unsigned) base_reserved % g_regionsize == 0);
+         assert((unsigned)base_reserved % g_regionsize == 0);
          assert(0 < release_size && release_size % g_regionsize == 0);
          {
             /* Release this */
@@ -5453,7 +5451,7 @@ static void *sbrk(long size)
 #endif
          }
          /* Adjust deallocation size */
-         deallocate_size -= (char *) g_last->top_allocated - (char *) base_reserved;
+         deallocate_size -= (char *)g_last->top_allocated - (char *)base_reserved;
          /* Remove the old region from the list */
          if(!region_list_remove(&g_last))
             goto sbrk_exit;
@@ -5461,21 +5459,21 @@ static void *sbrk(long size)
       {
          /* Compute the size to decommit */
          long to_decommit =
-            (char *) g_last->top_committed - ((char *) g_last->top_allocated - deallocate_size);
+            (char *)g_last->top_committed - ((char *)g_last->top_allocated - deallocate_size);
          if(to_decommit >= g_my_pagesize)
          {
             /* Compute the size to decommit */
             long decommit_size = FLOOR(to_decommit, g_my_pagesize);
 
             /*  Compute the base address */
-            void *base_committed = (char *) g_last->top_committed - decommit_size;
+            void *base_committed = (char *)g_last->top_committed - decommit_size;
 
             /* Assert preconditions */
-            assert((unsigned) base_committed % g_pagesize == 0);
+            assert((unsigned)base_committed % g_pagesize == 0);
             assert(0 < decommit_size && decommit_size % g_pagesize == 0);
             {
                /* Decommit this */
-               int rc = VirtualFree((char *) base_committed, decommit_size,
+               int rc = VirtualFree((char *)base_committed, decommit_size,
                                     MEM_DECOMMIT);
 
                /* Check returned code for consistency */
@@ -5486,32 +5484,32 @@ static void *sbrk(long size)
 #endif
             }
             /* Adjust deallocation size and regions commit and allocate top */
-            deallocate_size -= (char *) g_last->top_allocated - (char *) base_committed;
+            deallocate_size -= (char *)g_last->top_allocated - (char *)base_committed;
             g_last->top_committed = base_committed;
             g_last->top_allocated = base_committed;
          }
       }
       /* Adjust regions allocate top */
-      g_last->top_allocated = (char *) g_last->top_allocated - deallocate_size;
+      g_last->top_allocated = (char *)g_last->top_allocated - deallocate_size;
       /* Check for underflow */
-      if((char *) g_last->top_reserved - g_last->reserve_size > (char *) g_last->top_allocated ||
+      if((char *)g_last->top_reserved - g_last->reserve_size > (char *)g_last->top_allocated ||
          g_last->top_allocated > g_last->top_committed)
       {
          /* Adjust regions allocate top */
-         g_last->top_allocated = (char *) g_last->top_reserved - g_last->reserve_size;
+         g_last->top_allocated = (char *)g_last->top_reserved - g_last->reserve_size;
          goto sbrk_exit;
       }
       result = g_last->top_allocated;
    }
    /* Assert invariants */
    assert(g_last);
-   assert((char *) g_last->top_reserved - g_last->reserve_size <= (char *) g_last->top_allocated &&
+   assert((char *)g_last->top_reserved - g_last->reserve_size <= (char *)g_last->top_allocated &&
           g_last->top_allocated <= g_last->top_committed);
-   assert((char *) g_last->top_reserved - g_last->reserve_size <= (char *) g_last->top_committed &&
+   assert((char *)g_last->top_reserved - g_last->reserve_size <= (char *)g_last->top_committed &&
           g_last->top_committed <= g_last->top_reserved &&
-          (unsigned) g_last->top_committed % g_pagesize == 0);
-   assert((unsigned) g_last->top_reserved % g_regionsize == 0);
-   assert((unsigned) g_last->reserve_size % g_regionsize == 0);
+          (unsigned)g_last->top_committed % g_pagesize == 0);
+   assert((unsigned)g_last->top_reserved % g_regionsize == 0);
+   assert((unsigned)g_last->reserve_size % g_regionsize == 0);
 
  sbrk_exit:
 #if defined (USE_MALLOC_LOCK) && defined (NEEDED)
@@ -5540,17 +5538,17 @@ static void *mmap(void *ptr, long size, long prot, long type, long handle, long 
    if(!g_regionsize)
       g_regionsize = getregionsize();
    /* Assert preconditions */
-   assert((unsigned) ptr % g_regionsize == 0);
+   assert((unsigned)ptr % g_regionsize == 0);
    assert(size % g_pagesize == 0);
    /* Allocate this */
    ptr = VirtualAlloc(ptr, size, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
    if(!ptr)
    {
-      ptr = (void *) MORECORE_FAILURE;
+      ptr = (void *)MORECORE_FAILURE;
       goto mmap_exit;
    }
    /* Assert postconditions */
-   assert((unsigned) ptr % g_regionsize == 0);
+   assert((unsigned)ptr % g_regionsize == 0);
 #ifdef TRACE
    printf("Commit %p %d\n", ptr, size);
 #endif
@@ -5582,7 +5580,7 @@ static long munmap(void *ptr, long size)
    if(!g_regionsize)
       g_regionsize = getregionsize();
    /* Assert preconditions */
-   assert((unsigned) ptr % g_regionsize == 0);
+   assert((unsigned)ptr % g_regionsize == 0);
    assert(size % g_pagesize == 0);
    /* Free this */
    if(!VirtualFree(ptr, 0, MEM_RELEASE))
@@ -5619,7 +5617,7 @@ static void vminfo(CHUNK_SIZE_T * free, CHUNK_SIZE_T * reserved, CHUNK_SIZE_T * 
          *committed += memory_info.RegionSize;
          break;
       }
-      memory_info.BaseAddress = (char *) memory_info.BaseAddress + memory_info.RegionSize;
+      memory_info.BaseAddress = (char *)memory_info.BaseAddress + memory_info.RegionSize;
    }
 }
 

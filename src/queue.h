@@ -23,12 +23,12 @@
 
 typedef struct _Queue *Queue;
 
-ErrorCode queueCreate(Queue * q, uint32 size);
+ErrorCode queueCreate(Queue *q, uint32 size);
 ErrorCode queueAdd(Queue q, Pointer item);
-ErrorCode queueGet(Queue q, Pointer * item);
-ErrorCode queuePeek(Queue q, Pointer * item);
-ErrorCode queueGetSize(Queue q, uint32 * size);
-ErrorCode queueGetRemaining(Queue q, uint32 * rem);
-ErrorCode queueDestroy(Queue * q);
+ErrorCode queueGet(Queue q, Pointer *item);
+ErrorCode queuePeek(Queue q, Pointer *item);
+ErrorCode queueGetSize(Queue q, uint32 *size);
+ErrorCode queueGetRemaining(Queue q, uint32 *rem);
+ErrorCode queueDestroy(Queue *q);
 
 /** @} */

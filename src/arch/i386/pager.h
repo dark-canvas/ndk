@@ -60,7 +60,7 @@ typedef void *PhysicalAddress;
 typedef void *LinearAddress;
 
 ErrorCode pagerInit(void);
-ErrorCode pagerGetPageSize(uint32 * page);
+ErrorCode pagerGetPageSize(uint32 *page);
 ErrorCode pagerGetNewPhysical(PhysicalAddress * addr);
 ErrorCode pagerGetNewLinear(LinearAddress * addr);
 ErrorCode pagerMapPhysicalToLinear(PhysicalAddress phys, LinearAddress lin);
