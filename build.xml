@@ -390,28 +390,8 @@
       <delete dir="${path.built}/bin"/>
    </target>
 
-   <!--
-   <target name="src-zip" depends="compile" description="Creates source distribution">
-      <copy file="LICENSE" todir="${path.src.java}"/>
-      <delete>
-            <fileset dir="${path.dist.lib}" includes="*-src.zip"/>
-      </delete>
-      <zip basedir="." destfile="${path.dist.lib}/${component.name}-${component.version}-src.zip" whenempty="fail">
-            <include name="**/*.*"/>
-            <include name="*"/>
-            <include name="**/*"/>
-            <exclude name="${path.dist}/**/*.*"/>
-            <exclude name="*.*~"/>
-            <exclude name=".nbattrs"/>
-            <exclude name="*.old"/>
-      </zip>
-   </target>
-
-   <target name="dist" depends="src-zip"/>
-   -->
-
    <!-- ensure kernel is build properly first! -->
-   <target name="distrib" depends="init">
+   <target name="distrib" depends="init, docs">
       <taskdef name="package" classname="org.neuraldk.ant.Package"/>
 
       <!-- create a package ant task!  tar's and gzips (-9) the entire distribution directory -->
