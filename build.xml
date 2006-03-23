@@ -357,7 +357,16 @@
       <property name="path.tools" value="tools"/>
       <property name="compile.debug" value="true"/>
       <property name="compile.optimize" value="true"/>
-      <property name="distrib.name" value="ndk-${distrib.version.major}.${distrib.version.minor}.${distrib.version.patch}"/>
+
+      <!-- if a patch level is given, use it, otherwise, do not include it in distrib name -->
+      <condition property="distrib.name" value="ndk-${distrib.version.major}.${distrib.version.minor}p${distrib.version.patch}">
+         <not>
+            <equals arg1="${distrib.version.patch}" arg2="0"/>
+         </not>
+      </condition>
+      <condition property="distrib.name" value="ndk-${distrib.version.major}.${distrib.version.minor}">
+         <equals arg1="${distrib.version.patch}" arg2="0"/>
+      </condition>
    </target>
 
 
