@@ -428,7 +428,6 @@
       </copy>
 
       <package dir="${path.built}/distrib" includes="${distrib.name}"/>
-      <move file="${distrib.name}.tar.gz" todir="${path.built}/distrib"/>
    </target>
 
 </project>
