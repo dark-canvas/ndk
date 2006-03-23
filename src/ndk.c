@@ -201,34 +201,34 @@ void ndkStart(unsigned long magic, unsigned long addr)
       }
    }
 
-   /*
-      printf("splash screen is %x\n", splashScreen);
-      printf("orig splash screen is -> %x\n", temp);
+   //*
+   printf("splash screen is %x\n", splashScreen);
+   printf("orig splash screen is -> %x\n", temp);
 
-      taskCreate(&splashTask,
-      NULL,
-      "splashscreen",
-      splashScreen,
-      (void*)splashQueue, //0x11223344,
-      TaskTypeOS,
-      4096, // stack size
-      128); // priority
+   taskCreate(&splashTask,
+              NULL,
+              "splashscreen",
+              splashScreen,
+              (void*)splashQueue, //0x11223344,
+              TaskTypeOS,
+              4096, // stack size
+              128); // priority
 
-      // fake initialization
-      for(i = 0; i <= 100; i+=10)
-      {
+   // fake initialization
+   for(i = 0; i <= 100; i+=10)
+   {
       timerDelay(1000);
       //printf("Sending message to queue of %d\n", i);
       messageQueueSend(splashQueue, (Pointer)i);
-      }
+   }
 
-      if(testsInit() == ErrorNotAvailable)
-      {
+   if(testsInit() == ErrorNotAvailable)
+   {
       printf("Testing N/A\n");
-      }
-      else printf("Testing available\n");
-      testsStart();
-    */
+   }
+   else printf("Testing available\n");
+   testsStart();
+   //*/
 
    //printf("DriverManager tree is:\n");
    //driverManagerShowTree();
