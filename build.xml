@@ -193,7 +193,7 @@
                  having to be recompiled each time (javac isn't smart enough to tell which file creates which 
                  class, and therefore recompiles them all
       -->
-      <javac srcdir="tools/ddfc/" destdir="${path.built}/tools/ddfc" includes="*.java" deprecation="on"/>
+      <javac srcdir="tools/ddfc/src" destdir="${path.built}/tools/ddfc" includes="org/neuraldk/ddfc/*.java" deprecation="on"/>
       <jar  basedir="${path.built}/tools/ddfc" destfile="${path.built}/tools/ddfc/ddfc.jar" 
             includes="org/neuraldk/ddfc/*.class" manifest="${path.tools}/ddfc/manifest.mf"/>
    </target>
