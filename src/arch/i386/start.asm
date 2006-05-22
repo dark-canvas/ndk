@@ -32,8 +32,13 @@ extern bssEnd
 extern ndkStart
 extern mb_main
 
-global  start
 global _start
+global start
+global gdtBase
+global idtBase
+global realModeIdtBase
+global pageDirectoryBase
+global pageTableBase
 global systemStack
 
 entry:
@@ -55,38 +60,14 @@ mBootHeader:
 
  start:
 _start:
-    ; can't include this here... corrupts eax, ebx from multiboot
-;    mov edi, 0xB8000
-;    mov esi, string
-;    mov ah, 0x0F
-;  .displaying:
-;    lodsb
-;    stosw
-;    or al, al
-;    jnz .displaying
-
     ; make sure we're going in the right direction!
     cld
 
     ; copy the current real mode idt + bios info
-    ; to a safe page (it's about to be overwritten)
+    ; do we still need to do this?
     xor esi, esi
-    mov edi, 0x00001000
+    mov edi, realModeIdtBase
     mov ecx, 0x1000
-    rep movsb
-
-    ; clear the idt + gdt @ 0x0
-    push eax
-    xor eax, eax
-    xor esi, esi
-    mov ecx, 0x800 + 0x800
-    rep stosb
-    pop eax
-
-    ; setup a bare bones GDT
-    mov esi, my_gdt
-    mov edi, 0x0800
-    mov ecx, 8 * 7
     rep movsb
 
     lgdt    [pGDT]                  ; load the GDT
@@ -130,19 +111,20 @@ _start:
     ;call mb_main
     jmp short $
 
-section .data
-string          db "ndk is alive!", 0
+; note that the idt and gdt below are still in the .text section, not the .data section
+; bad things happened at bootup when this was in the .data section, but I'm lazy and didn't
+; bother to investigate.  It's fine in .text, and aesthetically pleasing (to myself) to have
+; these structures at the beginning of the kernel, anyway
 
-pIDT            dw 800h         ; limit of 256 IDT slots
-                dd 00000000h    ; starting at 0
+; page align from here down, this will become our idt and gdt
+align 4096
 
-pGDT            dw 800h         ; 256 GDT slots
-                dd 00000800h    ; starting at 800h (after IDT)
+idtBase:
+        ; zero fill the idt
+        times 800h db 0
 
-pLDT            dw 0            ; no LDT at this time, but must still load
-                dd 0            ; with someone (else multitasking might fail)
-
-my_gdt:
+; begin the gdt
+gdtBase:
         ; Null descriptor
         ;   base : 0x00000000
         ;   limit: 0x00000000 ( 0.0 MB)
@@ -199,6 +181,32 @@ my_gdt:
         ;   32 bit, present, system, expand-up, writeable
         dd 0x0000ffff
         dd 0x00cff200
+
+        ; and pad it to the end of the section with 0's
+        times 800h-($-gdtBase) db 0
+
+; due to the above IDT and GDT spanning one page (and being page aligned), this
+; next section is also page aligned (will contain page directory, and first page table
+pageDirectoryBase:
+        times 0x1000 db 0
+
+pageTableBase:
+        times 0x1000 db 0
+
+; realModeIdtBase is also page aligned
+realModeIdtBase:
+        times 0x1000 db 0
+
+section .data
+
+pIDT            dw 800h         ; limit of 256 IDT slots
+                dd idtBase      ; contained below
+
+pGDT            dw 800h         ; 256 GDT slots
+                dd gdtBase      ; contained below (after IDT)
+
+pLDT            dw 0            ; no LDT at this time, but must still load
+                dd 0            ; with something (else multitasking might fail)
 
 section .bss
     align 4, db 0

@@ -34,6 +34,13 @@ void pagerCreateTable(unsigned long tableNum);
 long pagerMapPage(unsigned long physAddr);   // TODO: remove, merge into new API
 void *pagerLinToPhys(void *linearAddr);   // TODO: remove, merge into new API
 
+/* these two are defined in start.asm... perhaps not the most perfect spot
+ * to put them logically, but it makes sense for them to be here for
+ * space conservation purposes (4kb alignment, etc)
+ */
+extern uint32 pageDirectoryBase;
+extern uint32 pageTableBase;
+
 ErrorCode pagerInit(void)
 {
    PageTable *pTable;
@@ -44,10 +51,10 @@ ErrorCode pagerInit(void)
    PhysicalAddress dummyPage;
 
    // find 4kb aligned address for page directory
-   sysPageDir = (PageDirectory *) 0x00090000;
+   sysPageDir = (PageDirectory *)&pageDirectoryBase;
 
    // find 4kb aligned address for 1 page table
-   pTable = (PageTable *) 0x00091000;
+   pTable = (PageTable *)&pageTableBase;
 
    // assign 1st page directory entry to page table
    sysPageDir->pageTable[0] = (long)pTable | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;

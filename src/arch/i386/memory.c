@@ -20,6 +20,7 @@
  */
 
 #include "memory.h"
+#include <generated/properties.h>
 
 extern long bssEnd;
 
@@ -27,7 +28,7 @@ ErrorCode memoryGetKernelBase(Pointer *base)
 {
    // kernel is loaded at 1MB (NOTE: a change in the multiboot header will
    // corrupt this... might want to use textStart?
-   *base = (Pointer)(1024 * 1024);
+   *base = (Pointer)(BuildProp_kernel_base_linear);
    return ErrorNoError;
 }
 
@@ -41,7 +42,7 @@ ErrorCode memoryGetKernelSize(uint32 *size)
    pagerGetPageSize(&pageSize);
    kernelEnd = ((long)&bssEnd + pageSize - ((long)&bssEnd & (pageSize - 1)));
 
-   *size = (kernelEnd - 1024 * 1024);
+   *size = (kernelEnd - BuildProp_kernel_base_linear);
    return ErrorNoError;
 }
 

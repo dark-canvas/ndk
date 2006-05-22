@@ -19,6 +19,7 @@ ErrorCode architectureInit(unsigned long magic, unsigned long addr)
 {
    consoleInit();
    multibootInit(magic, addr);
+   gdtInit();
    pagerInit();
    idtInit();
    /* setup the PIC */

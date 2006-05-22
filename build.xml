@@ -285,13 +285,18 @@
          -->
 
          <!-- include directories ... -->
-         <dirset dir="${path.src}/">
+         <dirset dir="${path.src}">
             <include name="."/>
-            <include name="rZero"/>
+            <include name="/rZero"/>
             <include name="klibc"/>
             <include name="tests"/>
             <!--<include name="klibc/arch/${platform.architecture}/"/>-->
             <include name="arch/${platform.architecture}/"/>
+         </dirset>
+
+         <!-- also allow includes from the build directory (ie, access to built/generated) -->
+         <dirset dir="${path.built}">
+            <include name="."/>
          </dirset>
       </cc>
    </target>
@@ -347,10 +352,13 @@
    </target>
 
    <target name="props.init">
+      <taskdef name="propify" classname="org.neuraldk.ant.Propify"/>
+
       <property file="props/build.properties"/>
       <property name="path.built" value="built"/>
       <property name="path.bin" value="built/bin"/>
       <property name="path.dist" value="built/distrib"/>
+      <property name="path.generated" value="built/generated"/>
       <property name="path.docs" value="docs"/>
       <property name="path.src" value="src"/>
       <property name="path.props" value="props"/>
@@ -367,6 +375,8 @@
       <condition property="distrib.name" value="ndk-${distrib.version.major}.${distrib.version.minor}">
          <equals arg1="${distrib.version.patch}" arg2="0"/>
       </condition>
+
+      <propify/>
    </target>
 
 
@@ -391,7 +401,7 @@
       <mkdir dir="${path.built}/bin"/>
       <mkdir dir="${path.built}/distrib"/>
       <mkdir dir="${path.built}/distrib/${distrib.name}"/>
-
+      <mkdir dir="${path.built}/generated"/>
    </target>
 
    <target name="compile.clean" depends="init" description="Wipeout all generated files">

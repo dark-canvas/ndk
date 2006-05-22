@@ -15,8 +15,11 @@
 #include <pmode.h>
 #include <task.h>
 
-/* IDT @ 0x0, 256 entries, 8 bytes long */
-Array IDT = { 0x0, 256, 8 };
+/* defined in start.asm */
+extern uint32 idtBase;
+
+/* IDT @ idtBase, 256 entries, 8 bytes long */
+Array IDT = { 0, 256, 8 };
 
 char *exceptionNames[19] = {
    "Divide by Zero",
@@ -42,6 +45,9 @@ char *exceptionNames[19] = {
 
 void idtInit(void)
 {
+   printf("idt base address is %x\n", &idtBase);
+   IDT.baseAddress = &idtBase;
+   
    /* All the below wrappers are created in isr.asm
     *
     * They simply push all registers to the stack, and
