@@ -51,15 +51,18 @@ public class Package extends Task
       exec.setFailonerror( true );
       exec.setExecutable( tar );
       exec.setVMLauncher( false );
+      exec.setDir( new File(directory) );
 
       arg = exec.createArg();
       arg.setValue("-c");
 
+      /*
       arg = exec.createArg();
       arg.setValue("-C");
 
       arg = exec.createArg();
       arg.setValue(directory);
+      */
 
       arg = exec.createArg();
       arg.setValue("-f");
@@ -94,6 +97,7 @@ public class Package extends Task
       exec.setFailonerror( true );
       exec.setExecutable( gzip );
       exec.setVMLauncher( false );
+      exec.setDir( new File(directory) );
 
       arg = exec.createArg();
       arg.setValue("-9");
@@ -101,6 +105,7 @@ public class Package extends Task
       arg = exec.createArg();
       arg.setValue(includes + ".tar");
 
+      System.out.println(exec.getCommandLine());
       exec.execute();
    }
 }
