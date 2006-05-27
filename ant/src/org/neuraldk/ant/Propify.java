@@ -2,6 +2,8 @@ package org.neuraldk.ant;
 
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Task;
+import java.util.Vector;
+import java.util.Iterator;
 import java.io.*;
 
 public class Propify extends Task
@@ -11,15 +13,42 @@ public class Propify extends Task
    {
       String destDir = getProject().getProperty("path.generated");
       String propDir = getProject().getProperty("path.props");
-      StringBuffer buffer = new StringBuffer();
+      StringBuffer headerBuffer = new StringBuffer();
+      Vector properties = new Vector();
+      boolean useArrays = "arrays".equals(getProject().getProperty("propdb.method"));
 
-      generatePropHeader(propDir + "/" + propFilename, buffer);
-      generatePropHeader(propDir + "/" + getProject().getProperty("platform.architecture") + "/" + propFilename, buffer);
+      readProps(propDir + "/" + propFilename, properties);
+      readProps(propDir + "/" + getProject().getProperty("platform.architecture") + "/" + propFilename, properties);
 
-      writePropHeader(destDir + "/properties.h", buffer);
+      if( useArrays )
+      {
+         headerBuffer.append("#include <types.h>\n\n");
+
+         headerBuffer.append("#define PROPERTY_MAX_NAME_LENGTH   (32)\n");
+         headerBuffer.append("#define PROPERTY_MAX_VALUE_LENGTH  (32)\n");
+
+         headerBuffer.append("typedef struct _PropertyRecord\n");
+         headerBuffer.append("{\n");
+         headerBuffer.append("   const Character propertyName[PROPERTY_MAX_NAME_LENGTH];\n");
+         headerBuffer.append("   const Character propertyValue[PROPERTY_MAX_VALUE_LENGTH];\n");
+         headerBuffer.append("} PropertyRecord;\n\n");
+
+         headerBuffer.append("extern PropertyRecord properties[];\n\n");
+      }
+
+      writePropHeader(destDir + "/properties.h", headerBuffer, properties);
+
+      if( useArrays )
+      {
+         StringBuffer dbBuffer = new StringBuffer();
+
+         dbBuffer.append("#include \"properties.h\"\n\n");
+
+         writePropDatabase(destDir + "/properties.c", dbBuffer, properties);
+      }
    }
 
-   protected void generatePropHeader(String propFile, StringBuffer buffer)
+   protected void readProps(String propFile, Vector props)
    {
       BufferedReader input = null;
       String line;
@@ -29,14 +58,7 @@ public class Propify extends Task
          input = new BufferedReader( new FileReader( new File( propFile ) ) );
          while (( line = input.readLine()) != null)
          {
-            // transform the line (rembering that replaceAll accepts a regex, where .
-            // represents any character, therefore \. must be used to change a period
-            line = line.replaceAll("\\.", "_");
-            line = line.replaceAll("=", " ");
-            line = "#define BuildProp_" + line;
-
-            buffer.append(line);
-            buffer.append(System.getProperty("line.separator"));
+            props.add( line );
          }
       }
       catch (Exception e)
@@ -59,7 +81,65 @@ public class Propify extends Task
       }
    }
 
-   void writePropHeader(String filename, StringBuffer buffer)
+   void writePropHeader(String filename, StringBuffer buffer, Vector props)
+   {
+      Iterator it;
+
+      it = props.iterator();
+      while(it.hasNext())
+      {
+         String line = (String)it.next();
+
+         // transform the line (rembering that replaceAll accepts a regex, where .
+         // represents any character, therefore \. must be used to change a period
+         String[] tokens = line.split("=");
+
+         if(tokens.length == 2)
+         {
+            String name  = tokens[0];
+            String value = tokens[1];
+            String quotedValue = "\"" + value + "\"";
+
+            name = name.replaceAll("\\.", "_");
+
+            buffer.append("#define Property_" + name + " " + value + "\n");
+            buffer.append("#define PropertyQuoted_" + name + " " + quotedValue + "\n");
+         }
+      }
+
+      writeFile( filename, buffer );
+   }
+
+   void writePropDatabase(String filename, StringBuffer buffer, Vector props)
+   {
+      Iterator it;
+
+      buffer.append("PropertyRecord properties[] = {\n");
+
+      it = props.iterator();
+      while(it.hasNext())
+      {
+         String line = (String)it.next();
+
+         String[] tokens = line.split("=");
+
+         if(tokens.length == 2)
+         {
+            String name  = tokens[0];
+            String value = tokens[1];
+
+            name = name.replaceAll("\\.", "_");
+            buffer.append("   { \"" + name + "\", \"" + value + "\" }, \n");
+         }
+      }
+
+
+      buffer.append("};\n\n");
+
+      writeFile( filename, buffer );
+   }
+
+   void writeFile(String filename, StringBuffer buffer)
    {
       Writer output = null;
       try

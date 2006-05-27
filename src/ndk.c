@@ -32,6 +32,7 @@
 #include <stddef.h>
 #include <object.h>
 #include <driver.h>
+#include <propDb.h>
 //#include <driverManager.h>
 
 #include <objectRDOFF2.h>

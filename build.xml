@@ -277,6 +277,7 @@
          <fileset dir="${path.src}/" includes="tests/**.c" excludes="tests/standalone.c" />
          <!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
          <fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.c"/>
+         <fileset dir="${path.built}/" includes="generated/**.c"/>
 
          <!-- compile the drivers (possibly separate this step?) -->
          <!--
@@ -388,6 +389,7 @@
       <mkdir dir="${path.built}/obj/tests"/>
       <mkdir dir="${path.built}/obj/arch"/>
       <mkdir dir="${path.built}/obj/arch/${platform.architecture}"/>
+      <mkdir dir="${path.built}/obj/generated"/>
       <!--
       <mkdir dir="${path.built}/obj/drivers"/>
       <mkdir dir="${path.built}/obj/drivers/arch"/>
