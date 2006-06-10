@@ -7,11 +7,11 @@
  */
 
 /**
- * @defgroup Types types.h: Basic data types
- * @ingroup core
- *
- * Basic typedefs and defines used through the kernel
- */
+* @defgroup Types types.h: Basic data types
+* @ingroup core
+*
+* Basic typedefs and defines used through the kernel
+*/
 /** @{ */
 
 #ifndef __ndk_types_h__
@@ -34,6 +34,8 @@ typedef signed int int64;
 #endif
 typedef char *String;
 typedef unsigned short *String16;
+typedef char Character;
+typedef short Character16;
 
 /** Pointer should allow one to reference all types of objects */
 typedef void *Pointer;

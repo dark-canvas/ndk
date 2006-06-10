@@ -15,7 +15,7 @@ public class Propify extends Task
       String propDir = getProject().getProperty("path.props");
       StringBuffer headerBuffer = new StringBuffer();
       Vector properties = new Vector();
-      boolean useArrays = "arrays".equals(getProject().getProperty("propdb.method"));
+      boolean useArrays = "1".equals(getProject().getProperty("propdb.useArrays"));
 
       readProps(propDir + "/" + propFilename, properties);
       readProps(propDir + "/" + getProject().getProperty("platform.architecture") + "/" + propFilename, properties);
@@ -46,6 +46,11 @@ public class Propify extends Task
 
          writePropDatabase(destDir + "/properties.c", dbBuffer, properties);
       }
+      else
+      {
+         File file = new File(destDir + "/properties.c");
+         file.delete();
+      }
    }
 
    protected void readProps(String propFile, Vector props)
@@ -58,7 +63,10 @@ public class Propify extends Task
          input = new BufferedReader( new FileReader( new File( propFile ) ) );
          while (( line = input.readLine()) != null)
          {
-            props.add( line );
+            if(line.indexOf("#") == -1)
+            {
+               props.add( line );
+            }
          }
       }
       catch (Exception e)
