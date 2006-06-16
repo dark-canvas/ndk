@@ -14,6 +14,7 @@ public class Propify extends Task
       String destDir = getProject().getProperty("path.generated");
       String propDir = getProject().getProperty("path.props");
       StringBuffer headerBuffer = new StringBuffer();
+      StringBuffer asmBuffer = new StringBuffer();
       Vector properties = new Vector();
       boolean useArrays = "1".equals(getProject().getProperty("propdb.useArrays"));
 
@@ -36,7 +37,8 @@ public class Propify extends Task
          headerBuffer.append("extern PropertyRecord properties[];\n\n");
       }
 
-      writePropHeader(destDir + "/properties.h", headerBuffer, properties);
+      writePropCHeader(destDir + "/properties.h", headerBuffer, properties);
+      writePropAsmHeader(destDir + "/properties.inc", asmBuffer, properties);
 
       if( useArrays )
       {
@@ -89,7 +91,7 @@ public class Propify extends Task
       }
    }
 
-   void writePropHeader(String filename, StringBuffer buffer, Vector props)
+   void writePropCHeader(String filename, StringBuffer buffer, Vector props)
    {
       Iterator it;
 
@@ -112,6 +114,35 @@ public class Propify extends Task
 
             buffer.append("#define Property_" + name + " " + value + "\n");
             buffer.append("#define PropertyQuoted_" + name + " " + quotedValue + "\n");
+         }
+      }
+
+      writeFile( filename, buffer );
+   }
+
+   void writePropAsmHeader(String filename, StringBuffer buffer, Vector props)
+   {
+      Iterator it;
+
+      it = props.iterator();
+      while(it.hasNext())
+      {
+         String line = (String)it.next();
+
+         // transform the line (rembering that replaceAll accepts a regex, where .
+         // represents any character, therefore \. must be used to change a period
+         String[] tokens = line.split("=");
+
+         if(tokens.length == 2)
+         {
+            String name  = tokens[0];
+            String value = tokens[1];
+            String quotedValue = "\"" + value + "\"";
+
+            name = name.replaceAll("\\.", "_");
+
+            buffer.append("%define Property_" + name + " " + value + "\n");
+            buffer.append("%define PropertyQuoted_" + name + " " + quotedValue + "\n");
          }
       }
 

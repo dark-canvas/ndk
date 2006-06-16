@@ -80,6 +80,7 @@
          <flag name="-TBinaryTree"/>
          <flag name="-TBinaryTreeIterator"/>
          <flag name="-TConsole"/>
+         <flag name="-TConsoleColourFormat"/>
          <flag name="-TDriver"/>
          <flag name="-TDriverItem"/>
          <flag name="-TDriverParam"/>
@@ -88,6 +89,7 @@
          <flag name="-TDriverContext"/>
          <flag name="-TExpandingQueue"/>
          <flag name="-THashTable"/>
+         <flag name="-TLinearAddress"/>
          <flag name="-TList"/>
          <flag name="-TMessageQueue"/>
          <flag name="-TMutex"/>
@@ -112,8 +114,11 @@
          <flag name="-Tint64"/>
          <flag name="-TString"/>
          <flag name="-TString16"/>
+         <flag name="-TPageDirectory"/>
+         <flag name="-TPageTable"/>
          <flag name="-TPointer"/>
          <flag name="-TPointerType"/>
+         <flag name="-TPhysicalAddress"/>
          <flag name="-TTimeout"/>
          <flag name="-TBoolean"/>
 
@@ -311,6 +316,19 @@
          <flag name="elf"/>
          <fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.asm"/>
          <fileset dir="${path.src}/" includes="**.asm" excludes="arch rZero"/>
+         <!-- include directories ... -->
+         <dirset dir="${path.src}">
+            <include name="."/>
+            <include name="/rZero"/>
+            <include name="klibc"/>
+            <include name="tests"/>
+            <!--<include name="klibc/arch/${platform.architecture}/"/>-->
+            <include name="arch/${platform.architecture}/"/>
+         </dirset>
+         <!-- also allow includes from the build directory (ie, access to built/generated) -->
+         <dirset dir="${path.built}">
+            <include name="."/>
+         </dirset>
       </asm>
    </target>
 

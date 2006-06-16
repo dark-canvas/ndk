@@ -11,8 +11,17 @@
 ; (c)2002 dcipher / neuraldk
 ;           www.neuraldk.org
 
+%include "generated/properties.inc"
+
 section .text
 bits 32
+
+; defined in the linker script
+extern textEnd
+extern dataEnd
+extern bssEnd
+extern ndkStart
+extern mb_main
 
 ; multi boot header defines
 MBOOT_PAGE_ALIGN   equ 1 << 0
@@ -23,14 +32,10 @@ MBOOT_MAGIC equ 0x1BADB002
 MBOOT_FLAGS equ MBOOT_PAGE_ALIGN | MBOOT_MEM_INFO | MBOOT_AOUT_KLUDGE
 CHECKSUM    equ -(MBOOT_MAGIC + MBOOT_FLAGS)
 
-STACK_SIZE  equ 0x1000
+; this is technically 0x1,0000,0000 - base_linear + base_phsyical
+UPPER_HALF_BASE equ (0xffffffff - Property_kernel_base_linear + 1 + Property_kernel_base_physical)
 
-; defined in the linker script
-extern textEnd
-extern dataEnd
-extern bssEnd
-extern ndkStart
-extern mb_main
+STACK_SIZE  equ 0x1000
 
 global _start
 global start
@@ -181,6 +186,15 @@ gdtBase:
         ;   32 bit, present, system, expand-up, writeable
         dd 0x0000ffff
         dd 0x00cff200
+
+
+        ; 0x38 descriptor - Upper-Half Kernel code segment (Tim Robinson trick)
+        ;   base : UPPER_HALF_BASE
+        ;   limit: 0xfffff (4 GB)
+        ;   DPL  : 0
+        ;   32 bit, present, system, non-conforming, readable
+        dd 0x0000ffff + ((UPPER_HALF_BASE & 0x0000ffff) << 16)
+        dd 0x00cf9A00 + ((UPPER_HALF_BASE & 0x00ff0000) >> 16) + (UPPER_HALF_BASE & 0xff000000)
 
         ; and pad it to the end of the section with 0's
         times 800h-($-gdtBase) db 0
