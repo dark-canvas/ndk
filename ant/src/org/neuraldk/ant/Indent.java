@@ -58,7 +58,7 @@ public class Indent extends Task
 			for (c = 0; c < files.length; c++)
 			{
 				String srcFileString = baseDir + "/" + files[c];
-				String dstFileString = project.getProperty("path.built") + "/indent/" + files[c];
+				String dstFileString = getProject().getProperty("path.built") + "/indent/" + files[c];
 
 				/* outputs *.ci files, for c indented source */
 
