@@ -30,12 +30,14 @@ void multibootInit(unsigned long magic, unsigned long addr)
    if(magic != MULTIBOOT_BOOTLOADER_MAGIC)
    {
       printf("Invalid magic number: 0x%x\n", (unsigned)magic);
+      while(1);   /** TODO: fix this... what to do?  Halt properly */
       return;
    }
 
    /* Set MBI to the address of the Multiboot information structure. */
    multibootInfo = (multiboot_info_t *) addr;
    printf("stuff2\n");
+
    return;
 }
 

@@ -5,14 +5,14 @@
    <description>
       This is an Ant build file for the ndk operating system
 
-      Copyright 2005 dcipher, http://www.neuraldk.org
+      Copyright 2006 dcipher, http://www.neuraldk.org
    </description>
 
    <!-- Basic ant methods -->
    <target name="all" depends="init, ant.tasks, compile, assemble, link">
    </target>
 
-   <target name="clean" depends="ant.tasks.clean, compile.clean">
+   <target name="clean" depends="ant.tasks.clean, ddfc.clean, compile.clean">
    </target>
 
    <target name="ant.tasks" description="create the ant tasks for this ant build.xml">
@@ -202,7 +202,10 @@
       <jar  basedir="${path.built}/tools/ddfc" destfile="${path.built}/tools/ddfc/ddfc.jar" 
             includes="org/neuraldk/ddfc/*.class" manifest="${path.tools}/ddfc/manifest.mf"/>
    </target>
-
+   
+   <target name="ddfc.clean">
+      <delete dir="${path.built}/tools/ddfc"/>
+   </target>
 
    <target name="compile.drivers" depends="init, assemble">
       <taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
@@ -267,9 +270,11 @@
       <taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
       <!-- <typedef name="includes" classname="org.apache.tools.ant.types.DirSet"/> -->
 
-      <cc compiler="gcc" output="${path.built}/obj">
+      <cc compiler="i386-elf-gcc" output="${path.built}/obj">
          <!-- <flag name="-O2"/> -->
          <!-- <flag name="-WALL"/> -->
+         <flag name="-m32"/>
+         <flag name="-oformat=elf32-i386"/>
          <flag name="-ffreestanding"/>
          <flag name="-fno-builtin"/>
          <flag name="-nostdlib"/>
@@ -314,6 +319,7 @@
       <asm assembler="nasm" output="${path.built}/obj">
          <flag name="-f"/>
          <flag name="elf"/>
+         <flag name="-g"/>
          <fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.asm"/>
          <fileset dir="${path.src}/" includes="**.asm" excludes="arch rZero"/>
          <!-- include directories ... -->
@@ -349,11 +355,18 @@
    <target name="link" depends="compile, assemble, init">
       <taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
       <taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
+      <property file="props/i386/build.properties"/>
 
-      <ld outputDir="${path.bin}" outputfile="ndk.${platform.architecture}.kernel" script="${path.src}/ldscript">
+      <ld linker="i386-elf-ld" outputDir="${path.bin}" outputfile="ndk.${platform.architecture}.elf" script="${path.src}/ldscript">
          <!-- <flag name="-s"/> do not strip! -->
          <flag name="-nostdlib"/>
          <flag name="-nostartfiles"/>
+         <flag name="-b"/>
+         <flag name="elf32-i386"/>
+	 <flag name="-Ttext=${kernel.base.linear}"/>
+	 <flag name="--defsym"/> <flag name="kernelBaseLinear=${kernel.base.linear}"/>
+	 <flag name="--defsym"/> <flag name="kernelBasePhysical=${kernel.base.physical}"/>
+	 <flag name="-E"/>
 
          <!-- ensure start.o is the *first* object to be linked!  Contains multiboot header -->
          <fileset dir="${path.built}" includes="obj/arch/${platform.architecture}/start.o"/>
@@ -365,14 +378,21 @@
          <!--<fileset dir="${path.built}" includes="obj/klibc/arch/${platform.architecture}/**.o"/>-->
       </ld>
    </target>
+   
+   <target name="package" depends="link">
+      <echo message="generating ${path.bin}/ndk.${platform.architecture}.kernel from ${path.bin}/ndk.${platform.architecture}.elf"/>
+      <exec executable="objcopy">
+         <arg value="--input-target"/>  <arg value="elf32-i386"/>
+         <arg value="--output-target"/> <arg value="binary"/>
+         <arg value="${path.bin}/ndk.${platform.architecture}.elf"/>
+         <arg value="${path.bin}/ndk.${platform.architecture}.kernel"/>
+      </exec>
+   </target>
 
-
-   <target name="init" depends="props.init, directories.init" description="Initialize environment">
+   <target name="init" depends="props.make, directories.init" description="Initialize environment">
    </target>
 
    <target name="props.init">
-      <taskdef name="propify" classname="org.neuraldk.ant.Propify"/>
-
       <property file="props/build.properties"/>
       <property name="path.built" value="built"/>
       <property name="path.bin" value="built/bin"/>
@@ -394,10 +414,13 @@
       <condition property="distrib.name" value="ndk-${distrib.version.major}.${distrib.version.minor}">
          <equals arg1="${distrib.version.patch}" arg2="0"/>
       </condition>
+   </target>
+
+   <target name="props.make" depends="props.init">
+      <taskdef name="propify" classname="org.neuraldk.ant.Propify"/>
 
       <propify/>
    </target>
-
 
    <target name="directories.init" depends="props.init" description="Creates all project directories">
       <mkdir dir="${path.built}/obj"/>

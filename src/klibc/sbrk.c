@@ -16,6 +16,7 @@
 #include <errno.h>
 #include <console.h>
 #include <pager.h>
+#include <propDb.h>
 
 void *sbrk(signed int increment);
 
@@ -23,13 +24,16 @@ void *sbrk(signed int increment);
 #define SB_PAGE_SIZE (4096)
 #define SB_PAGE_SIZE_MASK (4095)
 
-// start off at 4MB, for now
-//const long initialBrk = 0x00300000;
-const long initialBrk = 0x00400000; //
-long currentBrk = 0x00400000;   // These two must be the same!
-long availableInPage = 0x0;
+/*
+ * start off at 4MB, above kernel, for now.  NOTE: this is a hard coded value and 
+ * assumes the kernel (and autoloaded boot modules!) will never be larger then 
+ * 4MB.  This is definitely the case right now, but may not be in the past.
+ */
+const uint32 initialBrk = propertyGetAsInteger(kernel_base_linear) + 0x00400000;
+uint32 currentBrk = propertyGetAsInteger(kernel_base_linear) + 0x00400000;   // These two must be the same!
+uint32 availableInPage = 0x0;
 
-// TEMPORARY!!!
+/** TEMPORARY!!! @TODO: FIX THIS */
 //long availableMemory = 0xffffffff;
 long availableMemory = 0x00A00000;
 
@@ -41,7 +45,7 @@ void *sbrk(signed int increment)
    void *pageAddr;
 
    //    void *linearAddr = allocBase;
-   long linearAddr, physAddr;
+   uint32 linearAddr, physAddr;
 
    //console() << "sbrk(" << (long)increment << ");\n";
 
@@ -70,7 +74,7 @@ void *sbrk(signed int increment)
                void *pageAddr;
                void *linearAddr = allocBase;
              */
-            linearAddr = (long)allocBase;
+            linearAddr = (uint32)allocBase;
 
             //console() << "Alloc more then a page\t";
 
@@ -155,6 +159,10 @@ void *sbrk(signed int increment)
          printf("sbrk returning -3\n");
          return (void *)(-3);
       }
+   }
+   else
+   {
+      printf("increment == 0, not effecting currentBrk\n");
    }
 
    printf("sbrk returning %x\n", currentBrk);

@@ -1,18 +1,21 @@
 SECTIONS {
-  .text 0x00100000 :{
+  .text :{
     *(.text)
   }
   textEnd = .;
+  textEndPhys = . - kernelBaseLinear + kernelBasePhysical;
 
   .data :{
     *(.data)
     *(.rodata)
   }
   dataEnd = .;
+  dataEndPhys = . - kernelBaseLinear + kernelBasePhysical;
 
   .bss :{
     *(.common)
     *(.bss)
   }
   bssEnd = .;
+  bssEndPhys = . - kernelBaseLinear + kernelBasePhysical;
 }

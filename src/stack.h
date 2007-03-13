@@ -7,17 +7,18 @@
  */
 
 /**
- * @defgroup Stack stack.h: Abstract stack class
- * @ingroup core
- *
- * This file defines a interface for working with abstract stacks
- */
+* @defgroup Stack stack.h: Abstract stack class
+* @ingroup core
+*
+* This file defines a interface for working with abstract stacks
+*/
 /** @{ */
 
 #ifndef __ndk_stack_h__
 #define __ndk_stack_h__
 
 #include "console.h"
+#include <types.h>
 
 /* Because I've maintained Intel's definitions for expand up
  * and expand down for the _real_ stack (ie, ss:esp), I've
@@ -28,12 +29,13 @@
 #define STACK_EXPAND_UP   (1)
 #define STACK_EXPAND_DOWN (0)
 
+/** @TODO: use pointer types! */
 typedef struct
 {
-   long flags;
+   uint32 flags;
    //long  total;
-   long pointer;
-   long base;
+   uint32 pointer;
+   uint32 base;
 } Stack;
 
 void stackPush(Stack *stack, long data);
