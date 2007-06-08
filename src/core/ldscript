@@ -1,0 +1,21 @@
+SECTIONS {
+  .text :{
+    *(.text)
+  }
+  textEnd = .;
+  textEndPhys = . - kernelBaseLinear + kernelBasePhysical;
+
+  .data :{
+    *(.data)
+    *(.rodata)
+  }
+  dataEnd = .;
+  dataEndPhys = . - kernelBaseLinear + kernelBasePhysical;
+
+  .bss :{
+    *(.common)
+    *(.bss)
+  }
+  bssEnd = .;
+  bssEndPhys = . - kernelBaseLinear + kernelBasePhysical;
+}
