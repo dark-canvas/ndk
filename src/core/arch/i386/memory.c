@@ -71,6 +71,7 @@ ErrorCode memoryGetModulesSize(uint32 *size)
    // get address of last module
    mod = (module_t *) multibootInfo->mods_addr;
    end = (long)mod[multibootInfo->mods_count - 1].mod_end;
+   end = end - propertyGetAsInteger(kernel_base_physical) + propertyGetAsInteger(kernel_base_linear);
 
    // and subtract from base
    memoryGetModulesBase(&base);

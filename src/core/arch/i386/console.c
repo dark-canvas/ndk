@@ -11,6 +11,7 @@
 #include <console.i386.h>
 
 #include <list.h>
+#include <io.h>
 
 /* The video memory address. */
 #define COLOUR_VIDEO    0xB8000
@@ -81,6 +82,8 @@ ErrorCode consolePutChar(int c)
    {
       charListener(c);
    }
+   /* bochs debug console output */
+   outportb(0xe9, c);
 
    if(c == '\n' || c == '\r')
    {

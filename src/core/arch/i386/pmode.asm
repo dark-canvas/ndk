@@ -29,65 +29,65 @@ global setCR3
 segment .text
 
 jumpToTSS:
-        push    ebp
-        mov     ebp, esp
-        jmp far [ss:ebp+4]
-        pop     ebp
-        ret
+      push    ebp
+      mov     ebp, esp
+      jmp far [ss:ebp+4]
+      pop     ebp
+      ret
 
 loadTaskReg:
-        push    ebp
-        mov     ebp, esp
-        ltr     word [ss:ebp+8]
-        pop     ebp
-        ret
+      push    ebp
+      mov     ebp, esp
+      ltr     word [ss:ebp+8]
+      pop     ebp
+      ret
 
 invalidatePage:
-        push    ebp
-	mov     ebp, esp
-	mov     eax, [ss:ebp+8]
-	invlpg  [eax]
-	pop ebp
-	ret
+      push    ebp
+      mov     ebp, esp
+      mov     eax, [ss:ebp+8]
+      invlpg  [eax]
+      pop ebp
+      ret
 
 getCR0:
-        mov eax, cr0
-	ret
+      mov eax, cr0
+      ret
 
 setCR0:
-	push ebp
-	mov ebp, esp
-	push eax
-	mov eax, [ss:ebp+8]
-	mov cr0, eax
-	pop eax
-	pop ebp
-	ret
+      push ebp
+      mov ebp, esp
+      push eax
+      mov eax, [ss:ebp+8]
+      mov cr0, eax
+      pop eax
+      pop ebp
+      ret
 
 getCR2:
-	mov eax, cr2
-	ret
+      mov eax, cr2
+      ret
 
 setCR2:
-	push ebp
-	mov ebp, esp
-	push eax
-	mov eax, [ss:ebp+8]
-	mov cr2, eax
-	pop eax
-	pop ebp
-	ret
+      push ebp
+      mov ebp, esp
+      push eax
+      mov eax, [ss:ebp+8]
+      mov cr2, eax
+      pop eax
+      pop ebp
+      ret
 
 getCR3:
-	mov eax, cr3
-	ret
+      mov eax, cr3
+      ret
 
 setCR3:
-	push ebp
-	mov ebp, esp
-	push eax
-	mov eax, [ss:ebp+8]
-	mov cr3, eax
-	pop eax
-	pop ebp
-	ret
+      push ebp
+      mov ebp, esp
+      push eax
+      mov eax, [ss:ebp+8]
+      mov cr3, eax
+      pop eax
+      pop ebp
+      ret
