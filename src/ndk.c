@@ -97,6 +97,8 @@ void stackTest2(void)
    systemAssert(__LINE__, __FILE__);
 }
 
+extern multiboot_info_t *multibootInfo;
+
 void ndkStart(unsigned long magic, unsigned long addr)
 {
    /* div by zero test! */
@@ -223,26 +225,34 @@ void ndkStart(unsigned long magic, unsigned long addr)
       messageQueueSend(splashQueue, (Pointer)i);
    }
 
+   //*/
+
+   
+   printf("DriverManager tree is:\n");
+   driverManagerShowTree();
+
+   driverContextCreate(&drvCtx, "io.serial(0)");
+   /** TODO: fix ddfc... trace should *not* be a part of communication! */
+   driverContextExecute(drvCtx, "trace.enable(1)");
+   driverContextExecute(drvCtx, "communication.trace.enable(1)");
+   //driverContextExecute(drvCtx, "get()");
+
+   
+   driverContextExecute(drvCtx, "put(65)");
+   driverContextExecute(drvCtx, "put(66)");
+   driverContextExecute(drvCtx, "put(67)");
+   
+   printf("Usable memory: [Lower: %dkb, Upper %dkb]\n", multibootInfo->mem_lower,
+          multibootInfo->mem_upper);
+   
+
    if(testsInit() == ErrorNotAvailable)
    {
       printf("Testing N/A\n");
    }
    else printf("Testing available\n");
    testsStart();
-   //*/
-
-   //printf("DriverManager tree is:\n");
-   //driverManagerShowTree();
-
-   driverContextCreate(&drvCtx, "io.serial(0)");
-   /** TODO: fix ddfc... trace should *not* be a part of communication! */
-   driverContextExecute(drvCtx, "trace.enable(1)");
-   //driverContextExecute(drvCtx, "get()");
-
-   driverContextExecute(drvCtx, "put(65)");
-   driverContextExecute(drvCtx, "put(66)");
-   driverContextExecute(drvCtx, "put(67)");
-
+   
    for(i = 0; i < 10; i++)
    {
       printf("___testing %d \n", i);
