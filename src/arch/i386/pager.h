@@ -7,11 +7,13 @@
  */
 
 /**
-* @defgroup pager pager.h: Intel pager functions
-* @ingroup i386
-*
+ * @TODO Major cleanup!  Interfaces should be platform independant, and 
+ *        source should be easier to read (private functions _ and at bottom!)
+ * @defgroup pager pager.h: Intel pager functions
+ * @ingroup i386
+ *
  * Contains functions for working with the pager
-*/
+ */
 /** @{ */
 
 #ifndef __ndk_pager_h__
@@ -56,16 +58,44 @@ typedef struct
    long pageAddr[1024];
 } __attribute__ ((packed)) PageTable;
 
+typedef enum _PageAccess
+{
+   PageAccessKernel,
+   PageAccessApplication
+} PageAccess;
+
+typedef enum _PagerHeapDirection
+{
+   PagerHeapExpandUp,
+   PagerHeapExpandDown,
+} PagerHeapDirection;
+
+struct _PagerHeap
+{
+   Pointer base;
+   uint32  numPages;
+   PagerHeapDirection direction;
+};
+
 typedef void *PhysicalAddress;
 typedef void *LinearAddress;
+typedef struct _PagerHeap *PagerHeap;
+
+extern PagerHeap pagerHeapKernel;
+extern PagerHeap pagerHeapApps;
+extern PagerHeap pagerHeapShared;
 
 ErrorCode pagerInit(void);
 ErrorCode pagerGetPageSize(uint32 *page);
-ErrorCode pagerGetNewPhysical(PhysicalAddress * addr);
-ErrorCode pagerGetNewLinear(LinearAddress * addr);
+ErrorCode pagerGetNewPhysical(PhysicalAddress *addr);
+//ErrorCode pagerGetNewLinear(LinearAddress *addr); /* delete ? */
 ErrorCode pagerMapPhysicalToLinear(PhysicalAddress phys, LinearAddress lin);
-ErrorCode pagerGetPhysical(LinearAddress lin, PhysicalAddress * addr);
-ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress * addr);   // possible/needed?
+ErrorCode pagerGetPhysical(LinearAddress lin, PhysicalAddress *addr);
+ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress *addr);   // possible/needed?
+
+/* simple page allocator */
+ErrorCode pagerAllocate( PagerHeap heap, uint32 numPages, Pointer *base );
+ErrorCode pagerFree( PagerHeap heap, uint32 numPages, Pointer base );
 
 // remove/change
 //ErrorCode pagerMapPage(unsigned long physAddr);

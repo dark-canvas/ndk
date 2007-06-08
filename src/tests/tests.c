@@ -4,7 +4,7 @@
  *
  * Please see:
  *
- * (c)2005 dcipher / neuraldk
+ * (c)2007 dcipher / neuraldk
  *           www.neuraldk.org
  */
 
@@ -42,6 +42,12 @@ ErrorCode testsInit(void)
    //listAddBack(testGroups, group);
 
    testsDriverManagerInit(&group);
+   listAddBack(testGroups, group);
+   
+   //testsPageAllocInit(&group);
+   //listAddBack(testGroups, group);
+   
+   testsPageArrayInit(&group);
    listAddBack(testGroups, group);
 
 #if !STANDALONE
@@ -83,7 +89,16 @@ ErrorCode testsStart(void)
       while(listIteratorGetNext(testCaseIterator, (void **)&testCase) == ErrorNoError)
       {
          printf("  executing test case %s\n", testCase->name);
-         testCase->exec(testCase);
+         ec = testCase->exec(testCase);
+         printf("  test case %s: ", testCase->name );
+         if( ec == ErrorNoError )
+         {
+            printf(" PASSED\n");
+         }
+         else
+         {
+            printf(" FAILED 0x%x\n", ec);
+         }
          //timerDelay(2000);
       }
 

@@ -7,15 +7,15 @@
  */
 
 /**
- * @defgroup semaphore semaphore.h: semaphore routines
- * @ingroup core
- *
+ï¿½* @defgroup semaphore semaphore.h: semaphore routines
+ï¿½* @ingroup core
+ï¿½*
  * Defines interfaces for semaphores
- */
+ï¿½*/
 /** @{ */
 
-#ifndef __ndk_mutex__
-#define __ndk_mutex__
+#ifndef __ndk_semaphore__
+#define __ndk_semaphore__
 
 #include <errorCodes.h>
 #include <types.h>

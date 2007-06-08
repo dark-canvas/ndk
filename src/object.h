@@ -52,7 +52,7 @@ typedef struct _ObjectSymbol
    uint32 symbolLocation;
    uint32 sectionNumber;
    ObjectSection section;
-}            *ObjectSymbol;
+} *ObjectSymbol;
 
 typedef struct _ObjectRelocation
 {
@@ -64,7 +64,7 @@ typedef struct _ObjectRelocation
    uint32 location;
    uint8 length;
    Boolean relative;
-}                *ObjectRelocation;
+} *ObjectRelocation;
 
 struct _ObjectSection
 {

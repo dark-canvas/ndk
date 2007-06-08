@@ -29,7 +29,17 @@ PageDirectory *sysPageDir;
 PageStack pageStack;
 uint32 totalMemory, totalPages;
 
+PagerHeap pagerHeapKernel, pagerHeapApps, pagerHeapShared;
+struct _PagerHeap pagerHeapKernelData = { (Pointer)0xC0000000, 1024*1024*1, PagerHeapExpandUp };   // 1gb
+struct _PagerHeap pagerHeapAppsData   = { (Pointer)0x00000000, 1024*1024*3, PagerHeapExpandUp };   // 3gb
+struct _PagerHeap pagerHeapSharedData = { (Pointer)0xC0000000, 1024*1024*3, PagerHeapExpandDown }; // 3gb down
+
 // private functions...
+static ErrorCode _pagerAllocPages( PagerHeap heap, uint32 numPages, Pointer base );
+static ErrorCode _pagerFindContiguousPages( PagerHeap heap, uint32 numPages, Pointer *base );
+
+
+// fix up these private functions...
 void pagerCreatePageStack(void);
 Boolean pagerTableExists(unsigned long tableNum);
 void pagerCreateTable(unsigned long tableNum);
@@ -56,6 +66,12 @@ ErrorCode pagerInit(void)
    uint32 temp;
 
    printf("pager init\n");
+   
+   //pagerHeapKernelData.base = (Pointer)0xC0000000;
+   //pagerHeapKernelData.numPages = 1024*1024;
+   pagerHeapKernel = &pagerHeapKernelData;
+   pagerHeapApps = &pagerHeapAppsData;
+   pagerHeapShared = &pagerHeapSharedData;
 
    // find 4kb aligned address of page directory
    sysPageDir = (PageDirectory *)&pageDirectoryBase;
@@ -112,6 +128,7 @@ ErrorCode pagerGetNewPhysical(PhysicalAddress * addr)
 // allocates a page anywhere in linear space... useful?  I dunno...
 // I have doubts that this really works, and whether it should even be
 // implemented... it's basically a really crude malloc...
+/*
 ErrorCode pagerGetNewLinear(LinearAddress * addr)
 {
    PhysicalAddress pAddr;
@@ -129,6 +146,7 @@ ErrorCode pagerGetNewLinear(LinearAddress * addr)
    else
       return ErrorNotAvailable;
 }
+*/
 
 // TODO: error check if page exists!
 ErrorCode pagerMapPhysicalToLinear(PhysicalAddress physicalAddr, LinearAddress linearAddr)
@@ -164,6 +182,203 @@ ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress * addr)
 {
    // TODO: implement?
    return ErrorNotImplemented;
+}
+
+/**
+ * Allocate a contiguous block of pages
+ */
+ErrorCode pagerAllocate( PagerHeap heap, uint32 numPages, Pointer *base )
+{
+   ErrorCode err = ErrorNoError;
+   
+   if( _pagerFindContiguousPages( heap, numPages, base ) == ErrorNoError )
+   {
+      err = _pagerAllocPages( heap, numPages, *base );
+   }
+   else
+   {
+      err = ErrorOutOfMemory;
+   }
+}
+
+/** heap required here? */
+static ErrorCode _pagerAllocPages( PagerHeap heap, uint32 numPages, Pointer base )
+{
+   ErrorCode err = ErrorNoError;
+   PhysicalAddress page;
+   LinearAddress linearPage = base;
+   
+   while( (err == ErrorNoError) && (numPages--) )
+   {
+      if( pagerGetNewPhysical( &page ) == ErrorNoError )
+      {
+         err = pagerMapPhysicalToLinear( page, linearPage );
+         linearPage += 4096;
+      }
+   }
+   
+   return err;
+}
+
+/** @TODO: test lines JW: - added to support expand down heaps */
+static ErrorCode _pagerFindContiguousPages( PagerHeap heap, uint32 numPages, Pointer *base )
+{
+   ErrorCode err = ErrorNoError;
+   uint32 *const InvalidBase = (uint32*)1;  /* since we're allocating pages, 
+                                                a pointer of 1 isn't possible */
+   uint32 *pages = (uint32 *)0xffc00000;
+   uint32 *pgDir = (uint32 *)0xfffff000;
+   uint32 heapBase = (uint32)(heap->base);
+   uint32 currentPageTable;
+   uint32 currentIndex;
+   uint32 nextPageTableIndex;
+   uint32 lastIndex;
+   uint32 *nextPageTableBase;
+   uint32 *currentAddr;
+   uint32 contiguousPages;
+   uint32 *contiguousBase = InvalidBase;
+   int32 inc, dirInc;
+   
+   /* page dir exists... */
+   currentPageTable = heapBase / (4096 * 1024);
+   /* prime the pump by setting nextPageTableIndex to the current pageTableIndex */
+   nextPageTableIndex = currentPageTable * 1024; 
+   currentIndex = heapBase / 4096;
+   contiguousPages = 0;
+   
+   /** @TODO properly handle expand down stacks */
+   if( heap->direction == PagerHeapExpandUp )
+   {
+      inc = 1;
+      dirInc = 1024;
+      lastIndex = currentIndex + heap->numPages;
+      nextPageTableBase = (uint32*)( (currentPageTable + 1) * (4096 * 1024) );
+   }
+   else
+   {
+      inc = -1;
+      dirInc = -1024;
+      lastIndex = currentIndex - heap->numPages;
+      nextPageTableBase = (uint32*)( (currentPageTable - 1) * (4096 * 1024) );
+   }
+   
+   
+   printf("_pagerFindContiguousPages %d\n", numPages);
+
+   while( (contiguousPages < numPages) && (currentIndex < lastIndex) )
+   {
+      /* if we've hit a new page table, check that it exists before indexing into it */
+      if( currentIndex == nextPageTableIndex )
+      {
+         // JW: nextPageTableIndex += 1024;
+         nextPageTableIndex += dirInc;
+         /* 
+          * if the page table doesn't exit, it means we could map it in 
+          * for 1024 contiguous pages
+          */
+         if( pgDir[ currentPageTable ] == 0 )
+         {
+            if( contiguousBase == InvalidBase )
+            {
+               contiguousBase = (uint32*)(currentIndex * 4096);
+            }
+            // JW: contiguousPages += 1024;
+            // JW: currentIndex += 1024;
+            // JW: currentPageTable++;
+            contiguousPages += dirInc;
+            currentIndex += dirInc;
+            currentPageTable += inc;
+            continue;
+         }
+
+         //JW: currentPageTable++;
+         currentPageTable += inc;
+      }
+      
+      /* if this page exists, we've lost contigous blocks */
+      if( pages[ currentIndex ] )
+      {
+         contiguousBase = InvalidBase;
+         contiguousPages = 0;
+      }
+      else
+      {
+         //JW: contiguousPages++;
+         contiguousPages += inc;
+         if( contiguousBase == InvalidBase )
+         {
+            contiguousBase = (uint32*)(currentIndex * 4096);
+         }
+      }
+   
+      // JW: currentIndex++;
+      currentIndex += inc;
+   }
+   
+   if( contiguousBase != InvalidBase )
+   {
+      *base = (Pointer)contiguousBase;
+      err = ErrorNoError;
+   }
+   else
+   {
+      err = ErrorNotFound;
+   }
+   
+   printf("_pagerFindContiguousPages err=0x%x\n", err);
+   
+   return err;
+}
+
+ErrorCode pagerFree( PagerHeap heap, uint32 numPages, Pointer base )
+{
+   ErrorCode err = ErrorNoError;
+   uint32 *pages = (uint32 *)0xffc00000;
+   uint32 allocBase = (uint32)base;
+   uint32 currentIndex;
+   uint32 phys;
+
+   currentIndex = allocBase / 4096;
+   
+   /* for now, assume all pages truely are mapped (an exception will be thrown otherwise) */
+   while( numPages-- )
+   {
+      if( pages[ currentIndex ] != 0 )
+      {
+         phys = ( pages[ currentIndex ] & 0xfffff000 );
+         pages[ currentIndex ] = 0;
+         invalidatePage( currentIndex * 4096 );
+         
+         /* be sure to put page back on the stack */
+         // place the physical address onto the used stack, and
+         // return it
+         /**
+          * @TODO @NOTE: for now, we just pop any page off the used stack... this means
+          * the used stack will not be accurate.  We place the correct page on the available 
+          * stack, however (do we even need to track the used pages?)
+          */
+         stackPop(&pageStack.used);
+         stackPush(&pageStack.avail, (long)phys );         
+      }
+      else
+      {
+         err = ErrorNotFound;
+      } 
+      currentIndex++;
+   }
+   
+   return err;
+}
+
+/**
+ * This will create a fresh new page directory with nothing actually
+ * mapped into it except the kernel, at 3GB
+ */
+ErrorCode pagerCreateNew(PhysicalAddress *addr)
+{
+   // allocate a physical page, map it somewhere
+   // copy current page directory into this page
+   // return the page
 }
 
 // PRIVATE...

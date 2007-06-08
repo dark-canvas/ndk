@@ -39,6 +39,7 @@ void printf(const char *format, ...)
          switch (c)
          {
          case 'd':
+         case 'i':
          case 'u':
          case 'x':
             itoa(buf, c, *((int *)arg++), length);

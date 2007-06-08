@@ -358,4 +358,3 @@ section .bss
     align 4, db 0
     common systemStack 0x4000
     resb 0x4000
-

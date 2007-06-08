@@ -16,6 +16,7 @@
 
 #include "object.h"
 #include "objectRDOFF2.h"
+#include "arch/i386/pager.h"
 #include <assert.h>
 
 // STUPID THING!  Shouldn't need to redefine... and can't redefine the whole #if ... else
@@ -38,7 +39,7 @@ typedef struct _ObjectRDOFF2
    uint32 pos;
    uint8 *mem;
    uint8 *end;
-}            *ObjectRDOFF2;
+} *ObjectRDOFF2;
 
 static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length);
 static ErrorCode rdoff2Destroy(Object obj);
@@ -549,7 +550,9 @@ static void rdoff2Relocate(Object obj, ObjectRDOFF2 rdoff2)
       totalLength += section->length;
    }
 
-   newLoc = (void *)malloc(totalLength);
+   /** @TODO: test: usage of page allocator from apps heap (also round up potential uses 1 too many pages) */
+   //newLoc = (void *)malloc(totalLength);
+   pagerAllocate( pagerHeapApps, (totalLength + 4096) / 4096, &newLoc );
 
    totalLength = 0;
    listIteratorReset(it);

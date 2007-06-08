@@ -35,7 +35,7 @@
 
 #define TASK_EXECUTING   (0)
 #define TASK_READY       (1)
-#define TSAK_BUSY        (2)
+#define TASK_BUSY        (2)
 #define TASK_WAITING     (3)
 
 // Possible Flags for taskNew
@@ -224,7 +224,6 @@ ErrorCode taskCreate(Task *task, Task parent, String name, void (*entry) (void *
    return ErrorNoError;
 }
 
-// \TODO this should be taskDestroy!
 ErrorCode taskDestroy(Task *task)
 {
    (*task)->state = TaskStateDead;
