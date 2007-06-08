@@ -37,8 +37,8 @@
 
       <mkdir dir="${path.built}/indent"/>
       <mkdir dir="${path.built}/indent/klibc"/>
-      <mkdir dir="${path.built}/indent/arch"/>
-      <mkdir dir="${path.built}/indent/arch/${platform.architecture}"/>
+      <mkdir dir="${path.built}/indent/core/arch"/>
+      <mkdir dir="${path.built}/indent/core/arch/${platform.architecture}"/>
       <mkdir dir="${path.built}/indent/tests"/>
       <mkdir dir="${path.built}/indent/drivers"/>
       <mkdir dir="${path.built}/indent/drivers/arch"/>
@@ -123,10 +123,10 @@
          <flag name="-TBoolean"/>
 
          <flag name="-v"/>
-         <fileset dir="${path.src}/" includes="**.c, **.h"/>
+         <fileset dir="${path.src}/" includes="core/**.c, core/**.h"/>
          <fileset dir="${path.src}/" includes="klibc/**.c, klibc/**.h" />
          <!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
-         <fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.c, arch/${platform.architecture}/**.h"/>
+         <fileset dir="${path.src}/" includes="core/arch/${platform.architecture}/**.c, core/arch/${platform.architecture}/**.h"/>
          <fileset dir="${path.src}/" includes="tests/**.c, tests/**.h"/>
          <fileset dir="${path.src}/" includes="drivers/**.c, drivers/**.h"/>
          <fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.c, drivers/arch/${platform.architecture}/**.h"/>
@@ -180,7 +180,7 @@
       <cc compiler="lcc" output="${path.built}/obj">
          <fileset dir="${path.src}/" includes="rZero/splash/**.c" />
          <dirset dir="${path.src}/">
-            <include name="."/>
+            <include name="core"/>
             <include name="rZero"/>
             <include name="rZero/splash"/>
             <include name="klibc"/>
@@ -225,9 +225,9 @@
          <fileset dir="${path.src}/" includes="drivers/arch/${platform.architecture}/**.c" />
          <!-- include file directories... -->
          <dirset dir="${path.src}/">
-            <include name="."/>
+            <include name="core/"/>
             <include name="drivers/arch/${platform.architecture}"/>
-            <include name="arch/${platform.architecture}"/>
+            <include name="core/arch/${platform.architecture}"/>
             <include name="src"/>
             <include name="klibc"/>
          </dirset>
@@ -252,12 +252,12 @@
       <cc compiler="gcc" output="${path.built}/obj">
          <flag name="-g"/>
          <flag name="-DSTANDALONE"/>
-         <fileset dir="${path.src}/" includes="**.c" excludes="arch rZero"/>
+         <fileset dir="${path.src}/" includes="core/**.c" excludes="arch rZero"/>
          <fileset dir="${path.src}/" includes="tests/**.c"/>
 
          <!-- include directories ... -->
          <dirset dir="${path.src}/">
-            <include name="."/>
+            <include name="core"/>
             <include name="rZero"/>
             <include name="klibc"/>
             <include name="tests"/>
@@ -282,11 +282,11 @@
          <flag name="-g"/>
          <!-- <flag name="-s"/> Let's not strip symbols yet! -->
          <!-- source code ... -->
-         <fileset dir="${path.src}/" includes="**.c" excludes="arch rZero"/>
+         <fileset dir="${path.src}/" includes="core/**.c" excludes="arch rZero"/>
          <fileset dir="${path.src}/" includes="klibc/**.c" />
          <fileset dir="${path.src}/" includes="tests/**.c" excludes="tests/standalone.c" />
          <!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
-         <fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.c"/>
+         <fileset dir="${path.src}/" includes="core/arch/${platform.architecture}/**.c"/>
          <fileset dir="${path.built}/" includes="generated/**.c"/>
 
          <!-- compile the drivers (possibly separate this step?) -->
@@ -297,12 +297,12 @@
 
          <!-- include directories ... -->
          <dirset dir="${path.src}">
-            <include name="."/>
-            <include name="/rZero"/>
+            <include name="core"/>
+            <include name="rZero"/>
             <include name="klibc"/>
             <include name="tests"/>
             <!--<include name="klibc/arch/${platform.architecture}/"/>-->
-            <include name="arch/${platform.architecture}/"/>
+            <include name="core/arch/${platform.architecture}/"/>
          </dirset>
 
          <!-- also allow includes from the build directory (ie, access to built/generated) -->
@@ -320,16 +320,16 @@
          <flag name="-f"/>
          <flag name="elf"/>
          <flag name="-g"/>
-         <fileset dir="${path.src}/" includes="arch/${platform.architecture}/**.asm"/>
-         <fileset dir="${path.src}/" includes="**.asm" excludes="arch rZero"/>
+         <fileset dir="${path.src}/" includes="core/arch/${platform.architecture}/**.asm"/>
+         <fileset dir="${path.src}/" includes="core/**.asm" excludes="arch rZero"/>
          <!-- include directories ... -->
          <dirset dir="${path.src}">
-            <include name="."/>
+            <include name="core"/>
             <include name="/rZero"/>
             <include name="klibc"/>
             <include name="tests"/>
             <!--<include name="klibc/arch/${platform.architecture}/"/>-->
-            <include name="arch/${platform.architecture}/"/>
+            <include name="core/arch/${platform.architecture}/"/>
          </dirset>
          <!-- also allow includes from the build directory (ie, access to built/generated) -->
          <dirset dir="${path.built}">
@@ -357,7 +357,7 @@
       <taskdef name="flag" classname="org.neuraldk.ant.Flag"/>
       <property file="props/i386/build.properties"/>
 
-      <ld linker="i386-elf-ld" outputDir="${path.bin}" outputfile="ndk.${platform.architecture}.elf" script="${path.src}/ldscript">
+      <ld linker="i386-elf-ld" outputDir="${path.bin}" outputfile="ndk.${platform.architecture}.elf" script="${path.src}/core/ldscript">
          <!-- <flag name="-s"/> do not strip! -->
          <flag name="-nostdlib"/>
          <flag name="-nostartfiles"/>
@@ -369,10 +369,10 @@
 	 <flag name="-E"/>
 
          <!-- ensure start.o is the *first* object to be linked!  Contains multiboot header -->
-         <fileset dir="${path.built}" includes="obj/arch/${platform.architecture}/start.o"/>
-         <fileset dir="${path.built}" includes="obj/arch/${platform.architecture}/**.o"
-                                      excludes="obj/arch/${platform.architecture}/start.o"/>
-         <fileset dir="${path.built}" includes="obj/**.o"/>
+         <fileset dir="${path.built}" includes="obj/core/arch/${platform.architecture}/start.o"/>
+         <fileset dir="${path.built}" includes="obj/core/arch/${platform.architecture}/**.o"
+                                      excludes="obj/core/arch/${platform.architecture}/start.o"/>
+         <fileset dir="${path.built}" includes="obj/core/**.o"/>
          <fileset dir="${path.built}" includes="obj/tests/**.o" excludes="obj/tests/standalone.o"/>
          <fileset dir="${path.built}" includes="obj/klibc/**.o"/>
          <!--<fileset dir="${path.built}" includes="obj/klibc/arch/${platform.architecture}/**.o"/>-->
@@ -424,12 +424,13 @@
 
    <target name="directories.init" depends="props.init" description="Creates all project directories">
       <mkdir dir="${path.built}/obj"/>
+      <mkdir dir="${path.built}/obj/core"/>
       <mkdir dir="${path.built}/obj/rZero"/>
       <mkdir dir="${path.built}/obj/rZero/splash"/>
       <mkdir dir="${path.built}/obj/klibc"/>
       <mkdir dir="${path.built}/obj/tests"/>
-      <mkdir dir="${path.built}/obj/arch"/>
-      <mkdir dir="${path.built}/obj/arch/${platform.architecture}"/>
+      <mkdir dir="${path.built}/obj/core/arch"/>
+      <mkdir dir="${path.built}/obj/core/arch/${platform.architecture}"/>
       <mkdir dir="${path.built}/obj/generated"/>
       <!--
       <mkdir dir="${path.built}/obj/drivers"/>
