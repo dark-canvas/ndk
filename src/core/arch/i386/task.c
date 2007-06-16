@@ -22,7 +22,7 @@
 #include <malloc.h>
 #include <pmode.h>
 #include <timer.h>
-#include <messageQueue.h>
+#include <brink/localMessageQueue.h>
 #include <console.h>
 
 #include <string.h>

@@ -22,7 +22,7 @@
 #include <types.h>
 #include <timer.h>
 #include <mutex.h>
-#include <messageQueue.h>
+#include <localMessageQueue.h>
 #include <errorCodes.h>
 #include <malloc.h>
 #include <console.h>

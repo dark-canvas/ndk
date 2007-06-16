@@ -33,7 +33,7 @@
 
 #include <types.h>
 #include <errorCodes.h>
-#include <messageQueue.h>
+#include <brink/localMessageQueue.h>
 #include <semaphore.h>
 #include <object.h>
 #include <task.h>

@@ -283,6 +283,7 @@
          <!-- <flag name="-s"/> Let's not strip symbols yet! -->
          <!-- source code ... -->
          <fileset dir="${path.src}/" includes="core/**.c" excludes="arch rZero"/>
+         <fileset dir="${path.src}/" includes="brink/**.c" />
          <fileset dir="${path.src}/" includes="klibc/**.c" />
          <fileset dir="${path.src}/" includes="tests/**.c" excludes="tests/standalone.c" />
          <!--<fileset dir="${path.src}/" includes="klibc/arch/${platform.architecture}/**.c"/>-->
@@ -373,6 +374,7 @@
          <fileset dir="${path.built}" includes="obj/core/arch/${platform.architecture}/**.o"
                                       excludes="obj/core/arch/${platform.architecture}/start.o"/>
          <fileset dir="${path.built}" includes="obj/core/**.o"/>
+         <fileset dir="${path.built}" includes="obj/brink/**.o"/>
          <fileset dir="${path.built}" includes="obj/tests/**.o" excludes="obj/tests/standalone.o"/>
          <fileset dir="${path.built}" includes="obj/klibc/**.o"/>
          <!--<fileset dir="${path.built}" includes="obj/klibc/arch/${platform.architecture}/**.o"/>-->
@@ -425,6 +427,7 @@
    <target name="directories.init" depends="props.init" description="Creates all project directories">
       <mkdir dir="${path.built}/obj"/>
       <mkdir dir="${path.built}/obj/core"/>
+      <mkdir dir="${path.built}/obj/brink"/>
       <mkdir dir="${path.built}/obj/rZero"/>
       <mkdir dir="${path.built}/obj/rZero/splash"/>
       <mkdir dir="${path.built}/obj/klibc"/>

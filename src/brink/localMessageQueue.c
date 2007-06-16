@@ -6,7 +6,7 @@
  *           www.neuraldk.org
  */
 
-#include "messageQueue.h"
+#include "localMessageQueue.h"
 #include "expandingQueue.h"
 #include "semaphore.h"
 #include "mutex.h"

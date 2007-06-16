@@ -27,7 +27,7 @@
 #include "system.h"
 #include "console.h"
 #include "descgate.h"
-#include "messageQueue.h"
+#include "brink/localMessageQueue.h"
 #include "objectKernel.h"
 #include <stddef.h>
 #include <object.h>

@@ -14,7 +14,7 @@
 #include <memory.h>
 #include <mutex.h>
 #include <timer.h>
-#include <messageQueue.h>
+#include <brink/localMessageQueue.h>
 #include <driver.h>
 #include <klibc/string.h>
 #include <klibc/printf.h>

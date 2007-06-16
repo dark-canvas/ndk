@@ -23,7 +23,7 @@
 #include "array.h"
 #include <errorCodes.h>
 #include <types.h>
-#include <messageQueue.h>
+#include <brink/localMessageQueue.h>
 
 // new API!
 typedef enum _TaskType

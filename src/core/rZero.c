@@ -23,7 +23,7 @@
 #include "rdoff.h"
 
 #include <malloc.h>
-#include <messageQueue.h>
+#include <brink/localMessageQueue.h>
 #include <mutex.h>
 #include <klibc/printf.h>
 
