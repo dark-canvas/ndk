@@ -172,6 +172,31 @@ ErrorCode pagerMapPhysicalToLinear(PhysicalAddress physicalAddr, LinearAddress l
    return ErrorNoError;
 }
 
+ErrorCode pagerUnmap(LinearAddress lin)
+{
+   ErrorCode err = ErrorNoError;
+   uint32 *pages = (uint32 *)0xffc00000;
+   uint32 index;
+
+   index = (uint32)lin / 4096;
+   
+   if( pages[ index ] != 0 )
+   {
+      pages[ index ] = 0;
+      invalidatePage( index * 4096 );
+   }
+}
+
+ErrorCode pagerUnmapRange( LinearAddress lin, uint32 numPages)
+{
+   while( numPages-- )
+   {
+      pagerUnmap( lin );
+      lin = (LinearAddress)( (uint32)lin + 4096 );
+   }
+}
+
+
 ErrorCode pagerGetPhysical(LinearAddress lin, PhysicalAddress * addr)
 {
    // TODO: clean this up... pagerLinToPhys is an old API!!!
@@ -201,19 +226,56 @@ ErrorCode pagerAllocate( PagerHeap heap, uint32 numPages, Pointer *base )
    }
 }
 
-/** heap required here? */
+ErrorCode pagerMap( PagerHeap heap, PhysicalAddress phys )
+{
+   ErrorCode ec = ErrorOutOfMemory;
+   Pointer base;
+   
+   if( _pagerFindContiguousPages( heap, 1, &base ) == ErrorNoError )
+   {
+      ec = pagerMapPhysicalToLinear( phys, (LinearAddress)base );
+   }
+   
+   return ec;
+}
+
+ErrorCode pagerMapRange( PagerHeap heap, uint32 numPages, PhysicalAddress phys[] )
+{
+   ErrorCode ec = ErrorOutOfMemory;
+   Pointer base;
+   uint32 i;
+   
+   if( _pagerFindContiguousPages( heap, numPages, &base ) == ErrorNoError )
+   {
+      for( i = 0; i < numPages; i++ )
+      {
+         ec = pagerMapPhysicalToLinear( phys[i], (LinearAddress)base );
+         base = (Pointer)( (uint32)base + 4096 );
+         
+         /* what to do if this fails? */
+         assert( ec == ErrorNoError );
+      }
+   }
+   
+   return ec;
+}
+
+/** heap required here? I believe so... _pagerFindContiguousPages will return base at top of an 
+ *  expand down heap, so _pagerAllocPages must allocate the correct way
+ */
 static ErrorCode _pagerAllocPages( PagerHeap heap, uint32 numPages, Pointer base )
 {
    ErrorCode err = ErrorNoError;
    PhysicalAddress page;
    LinearAddress linearPage = base;
+   int32 inc = (heap->direction == PagerHeapExpandUp) ? 4096 : -4096;
    
    while( (err == ErrorNoError) && (numPages--) )
    {
       if( pagerGetNewPhysical( &page ) == ErrorNoError )
       {
          err = pagerMapPhysicalToLinear( page, linearPage );
-         linearPage += 4096;
+         linearPage += inc;
       }
    }
    

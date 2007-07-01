@@ -100,7 +100,7 @@ struct _Task
    Pointer p3Stack;
    uint8 priority;
    char name[64];
-   MessageQueue queue;
+   LocalMessageQueue queue;
 } /*_Task __attribute__ ((packed))*/ ;
 
 // \TODO replace with two lists -- one for active (requiring attention) tasks,
@@ -254,7 +254,7 @@ ErrorCode taskSetState(Task task, TaskState state)
    return ErrorNoError;
 }
 
-ErrorCode taskGetMessageQueue(Task task, MessageQueue *queue)
+ErrorCode taskGetMessageQueue(Task task, LocalMessageQueue *queue)
 {
    ErrorCode err = ErrorNoError;
 

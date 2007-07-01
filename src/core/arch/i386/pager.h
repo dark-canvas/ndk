@@ -90,11 +90,15 @@ ErrorCode pagerGetPageSize(uint32 *page);
 ErrorCode pagerGetNewPhysical(PhysicalAddress *addr);
 //ErrorCode pagerGetNewLinear(LinearAddress *addr); /* delete ? */
 ErrorCode pagerMapPhysicalToLinear(PhysicalAddress phys, LinearAddress lin);
+ErrorCode pagerUnmap(LinearAddress lin);
+ErrorCode pagerUnmapRange( LinearAddress lin, uint32 numPages);
 ErrorCode pagerGetPhysical(LinearAddress lin, PhysicalAddress *addr);
 ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress *addr);   // possible/needed?
 
 /* simple page allocator */
 ErrorCode pagerAllocate( PagerHeap heap, uint32 numPages, Pointer *base );
+ErrorCode pagerMap( PagerHeap heap, PhysicalAddress phys );
+ErrorCode pagerMapRange( PagerHeap heap, uint32 numPages, PhysicalAddress phys[] );
 ErrorCode pagerFree( PagerHeap heap, uint32 numPages, Pointer base );
 
 // remove/change

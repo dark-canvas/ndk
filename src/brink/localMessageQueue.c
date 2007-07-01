@@ -14,7 +14,7 @@
 #include <console.h>
 #include <stdarg.h>
 
-struct _MessageQueue
+struct _LocalMessageQueue
 {
    union
    {
@@ -28,9 +28,9 @@ struct _MessageQueue
    // general purpose get/put routines that *should* allow an
    // object oriented approach to the queues (ie, allow us to
    // transparently use either a return or expanding queue)
-          ErrorCode(*get) (void *queue, Pointer *message);
-          ErrorCode(*put) (void *queue, Pointer message);
-          ErrorCode(*peek) (void *queue, Pointer *message);
+   ErrorCode(*get) (void *queue, Pointer *message);
+   ErrorCode(*put) (void *queue, Pointer message);
+   ErrorCode(*peek) (void *queue, Pointer *message);
    Mutex mutex;
 
    Semaphore sem;
@@ -41,14 +41,14 @@ struct _Message
    uint32 code;
    uint32 numArgs;
    MessageDestroyFunction destroy;
-   MessageQueue responseQueue;
+   LocalMessageQueue responseQueue;
 
    Pointer arg[1];
 };
 
-ErrorCode messageQueueCreate(MessageQueue *msgq, uint32 size)
+ErrorCode localMessageQueueCreate(LocalMessageQueue *msgq, uint32 size)
 {
-   MessageQueue mq = (MessageQueue)malloc(sizeof(struct _MessageQueue));
+   LocalMessageQueue mq = (LocalMessageQueue)malloc(sizeof(struct _LocalMessageQueue));
 
    if(size)
    {
@@ -79,7 +79,7 @@ ErrorCode messageQueueCreate(MessageQueue *msgq, uint32 size)
    return ErrorNoError;
 }
 
-ErrorCode messageQueueSend(MessageQueue mq, Pointer message)
+ErrorCode localMessageQueueSend(LocalMessageQueue mq, Pointer message)
 {
    ErrorCode ec = ErrorNoError;
 
@@ -101,7 +101,7 @@ ErrorCode messageQueueSend(MessageQueue mq, Pointer message)
    return ec;
 }
 
-ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message)
+ErrorCode localMessageQueuePeek(LocalMessageQueue mq, Pointer *message)
 {
    ErrorCode ec;
 
@@ -114,7 +114,7 @@ ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message)
    return ec;
 }
 
-ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message)
+ErrorCode localMessageQueueReceive(LocalMessageQueue mq, Timeout to, Pointer *message)
 {
    ErrorCode ec;
 
@@ -135,7 +135,7 @@ ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message)
    return ec;
 }
 
-ErrorCode messageQueueDestroy(MessageQueue *mq)
+ErrorCode localMessageQueueDestroy(LocalMessageQueue *mq)
 {
    if((*mq)->size)
    {
@@ -153,7 +153,8 @@ ErrorCode messageQueueDestroy(MessageQueue *mq)
    return ErrorNoError;
 }
 
-ErrorCode messageCreate(Message * msg, MessageDestroyFunction destroy, MessageQueue responseQueue,
+ErrorCode messageCreate(Message * msg, MessageDestroyFunction destroy, 
+                        MessageReturnPath returnPath, LocalMessageQueue responseQueue,
                         uint32 code, uint32 numArgs, ...)
 {
    ErrorCode err = ErrorNoError;

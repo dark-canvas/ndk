@@ -107,7 +107,7 @@ ErrorCode taskSetState(Task task, TaskState state);
  * @param task  The task to query
  * @param queue A pointer to where the queue will be returned
  */
-ErrorCode taskGetMessageQueue(Task task, MessageQueue *queue);
+ErrorCode taskGetMessageQueue(Task task, LocalMessageQueue *queue);
 
 /**
  * Returns the task structure of the first active task created

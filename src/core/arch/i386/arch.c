@@ -17,6 +17,8 @@
 
 ErrorCode architectureInit(unsigned long magic, unsigned long addr)
 {
+   //assert( sizeof(MessageQueue) == 4096 );
+   
    consoleInit();
    multibootInit(magic, addr);
    gdtInit();

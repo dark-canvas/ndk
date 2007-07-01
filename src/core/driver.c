@@ -286,7 +286,7 @@ ErrorCode driverCreate(Driver *driver)
       drv->initReturnCode = ErrorNotImplemented;
 
       /* drivers created from objects should really just use the Task's queue... */
-      messageQueueCreate(&(drv->queue), 0);
+      localMessageQueueCreate(&(drv->queue), 0);
    }
    else
    {
@@ -415,7 +415,7 @@ ErrorCode driverSetMetaData(Driver driver, String key, String value)
    return err;
 }
 
-ErrorCode driverGetMessageQueue(Driver drv, MessageQueue *queue)
+ErrorCode driverGetMessageQueue(Driver drv, LocalMessageQueue *queue)
 {
    ErrorCode err = ErrorNoError;
 
@@ -1183,11 +1183,11 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
 
    //printf("___sending message to driver %x (%x,%x,%x)\n", ctx->driver, ctx, input, output);
    //printf("___func %x str %s\n", ctx->location->handlerFunc, ctx->location->name);
-   if(messageCreate(&msg, NULL, NULL, DriverEventExecuteFunction, 3, ctx, input, output) ==
+   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DriverEventExecuteFunction, 3, ctx, input, output) ==
       ErrorNoError)
    {
       //printf("___sending message to queue %x\n", ctx->driver->queue);
-      if(messageQueueSend(ctx->driver->queue, (Pointer)msg) == ErrorNoError)
+      if(localMessageQueueSend(ctx->driver->queue, (Pointer)msg) == ErrorNoError)
       {
          semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
       }
@@ -1203,10 +1203,10 @@ static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output)
 
    //printf("___performing get on %s\n", ctx->location->name);
 
-   if(messageCreate(&msg, NULL, NULL, DriverEventQueryParameter, 2, ctx, output) == ErrorNoError)
+   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DriverEventQueryParameter, 2, ctx, output) == ErrorNoError)
    {
       //printf("___sending message\n");
-      messageQueueSend(ctx->driver->queue, (Pointer)msg);
+      localMessageQueueSend(ctx->driver->queue, (Pointer)msg);
       semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
    }
    return err;
@@ -1220,10 +1220,10 @@ static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input)
 
    //printf("___performing set on %s\n", ctx->location->name);
 
-   if(messageCreate(&msg, NULL, NULL, DriverEventSetParameter, 2, ctx, input) == ErrorNoError)
+   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DriverEventSetParameter, 2, ctx, input) == ErrorNoError)
    {
       //printf("___sending message\n");
-      messageQueueSend(ctx->driver->queue, (Pointer)msg);
+      localMessageQueueSend(ctx->driver->queue, (Pointer)msg);
       semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
    }
 
@@ -1258,7 +1258,7 @@ static void _driverCommonEntry(void *arg)
    DriverVariable *inputVars;
    DriverContext context;
    DriverItem drvItem;
-   MessageQueue queue;
+   LocalMessageQueue queue;
    Message message;
    Pointer *list;
    uint32 numArgs;
@@ -1281,7 +1281,7 @@ static void _driverCommonEntry(void *arg)
       do
       {
          printf("Waiting for driver event\n");
-         messageQueueReceive(queue, TimeoutInfinite, (Pointer *)&message);
+         localMessageQueueReceive(queue, TimeoutInfinite, (Pointer *)&message);
 
          messageGetCode(message, &code);
          switch (code)

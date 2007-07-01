@@ -115,7 +115,7 @@ struct _Driver
 {
    DriverItem rootItem;
    String baseLoc;
-   MessageQueue queue;
+   LocalMessageQueue queue;
    DriverInitFunction init;
    DriverFinalFunction final;
    ErrorCode initReturnCode;
@@ -139,7 +139,7 @@ ErrorCode driverCreate(Driver *driver);
 ErrorCode driverCreateFromObject(Driver *driver, Object object);
 ErrorCode driverSetRoot(Driver driver, String loc, DriverItem root);
 ErrorCode driverSetMetaData(Driver driver, String key, String value);
-ErrorCode driverGetMessageQueue(Driver driver, MessageQueue *queue);
+ErrorCode driverGetMessageQueue(Driver driver, LocalMessageQueue *queue);
 ErrorCode driverReserveIrq(Driver drv, uint32 irq);
 ErrorCode driverReservePort(Driver drv, uint32 port);
 ErrorCode driverReserveMemory(Driver drv, uint32 port);

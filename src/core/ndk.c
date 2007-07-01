@@ -18,7 +18,7 @@
 #include "idt.h"
 #include "gdt.h"
 #include "task.h"
-#include "vm86.h"
+//#include "vm86.h"
 #include "mutex.h"
 #include "rZero.h"
 #include "pager.h"
@@ -125,7 +125,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
    Task idleTask;
    Timer testTimer;
    Mutex testMutex;
-   MessageQueue splashQueue;
+   LocalMessageQueue splashQueue;
    DriverContext drvCtx;
    module_t *mod;               // multiboot module structure
 
