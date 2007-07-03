@@ -7,8 +7,8 @@
  */
 
 #include "messageQueue.h"
-#include "semaphore.h"  // @TODO NON-LOCAL
-#include "mutex.h"      // @TODO NON-LOCAL
+//#include "semaphore.h"  // @TODO NON-LOCAL
+//#include "mutex.h"      // @TODO NON-LOCAL
 #include "pager.h"
 #include <task.h>
 #include <console.h>
@@ -19,8 +19,8 @@ struct _MessageQueue
 {
    //uint32 length; // irrelevant, as it's in the semaphore?
    //uint32 remaining; // same as above? "
-   Mutex queueSync;
-   Semaphore queueSem;
+   //Mutex queueSync;
+   //Semaphore queueSem;
    uint32 numMessages;
    uint32 numWaitingTasks;
    Pointer messageOverflow;
@@ -51,8 +51,8 @@ ErrorCode messageQueueCreate(MessageQueueId *queueId, uint32 size)
       if( ec == ErrorNoError )
       {
          /* initialize the page! */
-         queue->queueSync = NULL;
-         queue->queueSem = NULL;
+         //queue->queueSync = NULL;
+         //queue->queueSem = NULL;
          queue->numMessages = 0;
          queue->numWaitingTasks = 0;
          queue->messageOverflow = NULL;

@@ -7,22 +7,22 @@
  */
 
 /**
- * @defgroup mutex mutex.h: mutex routines
- * @ingroup core
- *
+ * @defgroup mutex mutex.h: mutex routines
+ * @ingroup core
+ *
  * Defines interfaces for implementing mutual exclusion
- */
+ */
 /** @{ */
 
 #include <errorCodes.h>
 #include <types.h>
 
-#ifndef __ndk_mutex_h__
-#define __ndk_mutex_h__
+#ifndef __ndk_local_mutex_h__
+#define __ndk_local_mutex_h__
 
-typedef struct _Mutex *Mutex;
+typedef struct _LocalMutex *LocalMutex;
 
-// TODO: implement all these correctly!
+// TODO: implement all these correctly! (and rename to LocalMutexType, or keep?)
 typedef enum _MutexType
 {
    MutexTypeRecursive = 0,
@@ -36,24 +36,24 @@ typedef enum _MutexType
  *              a valid mutex upon completion.
  * @param type  The type of mutex to be created
  */
-ErrorCode mutexCreate(Mutex *mutex, MutexType type);
+ErrorCode localMutexCreate(LocalMutex *mutex, MutexType type);
 
 /**
  * @param mutex   The mutex to lock
  * @param timeout The time to wait for the mutex to be available
  *                for locking.
  */
-ErrorCode mutexLock(Mutex mutex, Timeout timeout);
+ErrorCode localMutexLock(LocalMutex mutex, Timeout timeout);
 
 /**
  * @param mutex The mutex to unlock
  */
-ErrorCode mutexUnlock(Mutex mutex);
+ErrorCode localMutexUnlock(LocalMutex mutex);
 
 /**
  * @param mutex The mutex to destroy
  */
-ErrorCode mutexDestroy(Mutex *mutex);
+ErrorCode localMutexDestroy(LocalMutex *mutex);
 
 #endif
 

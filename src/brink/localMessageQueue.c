@@ -9,7 +9,7 @@
 #include "localMessageQueue.h"
 #include "expandingQueue.h"
 #include "semaphore.h"
-#include "mutex.h"
+#include <brink/localMutex.h>
 #include "queue.h"
 #include <console.h>
 #include <stdarg.h>
@@ -31,7 +31,7 @@ struct _LocalMessageQueue
    ErrorCode(*get) (void *queue, Pointer *message);
    ErrorCode(*put) (void *queue, Pointer message);
    ErrorCode(*peek) (void *queue, Pointer *message);
-   Mutex mutex;
+   LocalMutex mutex;
 
    Semaphore sem;
 };
@@ -72,7 +72,7 @@ ErrorCode localMessageQueueCreate(LocalMessageQueue *msgq, uint32 size)
    printf("Using queue of %x\n", mq->queue);
 
    semaphoreCreate(&(mq->sem), SemaphoreTypeFIFO, 0);
-   mutexCreate(&(mq->mutex), MutexTypeFIFO);
+   localMutexCreate(&(mq->mutex), MutexTypeFIFO);
 
    *msgq = mq;
 

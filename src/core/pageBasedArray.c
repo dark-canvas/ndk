@@ -8,7 +8,7 @@
 
 #include "pageBasedArray.h"
 #include "arch/i386/pager.h"
-#include "mutex.h"
+#include <brink/localMutex.h>
 #include <console.h>
 #include <stdarg.h>
 

@@ -19,7 +19,7 @@
 #include <pmode.h>
 #include <console.h>
 #include <descgate.h>
-#include <mutex.h>
+#include <brink/localMutex.h>
 
 // Port delcarations
 #define TIMER0_CNTR (0x40)
@@ -53,7 +53,7 @@ struct _GlobalTimer
 {
    uint32 freq;
    volatile uint32 totalTicks;  // TODO: move timerTicks to here!
-   Mutex timerMutex;
+   LocalMutex timerMutex;
 };
 
 struct _Timer
@@ -80,7 +80,7 @@ ErrorCode timerInit(void)
    printf("timerInit: ");
 
    mainTimer.freq = 0;
-   mutexCreate(&mainTimer.timerMutex, MutexTypeRecursive);
+   localMutexCreate(&mainTimer.timerMutex, MutexTypeRecursive);
    listCreate(&timers);
    listIteratorCreate(&li, timers);
 

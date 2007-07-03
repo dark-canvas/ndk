@@ -12,7 +12,7 @@
 // for the export declarations
 #include <console.h>
 #include <memory.h>
-#include <mutex.h>
+#include <brink/localMutex.h>
 #include <timer.h>
 #include <brink/localMessageQueue.h>
 #include <driver.h>
@@ -84,10 +84,10 @@ static const SymbolMapping symExports[] = {
    addExport(localMessageQueuePeek),
    addExport(localMessageQueueReceive),
    addExport(localMessageQueueSend),
-   addExport(mutexCreate),
-   addExport(mutexDestroy),
-   addExport(mutexLock),
-   addExport(mutexUnlock),
+   addExport(localMutexCreate),
+   addExport(localMutexDestroy),
+   addExport(localMutexLock),
+   addExport(localMutexUnlock),
    addExport(outportb),
    addExport(outportw),
    addExport(printf),

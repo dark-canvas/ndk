@@ -6,11 +6,11 @@
  *           www.neuraldk.org
  */
 
-#include "mutex.h"
+#include <brink/localMutex.h>
 #include <list.h>
 #include <task.h>
 
-struct _Mutex
+struct _LocalMutex
 {
    List waitingTasks;
    MutexType type;
@@ -18,11 +18,11 @@ struct _Mutex
    Task owner;
 };
 
-ErrorCode mutexCreate(Mutex *mutex, MutexType type)
+ErrorCode localMutexCreate(LocalMutex *mutex, MutexType type)
 {
-   Mutex mu;
+   LocalMutex mu;
 
-   mu = (Mutex)malloc(sizeof(struct _Mutex));
+   mu = (LocalMutex)malloc(sizeof(struct _LocalMutex));
    listCreate(&(mu->waitingTasks));
    mu->type = type;
    mu->locked = False;
@@ -33,12 +33,12 @@ ErrorCode mutexCreate(Mutex *mutex, MutexType type)
 }
 
 // TODO: SERIALIZE this, and handle timeout :)
-ErrorCode mutexLock(Mutex mutex, Timeout timeout)
+ErrorCode localMutexLock(LocalMutex mutex, Timeout timeout)
 {
    Task task;
    ErrorCode err = ErrorNoError;
 
-   //printf("Locking mutex %x\n", mutex);
+   //printf("Locking LocalMutex %x\n", mutex);
 
    taskGetCurrent(&task);
    if(mutex->locked == True)
@@ -79,16 +79,16 @@ ErrorCode mutexLock(Mutex mutex, Timeout timeout)
    return err;
 }
 
-ErrorCode mutexUnlock(Mutex mutex)
+ErrorCode localMutexUnlock(LocalMutex mutex)
 {
    Task task;
    uint32 length;
 
-   //printf("Unlocking mutex %x\n", mutex);
+   //printf("Unlocking LocalMutex %x\n", mutex);
    taskGetCurrent(&task);
    if(mutex->owner == task)
    {
-      // mutex has been unlocked... check to see if someone wants it!
+      // LocalMutex has been unlocked... check to see if someone wants it!
       listGetLength(mutex->waitingTasks, &length);
       if(length != 0)
       {
@@ -126,7 +126,7 @@ ErrorCode mutexUnlock(Mutex mutex)
    }
 }
 
-ErrorCode mutexDestroy(Mutex *mutex)
+ErrorCode localMutexDestroy(LocalMutex *mutex)
 {
    listDestroy(&((*mutex)->waitingTasks));
    free(*mutex);

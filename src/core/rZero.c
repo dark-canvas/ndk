@@ -24,7 +24,7 @@
 
 #include <malloc.h>
 #include <brink/localMessageQueue.h>
-#include <mutex.h>
+#include <brink/localMutex.h>
 #include <klibc/printf.h>
 
 #define CHECK_FLAG(flags,bit)   ((flags) & (1 << (bit)))
@@ -56,10 +56,10 @@ rZeroSymbolInfo rZeroExports[] = {
    {"messageQueuePeek", (long)localMessageQueuePeek, 0},
    {"messageQueueReceive", (long)localMessageQueueReceive, 0},
    {"messageQueueSend", (long)localMessageQueueSend, 0},
-   {"mutexCreate", (long)mutexCreate, 0},
-   {"mutexDestroy", (long)mutexDestroy, 0},
-   {"mutexLock", (long)mutexLock, 0},
-   {"mutexUnlock", (long)mutexUnlock, 0},
+   {"mutexCreate", (long)localMutexCreate, 0},
+   {"mutexDestroy", (long)localMutexDestroy, 0},
+   {"mutexLock", (long)localMutexLock, 0},
+   {"mutexUnlock", (long)localMutexUnlock, 0},
    {"outportb", (long)outportb, 0},
    {"outportw", (long)outportw, 0},
    {"printf", (long)printf, 0},

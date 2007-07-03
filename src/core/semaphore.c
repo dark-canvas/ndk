@@ -9,14 +9,14 @@
 #include <semaphore.h>
 #include <memory.h>
 #include <task.h>
-#include <mutex.h>
+#include <brink/localMutex.h>
 #include <list.h>
 
 struct _Semaphore
 {
    uint32 value;
    List waitingTasks;
-   Mutex mutex;                 // to syncronize operations on this semaphore
+   LocalMutex mutex;                 // to syncronize operations on this semaphore
 };
 
 ErrorCode semaphoreCreate(Semaphore *semaphore, SemaphoreType type, uint32 initial)
@@ -25,7 +25,7 @@ ErrorCode semaphoreCreate(Semaphore *semaphore, SemaphoreType type, uint32 initi
 
    sem->value = initial;
    listCreate(&(sem->waitingTasks));
-   mutexCreate(&(sem->mutex), MutexTypeFIFO);
+   localMutexCreate(&(sem->mutex), MutexTypeFIFO);
 
    *semaphore = sem;
    return ErrorNoError;
@@ -145,7 +145,7 @@ ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout)
 ErrorCode semaphoreDestroy(Semaphore *semaphore)
 {
    listDestroy(&((*semaphore)->waitingTasks));
-   mutexDestroy(&((*semaphore)->mutex));
+   localMutexDestroy(&((*semaphore)->mutex));
    free(*semaphore);
 
    *semaphore = 0;

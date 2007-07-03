@@ -19,7 +19,7 @@
 #include "gdt.h"
 #include "task.h"
 //#include "vm86.h"
-#include "mutex.h"
+#include "brink/localMutex.h"
 #include "rZero.h"
 #include "pager.h"
 #include "pmode.h"
@@ -124,7 +124,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
    Task splashTask;
    Task idleTask;
    Timer testTimer;
-   Mutex testMutex;
+   LocalMutex testMutex;
    LocalMessageQueue splashQueue;
    DriverContext drvCtx;
    module_t *mod;               // multiboot module structure
@@ -146,9 +146,9 @@ void ndkStart(unsigned long magic, unsigned long addr)
    rZeroFunction = (void (*)(void *))rZeroImports[4].symbolLocation;
    rZeroSetProgress = (void (*)(long))rZeroImports[3].symbolLocation;
 
-   mutexCreate(&testMutex, MutexTypeRecursive | MutexTypeFIFO);
+   localMutexCreate(&testMutex, MutexTypeRecursive | MutexTypeFIFO);
    printf("Creating mutex %x\n", testMutex);
-   mutexLock(testMutex, TimeoutInfinite);
+   localMutexLock(testMutex, TimeoutInfinite);
 
    // create a limited message queue, for now
    messageQueueCreate(&splashQueue, 100);
@@ -261,6 +261,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
    while(1)
    {
       printf("main task is finished\n");
+      printf("hlt loop\n");
       asm("stop: \n hlt \n jmp stop\n");
    }
    return;
