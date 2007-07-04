@@ -6,9 +6,9 @@
  *           www.neuraldk.org
  */
 
-#include "expandingQueue.h"
-#include <list.h>
-#include <queue.h>
+#include <brink/expandingQueue.h>
+#include <brink/list.h>
+#include <brink/queue.h>
 
 struct _ExpandingQueue
 {

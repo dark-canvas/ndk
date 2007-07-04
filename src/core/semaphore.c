@@ -10,7 +10,7 @@
 #include <memory.h>
 #include <task.h>
 #include <brink/localMutex.h>
-#include <list.h>
+#include <brink/list.h>
 
 struct _Semaphore
 {

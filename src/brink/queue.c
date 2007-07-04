@@ -1,4 +1,12 @@
-#include <queue.h>
+/* ndk - [ queue.c ]
+ *
+ * Routines for managing queues
+ *
+ * (c)2007 dcipher / neuraldk
+ *           www.neuraldk.org
+ */
+
+#include <brink/queue.h>
 
 #include <console.h>
 

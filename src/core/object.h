@@ -20,7 +20,7 @@
 #ifndef __ndk_object_h__
 #define __ndk_object_h__
 
-#include <list.h>
+#include <brink/list.h>
 #include <errorCodes.h>
 #include <types.h>
 

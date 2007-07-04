@@ -6,7 +6,7 @@
  *           www.neuraldk.org
  */
 
-#include "list.h"
+#include <brink/list.h>
 #include <stddef.h>
 
 // TODO: ensure head/tail maintained properly across all operations!!!

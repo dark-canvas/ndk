@@ -6,8 +6,8 @@
  *           www.neuraldk.org
  */
 
-#include <hashTable.h>
-#include <list.h>
+#include <brink/hashTable.h>
+#include <brink/list.h>
 
 struct _HashTable
 {

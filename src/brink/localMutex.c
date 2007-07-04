@@ -7,7 +7,7 @@
  */
 
 #include <brink/localMutex.h>
-#include <list.h>
+#include <brink/list.h>
 #include <task.h>
 
 struct _LocalMutex

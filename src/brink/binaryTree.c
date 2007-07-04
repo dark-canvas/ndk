@@ -6,7 +6,7 @@
  *           www.neuraldk.org
  */
 
-#include <binaryTree.h>
+#include <brink/binaryTree.h>
 
 struct _BTreeNode
 {

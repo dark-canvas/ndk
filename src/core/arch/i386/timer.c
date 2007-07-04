@@ -11,7 +11,7 @@
 
 #include <timer.h>
 #include <timer.i386.h>
-#include <list.h>
+#include <brink/list.h>
 #include <pic.h>
 #include <idt.h>
 #include <isr.h>

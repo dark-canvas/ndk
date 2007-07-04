@@ -9,7 +9,7 @@
 #include "tests.h"
 #include <console.h>
 
-#include <binaryTree.h>
+#include <brink/binaryTree.h>
 
 static ErrorCode testBTreeAdd(TestCase me);
 static int32 btreeNumberComparator(Boolean keyComparison, void *data1, void *data2);

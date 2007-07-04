@@ -10,7 +10,7 @@
 #include <console.h>
 #include <console.i386.h>
 
-#include <list.h>
+#include <brink/list.h>
 #include <io.h>
 
 /* The video memory address. */

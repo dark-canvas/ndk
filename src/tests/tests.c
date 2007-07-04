@@ -9,7 +9,7 @@
  */
 
 #include "tests.h"
-#include <list.h>
+#include <brink/list.h>
 #include <timer.h>
 #include <console.h>
 
