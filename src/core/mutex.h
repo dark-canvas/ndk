@@ -42,6 +42,7 @@ ErrorCode mutexCreate(MutexId *mutex, MutexType type);
 
 ErrorCode mutexMap(MutexId mutex, Mutex *mutex);
 
+/* id or pointer */
 ErrorCode mutexUnmap(Mutex *mutex);
 
 /**

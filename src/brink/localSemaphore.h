@@ -14,8 +14,8 @@
 �*/
 /** @{ */
 
-#ifndef __ndk_semaphore__
-#define __ndk_semaphore__
+#ifndef __ndk_local_semaphore__
+#define __ndk_local_semaphore__
 
 #include <errorCodes.h>
 #include <types.h>
