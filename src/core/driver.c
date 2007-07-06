@@ -335,7 +335,7 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
              * finished so that it can return a proper error code 
              */
 
-            semaphoreCreate(&drv->syncSemaphore, SemaphoreTypeFIFO, 0);
+            localSemaphoreCreate(&drv->syncSemaphore, SemaphoreTypeFIFO, 0);
 
             printf("___creating task for driver %x\n", drv);
             taskCreate(&task, NULL, "driverTask", _driverCommonEntry, drv, TaskTypeOS,
@@ -343,7 +343,7 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
                        4096 * 2, 128);
             printf("___got task %x, waiting on init\n", task);
 
-            semaphoreDown(drv->syncSemaphore, TimeoutInfinite);
+            localSemaphoreDown(drv->syncSemaphore, TimeoutInfinite);
 
             /* single use semaphore... no longer needed, so get rid of it */
             // gonna be used for execute/traverse now, as well
@@ -1189,7 +1189,7 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
       //printf("___sending message to queue %x\n", ctx->driver->queue);
       if(localMessageQueueSend(ctx->driver->queue, (Pointer)msg) == ErrorNoError)
       {
-         semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
+         localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
       }
    }
 
@@ -1207,7 +1207,7 @@ static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output)
    {
       //printf("___sending message\n");
       localMessageQueueSend(ctx->driver->queue, (Pointer)msg);
-      semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
+      localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
    }
    return err;
 }
@@ -1224,7 +1224,7 @@ static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input)
    {
       //printf("___sending message\n");
       localMessageQueueSend(ctx->driver->queue, (Pointer)msg);
-      semaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
+      localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
    }
 
    return err;
@@ -1272,7 +1272,7 @@ static void _driverCommonEntry(void *arg)
 
    /* call the init function */
    drv->initReturnCode = drv->init(drv);
-   semaphoreUp(drv->syncSemaphore);
+   localSemaphoreUp(drv->syncSemaphore);
 
    if(drv->initReturnCode == ErrorNoError)
    {
@@ -1300,7 +1300,7 @@ static void _driverCommonEntry(void *arg)
             function = context->location->handlerFunc;
             //printf("___function is %x str %s\n", function, context->location->name);
             *returnVar = function(context->driver, inputVars);
-            semaphoreUp(drv->syncSemaphore);
+            localSemaphoreUp(drv->syncSemaphore);
 
             /*
              * construct a response message

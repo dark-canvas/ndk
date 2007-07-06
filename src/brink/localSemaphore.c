@@ -1,4 +1,4 @@
-/* ndk - [ semaphore.c ]
+/* ndk - [ localSemaphore.c ]
  *
  * Routines for implementing semaphores
  *
@@ -6,22 +6,22 @@
  *           www.neuraldk.org
  */
 
-#include <semaphore.h>
+#include <brink/localSemaphore.h>
 #include <memory.h>
 #include <task.h>
 #include <brink/localMutex.h>
 #include <brink/list.h>
 
-struct _Semaphore
+struct _LocalSemaphore
 {
    uint32 value;
    List waitingTasks;
    LocalMutex mutex;                 // to syncronize operations on this semaphore
 };
 
-ErrorCode semaphoreCreate(Semaphore *semaphore, SemaphoreType type, uint32 initial)
+ErrorCode localSemaphoreCreate(LocalSemaphore *semaphore, SemaphoreType type, uint32 initial)
 {
-   Semaphore sem = (Semaphore)malloc(sizeof(struct _Semaphore));
+   LocalSemaphore sem = (LocalSemaphore)malloc(sizeof(struct _LocalSemaphore));
 
    sem->value = initial;
    listCreate(&(sem->waitingTasks));
@@ -31,7 +31,7 @@ ErrorCode semaphoreCreate(Semaphore *semaphore, SemaphoreType type, uint32 initi
    return ErrorNoError;
 }
 
-ErrorCode semaphoreUp(Semaphore semaphore)
+ErrorCode localSemaphoreUp(LocalSemaphore semaphore)
 {
    uint32 length;
 
@@ -73,7 +73,7 @@ ErrorCode semaphoreUp(Semaphore semaphore)
    return ErrorNoError;
 }
 
-ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout)
+ErrorCode localSemaphoreDown(LocalSemaphore semaphore, Timeout timeout)
 {
    ErrorCode err = ErrorNoError;
    Task task;
@@ -142,7 +142,7 @@ ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout)
    return err;
 }
 
-ErrorCode semaphoreDestroy(Semaphore *semaphore)
+ErrorCode localSemaphoreDestroy(LocalSemaphore *semaphore)
 {
    listDestroy(&((*semaphore)->waitingTasks));
    localMutexDestroy(&((*semaphore)->mutex));

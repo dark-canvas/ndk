@@ -8,7 +8,7 @@
 
 #include "localMessageQueue.h"
 #include "expandingQueue.h"
-#include "semaphore.h"
+#include <brink/localSemaphore.h>
 #include <brink/localMutex.h>
 #include "queue.h"
 #include <console.h>
@@ -33,7 +33,7 @@ struct _LocalMessageQueue
    ErrorCode(*peek) (void *queue, Pointer *message);
    LocalMutex mutex;
 
-   Semaphore sem;
+   LocalSemaphore sem;
 };
 
 struct _Message
@@ -71,7 +71,7 @@ ErrorCode localMessageQueueCreate(LocalMessageQueue *msgq, uint32 size)
 
    printf("Using queue of %x\n", mq->queue);
 
-   semaphoreCreate(&(mq->sem), SemaphoreTypeFIFO, 0);
+   localSemaphoreCreate(&(mq->sem), SemaphoreTypeFIFO, 0);
    localMutexCreate(&(mq->mutex), MutexTypeFIFO);
 
    *msgq = mq;
@@ -89,7 +89,7 @@ ErrorCode localMessageQueueSend(LocalMessageQueue mq, Pointer message)
 
    if(ec == ErrorNoError)
    {
-      ec = semaphoreUp(mq->sem);
+      ec = localSemaphoreUp(mq->sem);
    }
    else
    {
@@ -120,7 +120,7 @@ ErrorCode localMessageQueueReceive(LocalMessageQueue mq, Timeout to, Pointer *me
 
    //mutexLock(mq->mutex, TimeoutInfinite);
 
-   ec = semaphoreDown(mq->sem, to);
+   ec = localSemaphoreDown(mq->sem, to);
    if(ec == ErrorNoError)
    {
       ec = mq->get((void *)mq->queue.queue, message);
@@ -145,7 +145,7 @@ ErrorCode localMessageQueueDestroy(LocalMessageQueue *mq)
    {
       expandingQueueDestroy(&((*mq)->queue.expanding));
    }
-   semaphoreDestroy(&((*mq)->sem));
+   localSemaphoreDestroy(&((*mq)->sem));
 
    free(*mq);
    *mq = 0;

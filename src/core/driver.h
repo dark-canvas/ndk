@@ -34,7 +34,7 @@
 #include <types.h>
 #include <errorCodes.h>
 #include <brink/localMessageQueue.h>
-#include <semaphore.h>
+#include <brink/localSemaphore.h>
 #include <object.h>
 #include <task.h>
 
@@ -83,7 +83,7 @@ typedef struct _DriverParam
 {
    DriverParamType type;
    String name;
-}           *DriverParam;
+} *DriverParam;
 
 typedef DriverVariable (*DriverItemHandlerFunction) (Driver driver, DriverVariable vars[]);
 
@@ -119,7 +119,7 @@ struct _Driver
    DriverInitFunction init;
    DriverFinalFunction final;
    ErrorCode initReturnCode;
-   Semaphore syncSemaphore;
+   LocalSemaphore syncSemaphore;
    Task task;
 };
 
@@ -133,7 +133,7 @@ typedef struct _DriverContext
    Driver driver;
    DriverItem location;
    Pointer contextInfo;
-}             *DriverContext;
+} *DriverContext;
 
 ErrorCode driverCreate(Driver *driver);
 ErrorCode driverCreateFromObject(Driver *driver, Object object);

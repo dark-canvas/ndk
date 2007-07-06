@@ -1,4 +1,4 @@
-/* ndk - [ semaphore.h ]
+/* ndk - [ localSemaphore.h ]
  *
  * Routines for implementing semaphores
  *
@@ -20,7 +20,7 @@
 #include <errorCodes.h>
 #include <types.h>
 
-typedef struct _Semaphore *Semaphore;
+typedef struct _LocalSemaphore *LocalSemaphore;
 
 typedef enum _SemaphoreType
 {
@@ -35,14 +35,14 @@ typedef enum _SemaphoreType
  * @param type The type of semaphore to create
  * @param initial The initial count of the semaphore
  */
-ErrorCode semaphoreCreate(Semaphore *semaphore, SemaphoreType type, uint32 initial);
+ErrorCode localSemaphoreCreate(LocalSemaphore *semaphore, SemaphoreType type, uint32 initial);
 
 /**
  * Increment the semaphore count
  *
  * @param semaphore The semaphore whose count will be incremented
  */
-ErrorCode semaphoreUp(Semaphore semaphore);
+ErrorCode localSemaphoreUp(LocalSemaphore semaphore);
 
 /**
  * Decrement the semaphore count
@@ -51,14 +51,14 @@ ErrorCode semaphoreUp(Semaphore semaphore);
  * @param timeout The ammount of time this function will wait to 
  *                succeed if the count is already 0
  */
-ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout);
+ErrorCode localSemaphoreDown(LocalSemaphore semaphore, Timeout timeout);
 
 /**
  * Destroy a semaphore
  *
  * @param semaphore The semaphore to destroy
  */
-ErrorCode semaphoreDestroy(Semaphore *semaphore);
+ErrorCode localSemaphoreDestroy(LocalSemaphore *semaphore);
 
 #endif
 
