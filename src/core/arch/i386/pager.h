@@ -97,8 +97,8 @@ ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress *addr);   // possib
 
 /* simple page allocator */
 ErrorCode pagerAllocate( PagerHeap heap, uint32 numPages, Pointer *base );
-ErrorCode pagerMap( PagerHeap heap, PhysicalAddress phys );
-ErrorCode pagerMapRange( PagerHeap heap, uint32 numPages, PhysicalAddress phys[] );
+ErrorCode pagerMap( PagerHeap heap, PhysicalAddress phys, Pointer *base );
+ErrorCode pagerMapRange( PagerHeap heap, uint32 numPages, PhysicalAddress phys[], Pointer *base );
 ErrorCode pagerFree( PagerHeap heap, uint32 numPages, Pointer base );
 
 // remove/change

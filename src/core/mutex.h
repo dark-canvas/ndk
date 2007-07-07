@@ -14,13 +14,15 @@
  */
 /** @{ */
 
-#include <errorCodes.h>
-#include <types.h>
-
 #ifndef __ndk_mutex_h__
 #define __ndk_mutex_h__
 
+#include <errorCodes.h>
+#include <types.h>
+#include <brink/localMutex.h>
+
 typedef struct _Mutex *Mutex;
+typedef Pointer MutexId;
 
 // TODO: implement all these correctly! (and rename to LocalMutexType, or keep?)
 /*
@@ -40,7 +42,7 @@ typedef enum _MutexType
  */
 ErrorCode mutexCreate(MutexId *mutex, MutexType type);
 
-ErrorCode mutexMap(MutexId mutex, Mutex *mutex);
+ErrorCode mutexMap(MutexId mutexId, Mutex *mutex);
 
 /* id or pointer */
 ErrorCode mutexUnmap(Mutex *mutex);

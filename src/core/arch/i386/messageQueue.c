@@ -14,6 +14,20 @@
 #include <console.h>
 #include <stdarg.h>
 
+typedef struct _MessageOverflow
+{
+   struct _MessageOverflow *overflow;
+   uint32 numMessages;
+   Pointer messages[ 1022 ];
+} *MessageOverflow;
+
+typedef struct _TaskOverflow
+{
+   struct _TaskOverflow *overflow;
+   uint32 numTasks;
+   Task waitingTasks[ 1022 ];
+} *TaskOverflow;
+
 /* must fit exactly within one page (4096 bytes) */
 struct _MessageQueue
 {
@@ -23,12 +37,14 @@ struct _MessageQueue
    //Semaphore queueSem;
    uint32 numMessages;
    uint32 numWaitingTasks;
-   Pointer messageOverflow;
-   Pointer taskOverflow;
-   /*           PAGE_SIZE -      ints above     - mutex & sem above -     */
-   Pointer messages[ 4096 - sizeof(uint32)*2 - sizeof(Pointer)*2 - 
-                     /*    overflows     -  pointer below                 */
-                     sizeof(Pointer)*2 - sizeof(Pointer)];
+   MessageOverflow messageOverflow;
+   TaskOverflow taskOverflow;
+   /*             PAGE_SIZE -      ints above    - mutex & sem above  -     */
+   Pointer messages[ ( 4096 - sizeof(uint32)*2 - sizeof(Pointer)*2 - 
+                       /*    overflows     -  pointer below                 */
+                       sizeof(Pointer)*2 - sizeof(Pointer) )
+                       /* divided by size of pointer to message             */ 
+                       / sizeof(Pointer) ];
    Task waitingTasks[1];   
 };
 /* somewhere: assert sizeof(struct _MessageQueue) == 4096 */
@@ -63,7 +79,7 @@ ErrorCode messageQueueCreate(MessageQueueId *queueId, uint32 size)
          
          /* free the linearly mapped page in the kernel heap, but don't 
           * deallocate it (it should still be removed from the pager 
-          * stacks
+          * free stack
           */
          pagerUnmap( queue );
       }
@@ -74,10 +90,39 @@ ErrorCode messageQueueCreate(MessageQueueId *queueId, uint32 size)
 
 ErrorCode messageQueueMap(MessageQueueId queueId, MessageQueue *msgq)
 {
+   ErrorCode ec;
+   
+   ec = pagerMap( pagerHeapApps, queueId, (Pointer*)msgq );
+   /** @TODO: also map in overflow pages, if necessary? */
+   
+   return ec;
 }
 
 ErrorCode messageQueueSend(MessageQueue mq, Pointer message)
 {
+   ErrorCode ec = ErrorNoError;
+   Pointer *messageLoc;
+
+   //expandQueueIfNecessary();   
+   if( mq->messageOverflow )
+   {
+      MessageOverflow overflow = (MessageOverflow)mq->messageOverflow;
+      
+      /* get correct overflow page */
+      while(overflow->overflow)
+      {
+         overflow = overflow->overflow;
+      }
+      messageLoc = &overflow->messages[++overflow->numMessages];
+   }
+   else
+   {
+      messageLoc = &mq->messages[++mq->numMessages];
+   }
+   
+   *messageLoc = message;
+   
+   return ec;
 }
 
 ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message)

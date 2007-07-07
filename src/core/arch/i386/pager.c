@@ -226,31 +226,31 @@ ErrorCode pagerAllocate( PagerHeap heap, uint32 numPages, Pointer *base )
    }
 }
 
-ErrorCode pagerMap( PagerHeap heap, PhysicalAddress phys )
+ErrorCode pagerMap( PagerHeap heap, PhysicalAddress phys, Pointer *base )
 {
    ErrorCode ec = ErrorOutOfMemory;
-   Pointer base;
    
    if( _pagerFindContiguousPages( heap, 1, &base ) == ErrorNoError )
    {
-      ec = pagerMapPhysicalToLinear( phys, (LinearAddress)base );
+      ec = pagerMapPhysicalToLinear( phys, (LinearAddress)*base );
    }
    
    return ec;
 }
 
-ErrorCode pagerMapRange( PagerHeap heap, uint32 numPages, PhysicalAddress phys[] )
+ErrorCode pagerMapRange( PagerHeap heap, uint32 numPages, PhysicalAddress phys[], Pointer *base )
 {
    ErrorCode ec = ErrorOutOfMemory;
-   Pointer base;
+   uint32 currentPos;
    uint32 i;
    
-   if( _pagerFindContiguousPages( heap, numPages, &base ) == ErrorNoError )
+   if( _pagerFindContiguousPages( heap, numPages, base ) == ErrorNoError )
    {
+      currentPos = *base;
       for( i = 0; i < numPages; i++ )
       {
-         ec = pagerMapPhysicalToLinear( phys[i], (LinearAddress)base );
-         base = (Pointer)( (uint32)base + 4096 );
+         ec = pagerMapPhysicalToLinear( phys[i], (LinearAddress)currentPos );
+         currentPos += 4096;
          
          /* what to do if this fails? */
          assert( ec == ErrorNoError );

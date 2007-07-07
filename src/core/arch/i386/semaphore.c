@@ -6,6 +6,9 @@
  *           www.neuraldk.org
  */
 
+#include <core/semaphore.h>
+#include <core/task.h>
+
 struct _Semaphore
 {
    uint32 value;
