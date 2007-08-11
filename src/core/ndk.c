@@ -208,6 +208,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
    printf("splash screen is %x\n", splashScreen);
    printf("orig splash screen is -> %x\n", temp);
 
+   /*
    taskCreate(&splashTask,
               NULL,
               "splashscreen",
@@ -219,7 +220,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
 
    // fake initialization
    for(i = 0; i <= 100; i+=10)
-   {
+   { 
       timerDelay(1000);
       //printf("Sending message to queue of %d\n", i);
       messageQueueSend(splashQueue, (Pointer)i);

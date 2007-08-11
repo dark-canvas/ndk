@@ -332,11 +332,13 @@ ErrorCode taskPrintStackTrace(Task task)
    Pointer stackBase;
 
    /* uncomment to remove (lengthy) stack output on each trap/exception */
+   /*
    while(1)
    {
       printf("fault, pausing\n");
       asm("stop: \n hlt \n jmp stop\n");
    }
+   //*/
 
    /* ensure we use the fullscreen when printing the stack trace */
    consoleLockScrollWindow(1, 25);
@@ -356,20 +358,25 @@ ErrorCode taskPrintStackTrace(Task task)
    taskGetStackPointer(task, (Pointer *)&stackPtr);
 
    printf("Stacktrace %x %x %d %d:\n", stackBase, stackPtr, stackSize, stackDirection);
-   if(stackSize > 64)
-      stackSize = 64;           // limit ourselves for now
+   printf("Stack.Begin:\n");
+   if(stackSize > 128)
+      stackSize = 128;           // limit ourselves for now
    for(i = 0; i < stackSize; i++)
    {
       //printf("0x%8x  ", stackBase + stackOffset + (i * stackDirection);
-      printf("%8x  ", *(stackPtr + (i * stackDirection)));
-      if((i + 1 % 8) == 0 && i != 0)
+      if(((i + 1) % 8) == 0 && i != 0)
       {
-         printf("\n");
+         printf("%8x\n",  *(stackPtr + (i * stackDirection)));
          continue;
       }
-      if((i + 1 % 4) == 0 && i != 0)
-         printf(" ");
+      else
+      {
+         printf("%8x  ", *(stackPtr + (i * stackDirection)));
+      }
+      //if(((i + 1) % 4) == 0 && i != 0)
+      //   printf(" ");
    }
+   printf("Stack.End\n");
 
    return ErrorNoError;
 }

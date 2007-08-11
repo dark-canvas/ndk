@@ -47,7 +47,10 @@ ErrorCode testsInit(void)
    //testsPageAllocInit(&group);
    //listAddBack(testGroups, group);
    
-   testsPageArrayInit(&group);
+   //testsPageArrayInit(&group);
+   //listAddBack(testGroups, group);
+   
+   testsPhysDescInit( &group );
    listAddBack(testGroups, group);
 
 #if !STANDALONE

@@ -41,6 +41,7 @@
 
 // TODO: the following defines are from the old memory.c... clean them up!
 #define PAGE_SIZE (4096)
+#define PAGE_SIZE_MASK (4095)
 
 // start allocating at 2GB (linear)
 #define ALLOC_OFFSET     (524288)
@@ -81,11 +82,20 @@ typedef void *PhysicalAddress;
 typedef void *LinearAddress;
 typedef struct _PagerHeap *PagerHeap;
 
+/* should there be another kernel heap, occupying the same space, but expanding 
+ * in the opposite direction, for temporary allocations (ie, the ones made 
+ * while creating mutexes, semaphores and messageQueues?).  Doing so would 
+ * prevent fragmentation!
+ */
 extern PagerHeap pagerHeapKernel;
 extern PagerHeap pagerHeapApps;
 extern PagerHeap pagerHeapShared;
+/** @TODO temporary kernel heap allocating at top, and going down of std kernel heap */
 
 ErrorCode pagerInit(void);
+ErrorCode pagerLock(void);
+ErrorCode pagerUnlock(void);
+ErrorCode pagerInvalidate(void);
 ErrorCode pagerGetPageSize(uint32 *page);
 ErrorCode pagerGetNewPhysical(PhysicalAddress *addr);
 //ErrorCode pagerGetNewLinear(LinearAddress *addr); /* delete ? */
@@ -97,9 +107,11 @@ ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress *addr);   // possib
 
 /* simple page allocator */
 ErrorCode pagerAllocate( PagerHeap heap, uint32 numPages, Pointer *base );
+ErrorCode pagerReserve( PagerHeap heap, uint32 numPages, Pointer *base );
 ErrorCode pagerMap( PagerHeap heap, PhysicalAddress phys, Pointer *base );
 ErrorCode pagerMapRange( PagerHeap heap, uint32 numPages, PhysicalAddress phys[], Pointer *base );
 ErrorCode pagerFree( PagerHeap heap, uint32 numPages, Pointer base );
+ErrorCode pagerFreePhysical( PhysicalAddress addr );
 
 // remove/change
 //ErrorCode pagerMapPage(unsigned long physAddr);

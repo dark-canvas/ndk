@@ -13,7 +13,7 @@ struct _Semaphore
 {
    uint32 value;
    //Mutex mutex;   // needed?  Or simply cli/sti these functions?
-   Task waitingTasks[ 4096 - sizeof(uint32) ];
+   Task waitingTasks[ (4096 - sizeof(uint32)) / sizeof(Task) ];
 };
 
 ErrorCode semaphoreCreate(SemaphoreId *semaphoreId, SemaphoreType type, uint32 initial)

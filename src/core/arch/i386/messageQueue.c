@@ -60,6 +60,9 @@ ErrorCode messageQueueCreate(MessageQueueId *queueId, uint32 size)
    ErrorCode ec = ErrorBadParam;
    MessageQueue queue;
    
+   // assume kernel code/data/stack descriptors (task gate?)
+   //taskEnterKernel();
+   
    if( queueId )
    {
       /* initially allocate to the kernel heap */
@@ -127,6 +130,30 @@ ErrorCode messageQueueSend(MessageQueue mq, Pointer message)
 
 ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message)
 {
+   ErrorCode ec = ErrorNoError;
+   Pointer *messageLoc;
+
+   //expandQueueIfNecessary();   
+   if( mq->messageOverflow )
+   {
+      MessageOverflow overflow = (MessageOverflow)mq->messageOverflow;
+      
+      /* get correct overflow page */
+      while(overflow->overflow)
+      {
+         overflow = overflow->overflow;
+      }
+      messageLoc = &overflow->messages[overflow->numMessages];
+   }
+   else
+   {
+      messageLoc = &mq->messages[mq->numMessages];
+   }
+   
+   /* this isn't correct!  This will make a LIFO queue...! */
+   *message = *messageLoc;
+   
+   return ec;
 }
 
 ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message)

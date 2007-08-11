@@ -108,7 +108,8 @@ void stdHandler(short exceptionNum, short cs, long ip, short error, short taskRe
       printf("   Error Code: 0x%x [ Index: 0x%x, Type:%d ]\n", error, error >> 3, error & 7);
    }
    printf("Task Register: 0x%x\n", (long)taskReg);
-   printf("       EFlags: 0x%8x\n\n", (long)eflags);
+   printf("       EFlags: 0x%8x\n", (long)eflags);
+   printf("          CR2: 0x%8x\n\n", getCR2() );
 
    printf("ds: 0x%2x \teax: 0x%8x \tedi: 0x%8x\n", (long)ds, eax, edi);
    printf("es: 0x%2x \tebx: 0x%8x \tesi: 0x%8x\n", (long)es, ebx, esi);
@@ -116,6 +117,7 @@ void stdHandler(short exceptionNum, short cs, long ip, short error, short taskRe
    printf("gs: 0x%2x \tedx: 0x%8x \tesp: 0x%8x\n", (long)gs, edx, esp);
    printf("ss: 0x%2x \n", (long)ss);
 
+   //pagerDumpStats();
    taskGetCurrent(&task);
    taskPrintStackTrace(task);
 

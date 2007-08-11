@@ -550,7 +550,7 @@ static void rdoff2Relocate(Object obj, ObjectRDOFF2 rdoff2)
       totalLength += section->length;
    }
 
-   /** @TODO: test: usage of page allocator from apps heap (also round up potential uses 1 too many pages) */
+   /** @TODO: test: usage of page allocator from apps heap (also round up potentially uses 1 too many pages) */
    //newLoc = (void *)malloc(totalLength);
    pagerAllocate( pagerHeapApps, (totalLength + 4096) / 4096, &newLoc );
 
