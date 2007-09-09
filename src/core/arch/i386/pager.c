@@ -237,7 +237,14 @@ ErrorCode pagerUnmap(LinearAddress lin)
    {
       pages[ index ] = 0;
       invalidatePage( index * 4096 );
+      //invalidatePage( (PointerType)(pages + index) & 0xfffff000 ); // invalidate the translation page too?
    }
+   else
+   {
+      err = ErrorBadParam;
+   }
+   
+   return err;
 }
 
 ErrorCode pagerUnmapRange( LinearAddress lin, uint32 numPages)
@@ -340,6 +347,8 @@ ErrorCode pagerReserve( PagerHeap heap, uint32 numPages, Pointer *base )
    {
       err = ErrorOutOfMemory;
    }
+   
+   return err;
 }
 
 ErrorCode pagerMap( PagerHeap heap, PhysicalAddress phys, Pointer *base )

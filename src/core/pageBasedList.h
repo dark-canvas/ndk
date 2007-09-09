@@ -21,6 +21,12 @@
 
 typedef PhysicalAddress PageListId;
 typedef struct _PageList *PageList;
+/* 
+ * Potential Problem!  If page list is remapped via an add, its nodes will no longer 
+ * be accurate.  One possible solution is to use an offset from the base of the 
+ * page list.
+ */
+typedef PointerType PageListNode;
 
 /** 
  * due to the main consumers of PageList being already synchronized (mutex, semaphore, and 
@@ -30,13 +36,21 @@ typedef struct _PageList *PageList;
 
 ErrorCode pageListCreate(PageListId *listId, uint32 offsetInFirstPage);
 ErrorCode pageListMap(PageListId id, PageList *handle);
-ErrorCode pageListUnmap(PageListId id);
+ErrorCode pageListUnmap(PageList list);
 ErrorCode pageListDestroy(PageList *handle);
 ErrorCode pageListDestroyById(PageListId listId);
 /** could remap handle, hense pointer to pointer */
-ErrorCode pageListAdd(PageList *handle, Pointer data );  /* data should be a physical mem descriptor! */
+/* data should be a physical mem descriptor, in order to me able to map into
+ * another address space, but anything code be passed in (eg. even just an integer)
+ */
+ErrorCode pageListAdd(PageList *handle, Pointer data );
 /** could remap handle, hense pointer to pointer */
 ErrorCode pageListRemove(PageList *handle, Pointer data);
+
+/* functions to iterate through the list... */
+ErrorCode pageListGetFirst( PageList list, PageListNode *first );
+ErrorCode pageListGetNext( PageList list, PageListNode *next );
+ErrorCode pageListGetData( PageList list, PageListNode node, Pointer *data );
 
 #endif
 

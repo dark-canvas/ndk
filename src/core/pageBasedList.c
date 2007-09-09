@@ -1,6 +1,7 @@
 #include "pageBasedList.h"
 
 #include <assert.h>
+#include <core/arch/i386/pager.h>
 
 /**
  * Singly linked for page based linked list.  Doubly would limit the 
@@ -8,18 +9,32 @@
  * and increases complexity.  Users require only forward traversal (main 
  * users are mutex and semaphore) 
  */
-typedef struct _PageListNode
+typedef struct _PageListNodePrivate
 {
    uint32 next;
    Pointer data;  /* points to a physical memory descriptor? */
-} PageListNode;
+} PageListNodePrivate;
 
-/* 4096/sizeof(PageListNode) - sizeof_variables_above/sizeof(PageListNode) */
+/* 4096/sizeof(PageListNodePrivate) - sizeof_variables_above/sizeof(PageListNodePrivate) */
 #define NODES_PER_FIRST_PAGE  (512 - 3)
-/* 4096/sizeof(PageListNode) - sizeof_variables_above/sizeof(PageListNode) */
-#define NODES_PER_PAGE        (4096 / sizeof(PageListNode) - 1)
+/* 4096/sizeof(PageListNodePrivate) - sizeof_variables_above/sizeof(PageListNodePrivate) */
+#define NODES_PER_PAGE        (4096 / sizeof(PageListNodePrivate) - 1)
 
 #define PAGE_LIST_NO_NEXT     (0xffffffff)
+
+/*
+ * Layout in linear memory:
+ * 
+ * [ Page n          ] [ Page n + 1       ] [ Page n + 2       ]
+ * [ PageList        ] [ PageListOverflow ] [ PageListOverflow ]
+ *
+ * Before iterating into any overflow page this code must check to see if 
+ * that page is mapped, and if so, that the previous pages nextPage pointer 
+ * equals the overflow page's physical address.  If not, then the entire 
+ * PageList must be realloced (would indicate that another process has 
+ * expanded the list, and so this process must now adapt to include the 
+ * updated list. 
+ */
 
 struct _PageList
 {
@@ -29,11 +44,11 @@ struct _PageList
    uint32 tail;
    uint32 count;
    uint32 total;
-   PageListNode nodes[ NODES_PER_FIRST_PAGE ];  
+   PageListNodePrivate nodes[ NODES_PER_FIRST_PAGE ];  
 };
 /* assert sizeof(struct _PageList) == PageSize */
 
-struct _PageListOverflow
+typedef struct _PageListOverflow
 {
    /* 
     * One could actually look at this as a complete page of nodes, but where nodes[0] is special 
@@ -42,8 +57,11 @@ struct _PageListOverflow
     */
    PhysicalAddress nextPage;
    uint32 padding;
-   PageListNode nodes[ NODES_PER_PAGE ];
+   PageListNodePrivate nodes[ NODES_PER_PAGE ];
 } PageListOverflow;
+
+static ErrorCode _pageListEnsureConsistency(PageList *handle);
+static ErrorCode _pageListGrow( PageList *list );
 
 ErrorCode pageListCreate(PageListId *listId, uint32 offsetInFirstPage)
 {
@@ -60,11 +78,12 @@ ErrorCode pageListCreate(PageListId *listId, uint32 offsetInFirstPage)
          int i;
          
          /* initialize the page! */
-         list->nextPage = NULL;
+         list->nextPage = NULL;  /* should this be PAGE_LIST_NO_NEXT as well? */
          list->head = 0;
          list->tail = 0;
          list->count = 0;
          list->total = NODES_PER_FIRST_PAGE;
+         list->totalPages = 1;
          
          /* link all the existing nodes already */
          for( i = 0; i < list->total - 1; i++ )
@@ -72,39 +91,128 @@ ErrorCode pageListCreate(PageListId *listId, uint32 offsetInFirstPage)
             list->nodes[i].next = i+1;
             list->nodes[i].data = NULL;
          }
+         
          /* ensure the final one points to special value - will spawn a realloc once used */
          list->nodes[i].next = PAGE_LIST_NO_NEXT;
          list->nodes[i].data = NULL;
          
-         /* and return the physical page pointer */
-         pagerGetPhysical( list, (Pointer*)&listId );
+         printf("set final node %d to have no next\n", i);
+                  
+         /* and return the physical page pointer */         
+         
+         pagerGetPhysical( list, (Pointer*)listId );
          
          /* free the linearly mapped page in the kernel heap, but don't 
           * deallocate it (it should still be removed from the pager 
           * free stack
           */
          pagerUnmap( list );
-      }      
+      }
+      else
+      {
+         assert(0);
+      }
    }
+   else
+   {
+      assert(0);
+   }
+   
+   return ec;
 }
 
 ErrorCode pageListMap(PageListId id, PageList *handle)
 {
+   ErrorCode ec;
+   PageList list;
+   
    /* find enough contiguous pages for mapped(id)->totalPages & */
    /* map them into place, or just map the head for now? */
    /* return the linear pointer that begins the structure */
+   
+   ec = pagerMap( pagerHeapKernel, id, (Pointer*)&list );
+   if( ec == ErrorNoError )
+   {
+      uint32 totalPages = list->totalPages;
+      PhysicalAddress currentPhysicalPage;
+      LinearAddress currentLinearPage;
+      
+      assert( pagerUnmap( list ) == ErrorNoError );
+      
+      ec = pagerReserve( pagerHeapShared, totalPages, (Pointer*)&list );
+      if( ec == ErrorNoError )
+      {
+         currentPhysicalPage = (PhysicalAddress)id;
+         currentLinearPage = (LinearAddress)list;
+         
+         printf("Reserved %d pages for PageList 0x%x at 0x%x\n",
+            totalPages, id, list ); 
+         
+         while( totalPages-- )
+         {
+            //pagerMap( pagerHeapShared, currentPhysicalPage, currentLinearPage );
+            pagerMapPhysicalToLinear( currentPhysicalPage, currentLinearPage ); 
+            printf("pageListMap page %d 0x%x -> 0x%x\n",
+               totalPages+1, currentPhysicalPage, currentLinearPage );
+            
+            currentPhysicalPage = ((PageListOverflow*)currentPhysicalPage)->nextPage;
+            currentLinearPage = (LinearAddress)((uint32)currentLinearPage + PAGE_SIZE);
+         }
+         *handle = list;
+      } 
+   }
+   
+   return ec;
 }
 
-ErrorCode pageListUnmap(PageListId id)
+ErrorCode pageListUnmap(PageList list)
 {
+   /* must first calculate how many pages are actually mapped of the list */
+   /* _pageListEnsureConsistency() has an algorithm for this */
+   ErrorCode ec = ErrorNoError;
+   PhysicalAddress nextPageFromList, listId;
+   LinearAddress currentAddress;
+   uint32 numPages = 1;
+   
+   pagerGetPhysical( list, &listId );
+   printf("_pageListUnmap on 0x%8x, id 0x%8x\n", list, listId);
+   
+   nextPageFromList = list->nextPage;
+   currentAddress = (LinearAddress)list;
+   pagerUnmap( list );
+   
+   while( nextPageFromList != NULL )
+   {
+      PhysicalAddress nextPageFromPager;
+      
+      currentAddress = (PhysicalAddress)( (uint32)currentAddress + PAGE_SIZE );
+      pagerGetPhysical( currentAddress, &nextPageFromPager );
+      
+      if( nextPageFromPager != nextPageFromList )
+      {
+         /* the list doesn't extend this far, so exit */
+         break;
+      }
+
+      nextPageFromList = ((PageListOverflow *)nextPageFromList)->nextPage;
+      numPages++;
+      
+      pagerUnmap( currentAddress );
+   }
+   
+   printf("Unmapped %d pages of list\n", numPages);
+   
+   return ec;
 }
 
 ErrorCode pageListDestroy(PageList *handle)
 {
+   return ErrorNotImplemented;
 }
 
 ErrorCode pageListDestroyById(PageListId listId)
 {
+   return ErrorNotImplemented;
 }
 
 /** could remap handle, hense pointer to pointer */
@@ -116,28 +224,263 @@ ErrorCode pageListAdd(PageList *handle, Pointer data)
    {
       uint32 nextAvailable;
       
-      if( (*handle)->nodes[ (*handle)->tail ].next == PAGE_LIST_NO_NEXT )
+      ec = _pageListEnsureConsistency( handle );
+      if( ec == ErrorNoError )
       {
-         /* (*handle) may be updated/moved due to this call */
-         /** @TODO ec = _pageListGrow( handle ); */
+         if( (*handle)->nodes[ (*handle)->tail ].next == PAGE_LIST_NO_NEXT )
+         {
+            /* (*handle) may be updated/moved due to this call */
+            ec = _pageListGrow( handle );
+            
+            /* not sure how to handle... */
+            assert( ec == ErrorNoError );
+         }
          
-         /* not sure how to handle... */
-         assert( ec == ErrorNoError );
+         if( (*handle)->count == 0 )
+         {
+            /* first addition, add as tail (and head) */
+            nextAvailable = (*handle)->tail;
+         }
+         else
+         {
+            /* map next available node to end, and update tail */
+            nextAvailable = (*handle)->nodes[ (*handle)->tail ].next;
+         }   
+
+         (*handle)->nodes[ nextAvailable ].data = data;
+         //(*handle)->nodes[ nextAvailable ].next = PAGE_LIST_NO_NEXT;
+         (*handle)->tail = nextAvailable;
+         
+         (*handle)->count++;
       }
-      
-      /* map next available node to end, and update tail */
-      nextAvailable = (*handle)->nodes[ (*handle)->tail ].next;
-      (*handle)->nodes[ nextAvailable ].data = data;
-      (*handle)->nodes[ nextAvailable ].next = PAGE_LIST_NO_NEXT;
-      (*handle)->tail = nextAvailable;
    }
    else
    {
       ec = ErrorBadObject;
    }
+   
+   return ec;
 }
 
 /** could remap handle, hense pointer to pointer */
 ErrorCode pageListRemove(PageList *handle, Pointer data)
 {
+   return ErrorNotImplemented;
+}
+
+ErrorCode pageListGetFirst( PageList list, PageListNode *first )
+{
+   ErrorCode ec = ErrorNotFound;
+   PageListNodePrivate *node;
+   
+   if( list->count )
+   {
+      node = &list->nodes[ list->head ];
+
+      printf("list 0x%8x head is %d node is 0x%8x\n", list, list->head, node );
+      
+      *first = (PointerType)node - (PointerType)list;
+      
+      printf("returning pointer of %d\n", *first );
+      
+      ec = ErrorNoError;
+   }
+   
+   return ec;
+}
+
+ErrorCode pageListGetNext( PageList list, PageListNode *next )
+{
+   ErrorCode ec = ErrorNotFound;
+   PointerType offset;
+   PageListNodePrivate *node;
+   
+   if( next )
+   {
+      offset = (PointerType)list + (PointerType)(*next);
+      node = (PageListNodePrivate*)offset;
+      
+      printf("get next of 0x%8x\n", offset);
+      
+      if( node != &list->nodes[ list->tail ] )
+      {
+         printf("next is %d\n", node->next);
+
+         node = &list->nodes[ node->next ];
+         *next = (PointerType)node - (PointerType)list;
+      
+         ec = ErrorNoError;
+      }
+   }   
+   
+   return ec;
+}
+   
+ErrorCode pageListGetData( PageList list, PageListNode node, Pointer *data )
+{
+   ErrorCode ec = ErrorNotFound;
+   PointerType offset;
+   PageListNodePrivate *privnode;
+   
+   if( node )
+   {
+      offset = (PointerType)list + (PointerType)node;
+      privnode = (PageListNodePrivate*)offset;
+      
+      printf("getting data from 0x%8x (0x%8x + 0x%8x)\n", privnode, list, node );
+      *data = privnode->data;
+      
+      ec = ErrorNoError;
+   }
+   
+   return ec;
+}
+
+static ErrorCode _pageListEnsureConsistency(PageList *handle)
+{
+   ErrorCode ec = ErrorNoError;
+   PageList list = *handle;
+   PhysicalAddress nextPageFromList, listId;
+   LinearAddress currentAddress;
+   uint32 numPages = 1;
+   
+   pagerGetPhysical( list, &listId );
+
+   printf("_pageListEnsureConsistency on 0x%8x, id 0x%8x\n", list, listId);
+   
+   /* ensure all the next pointers are valid, otherwise realloc */
+   nextPageFromList = list->nextPage;
+   currentAddress = (LinearAddress)list;
+   
+   printf("nextPageFromList 0x%8x\n", nextPageFromList);
+   while( nextPageFromList != NULL )
+   {
+      PhysicalAddress nextPageFromPager;
+      
+      currentAddress = (PhysicalAddress)( (uint32)currentAddress + PAGE_SIZE );
+      pagerGetPhysical( currentAddress, &nextPageFromPager );
+      
+      if( nextPageFromPager != nextPageFromList )
+      {
+         printf("Noted inconsisency with pagerlist (id=%8x) at page %d expecting %8x got %8x\n",
+            listId, numPages+1, nextPageFromList, nextPageFromPager );
+         ec = pagerUnmapRange( list, numPages );
+         if( ec == ErrorNoError )
+         {
+            ec = pageListMap( listId, handle );
+            printf("Remapped listId %8x to %8x\n", listId, *handle );
+         }
+      }
+      
+      nextPageFromList = ((PageListOverflow *)nextPageFromList)->nextPage;
+      numPages++;
+   }
+   
+   /* 
+    * just a quick check... if we iterated the whole list, check that the number of pages
+    * we iterated is what the list header actually contains!
+    */
+   if( nextPageFromList == NULL )
+   {
+      assert( numPages == list->totalPages );
+   }
+   
+   return ec;
+}
+
+/** @TODO: return usable errorcodes */
+static ErrorCode _pageListGrow( PageList *list )
+{
+   PointerType nextPage;
+   PageListOverflow *overflow;
+   PhysicalAddress physicalAddr = NULL;
+   PhysicalAddress listId;
+   PageListNodePrivate *privnode;
+   PointerType nodeptr;
+   uint32 i;
+   
+   /* check if we can map a page onto the end to extend this list */
+   nextPage = (PointerType)&(*list)[ (*list)->totalPages ];
+   
+   printf("_pageListGrow: Checking if 0x%8x is already mapped\n", nextPage);
+   
+   /* 
+    * don't really care if getPhysical returns an error, as physicalAddr is 
+    * preset to NULL to indicate the page doesn't exist
+    */
+   pagerGetPhysical( nextPage, &physicalAddr );
+   if( physicalAddr == 0 )
+   {
+      /* map a new page in... */
+      
+      printf("_pageListGrow -> next page is available, using it!\n");
+      
+      pagerGetNewPhysical( &physicalAddr );
+      pagerMapPhysicalToLinear( physicalAddr, nextPage );
+      
+      (*list)[ (*list)->totalPages - 1 ].nextPage = nextPage;
+      (*list)->totalPages++;
+      
+      overflow = (PageListOverflow*)nextPage;
+   }
+   else
+   {
+      PageList oldlist;
+      
+      printf("_pageListGrow -> must relocate!\n");
+      
+      /* first add a new physical page into the mix */
+      pagerGetNewPhysical( &physicalAddr );
+      /* 
+       * because sizeof(struct _PageSize) == PAGE_SIZE the following will 
+       * set the last pointer to the newly allocated page.  Shouldn't need 
+       * to set the new pages nextPage pointer yet, it'll be initialized after 
+       * it's remapped
+       */
+      assert( (*list)[ (*list)->totalPages - 1 ].nextPage == NULL );
+      (*list)[ (*list)->totalPages - 1 ].nextPage = physicalAddr;
+      (*list)->totalPages++;
+      
+      pagerGetPhysical( (*list), &listId );
+      pageListUnmap( (*list) );
+      oldlist = (*list);
+      
+      pageListMap( listId, list );
+      printf("remapping listid 0x%8x: 0x%8x -> 0x%8x\n", listId, oldlist, (*list) );
+      
+      overflow = (PageListOverflow*)&(*list)[ (*list)->totalPages - 1 ];
+   }
+
+   /* now initialized the final page... */
+   overflow->nextPage = NULL;//PAGE_LIST_NO_NEXT;
+   overflow->padding = 0x12345678; /* just for ease of debugging... */
+
+   /* we're expanding, therefore (*list)->tail is in use, and is the last available 
+    * spot in the list... update it's next to point to this new node (remember that 
+    * overflow->nextPage and overflow->padding act as a node, but we skip over it)
+    */
+   assert( (*list)->nodes[ (*list)->tail ].next == PAGE_LIST_NO_NEXT );
+   (*list)->nodes[ (*list)->tail ].next = (*list)->total + 1; 
+   
+   privnode = &overflow->nodes[0];
+   nodeptr = (*list)->total + 2;
+   for( i = 0; i < NODES_PER_PAGE - 1; i++) 
+   {
+      //printf("setting %d (node %d -> 0x%8x) to %d\n", 
+      //   i, nodeptr-1, privnode, nodeptr );
+
+      privnode->next = nodeptr;
+      privnode->data = NULL;
+      
+      privnode++;
+      nodeptr++;
+   }
+   //printf("setting %d (node %d -> 0x%8x) to PAGE_LIST_NO_NEXT\n", 
+   //      i, nodeptr-1, privnode, nodeptr );
+   privnode->next = PAGE_LIST_NO_NEXT;
+   privnode->data = NULL;
+   
+   (*list)->total += NODES_PER_PAGE + 1;
+   
+   return ErrorNoError;
 }

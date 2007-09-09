@@ -7,12 +7,12 @@
  */
 
 /**
- * @defgroup Error errorCodes.h: Error codes
- * @ingroup core
- *
- * This file defines all the possible error codes returned by kernel
+ï¿½* @defgroup Error errorCodes.h: Error codes
+ï¿½* @ingroup core
+ï¿½*
+ï¿½* This file defines all the possible error codes returned by kernel
  * functions
- */
+ï¿½*/
 /** @{ */
 
 #ifndef __ndk_errorcodes_h__
@@ -39,6 +39,7 @@ typedef enum _ErrorCode
    ErrorTimedOut,
    ErrorOutOfMemory,
    ErrorOutOfBounds,
+   ErrorOutOfState,
    ErrorUnknown,
    // driver specific error codes
    ErrorDriverNotFound = 0x02000000,

@@ -40,7 +40,7 @@ ErrorCode testsInit(void)
 
    //testsBTreeInit(&group);
    //listAddBack(testGroups, group);
-
+   
    testsDriverManagerInit(&group);
    listAddBack(testGroups, group);
    
@@ -50,8 +50,11 @@ ErrorCode testsInit(void)
    //testsPageArrayInit(&group);
    //listAddBack(testGroups, group);
    
-   testsPhysDescInit( &group );
-   listAddBack(testGroups, group);
+   //testsPhysDescInit( &group );
+   //listAddBack(testGroups, group);
+   
+   testsPageListInit( &group );
+   listAddBack( testGroups, group );
 
 #if !STANDALONE
    testsMutexInit(&group);
