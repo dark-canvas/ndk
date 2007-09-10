@@ -21,6 +21,7 @@ static ErrorCode testsPageListMap(TestCase me);
 static ErrorCode testsPageListAdd(TestCase me);
 static ErrorCode testsPageListRemoveFirst(TestCase me);
 static ErrorCode testsPageListRemoveLast(TestCase me);
+static ErrorCode testsPageListRemoveNext(TestCase me);
 
 static void dumpList(void);
 
@@ -49,6 +50,10 @@ ErrorCode testsPageListInit(TestGroup * group)
    testCaseCreate(&tc, "pageListAdd", testsPageListAdd);
    testGroupAddTestCase(*group, tc);
    testCaseCreate(&tc, "pageListRemoveLast", testsPageListRemoveLast);
+   testGroupAddTestCase(*group, tc);
+   testCaseCreate(&tc, "pageListAdd", testsPageListAdd);
+   testGroupAddTestCase(*group, tc);
+   testCaseCreate(&tc, "pageListRemoveNext", testsPageListRemoveNext);
    testGroupAddTestCase(*group, tc);
    
    return ErrorNoError;
@@ -134,6 +139,38 @@ static ErrorCode testsPageListRemoveLast(TestCase me)
       {
          printf( "Received %d element of 0x%8x\n", i++, data );
       }
+      pageListDump( list );
+   }
+   
+   return err;
+}
+
+/* removes every other item in list using an iterator... */
+static ErrorCode testsPageListRemoveNext(TestCase me)
+{
+   ErrorCode err = ErrorOutOfState;
+   Pointer data;
+   PageListNode node;
+   uint32 i = 0;
+   
+   if( list )
+   {
+      err = ErrorNoError;
+      
+      pageListGetFirst( list, &node );
+      do
+      {
+         if( pageListRemoveNext( list, node, &data ) == ErrorNoError )
+         {
+            printf( "Received %d element of 0x%8x\n", i++, data );
+         }
+         else
+         {
+            printf( "Error getting next\n" );
+            break;
+         }
+      }
+      while( pageListGetNext( list, &node ) == ErrorNoError );
       pageListDump( list );
    }
    

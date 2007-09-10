@@ -599,10 +599,11 @@ ErrorCode pageListRemoveNext( PageList list, PageListNode node, Pointer *data )
       /* remove node->next, and place it after tail */
       privnode = &list->nodes[ node ];
       nextnode = &list->nodes[ privnode->next ];
-      privnode->next = nextnode->next;
-      
+      tailnode = &list->nodes[ list->tail ];
+
       temp = tailnode->next;
       tailnode->next = privnode->next;
+      privnode->next = nextnode->next;
       nextnode->next = temp;
       
       /* return the data, and invalidate it in the node */
