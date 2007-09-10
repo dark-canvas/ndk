@@ -24,7 +24,7 @@ typedef struct _PageList *PageList;
 /* 
  * Potential Problem!  If page list is remapped via an add, its nodes will no longer 
  * be accurate.  One possible solution is to use an offset from the base of the 
- * page list.
+ * page list... @TODO: why not just use an index rather then an offset?!
  */
 typedef PointerType PageListNode;
 
@@ -45,12 +45,22 @@ ErrorCode pageListDestroyById(PageListId listId);
  */
 ErrorCode pageListAdd(PageList *handle, Pointer data );
 /** could remap handle, hense pointer to pointer */
-ErrorCode pageListRemove(PageList *handle, Pointer data);
+ErrorCode pageListRemove(PageList *handle, Pointer data);   /* see below... is this one needed? */
 
 /* functions to iterate through the list... */
 ErrorCode pageListGetFirst( PageList list, PageListNode *first );
 ErrorCode pageListGetNext( PageList list, PageListNode *next );
 ErrorCode pageListGetData( PageList list, PageListNode node, Pointer *data );
+
+/* functions to remove from the list... */
+ErrorCode pageListRemoveFirst( PageList list, Pointer *data );
+ErrorCode pageListRemoveLast( PageList list, Pointer *data ); /* wont be easy with singly-linked list */
+ErrorCode pageListRemoveNext( PageList list, PageListNode node, Pointer *data );
+
+/* functions to insert into the middle of the list... ? */
+
+/* debug function... */
+ErrorCode pageListDump( PageList list );
 
 #endif
 

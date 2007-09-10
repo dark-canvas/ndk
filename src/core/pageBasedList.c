@@ -275,11 +275,14 @@ ErrorCode pageListGetFirst( PageList list, PageListNode *first )
    
    if( list->count )
    {
+      /*
       node = &list->nodes[ list->head ];
 
       printf("list 0x%8x head is %d node is 0x%8x\n", list, list->head, node );
       
       *first = (PointerType)node - (PointerType)list;
+      */
+      *first = list->head;
       
       printf("returning pointer of %d\n", *first );
       
@@ -292,22 +295,24 @@ ErrorCode pageListGetFirst( PageList list, PageListNode *first )
 ErrorCode pageListGetNext( PageList list, PageListNode *next )
 {
    ErrorCode ec = ErrorNotFound;
-   PointerType offset;
+   //PointerType offset;
    PageListNodePrivate *node;
    
    if( next )
    {
-      offset = (PointerType)list + (PointerType)(*next);
-      node = (PageListNodePrivate*)offset;
+      //offset = (PointerType)list + (PointerType)(*next);
+      //node = (PageListNodePrivate*)offset;
+      node = &list->nodes[ (*next) ];
       
-      printf("get next of 0x%8x\n", offset);
+      //printf("get next of 0x%8x\n", offset);
       
-      if( node != &list->nodes[ list->tail ] )
+      if( /*node != &list->nodes[ list->tail ]*/ (*next) != list->tail )
       {
          printf("next is %d\n", node->next);
 
-         node = &list->nodes[ node->next ];
-         *next = (PointerType)node - (PointerType)list;
+         //node = &list->nodes[ node->next ];
+         //*next = (PointerType)node - (PointerType)list;
+         *next = node->next;
       
          ec = ErrorNoError;
       }
@@ -319,13 +324,14 @@ ErrorCode pageListGetNext( PageList list, PageListNode *next )
 ErrorCode pageListGetData( PageList list, PageListNode node, Pointer *data )
 {
    ErrorCode ec = ErrorNotFound;
-   PointerType offset;
+   //PointerType offset;
    PageListNodePrivate *privnode;
    
    if( node )
    {
-      offset = (PointerType)list + (PointerType)node;
-      privnode = (PageListNodePrivate*)offset;
+      //offset = (PointerType)list + (PointerType)node;
+      //privnode = (PageListNodePrivate*)offset;
+      privnode = &list->nodes[ node ];
       
       printf("getting data from 0x%8x (0x%8x + 0x%8x)\n", privnode, list, node );
       *data = privnode->data;
@@ -453,7 +459,8 @@ static ErrorCode _pageListGrow( PageList *list )
 
    /* now initialized the final page... */
    overflow->nextPage = NULL;//PAGE_LIST_NO_NEXT;
-   overflow->padding = 0x12345678; /* just for ease of debugging... */
+   overflow->padding = PAGE_LIST_NO_NEXT; /* ensure this next pointer isn't valid, it may be 
+                                             iterated over (eg. pageListRemoveLast) */
 
    /* we're expanding, therefore (*list)->tail is in use, and is the last available 
     * spot in the list... update it's next to point to this new node (remember that 
@@ -483,4 +490,160 @@ static ErrorCode _pageListGrow( PageList *list )
    (*list)->total += NODES_PER_PAGE + 1;
    
    return ErrorNoError;
+}
+
+/* 
+ * should remove perform a potential remap if an empty page occurs, or perhaps 
+ * add in a compaction function? 
+ */
+ErrorCode pageListRemoveFirst( PageList list, Pointer *data )
+{
+   ErrorCode ec = ErrorNoError;
+   PageListNodePrivate *privnode, *tailnode;
+   PointerType temp;
+   
+   if( list->count )
+   {
+      /* remove head, and place it after tail */
+      privnode = &list->nodes[ list->head ];
+      tailnode = &list->nodes[ list->tail ];
+      
+      temp = tailnode->next;
+      tailnode->next = list->head;
+      list->head = privnode->next;
+      privnode->next = temp;
+      
+      /* return the data, and invalidate it in the node */
+      *data = privnode->data;
+      privnode->data = NULL;
+      
+      list->count--;
+      /*
+      if( list->count == 0 )
+      {
+         // @TODO: run through head... is this required? I don't think so
+         list->head = list->tail;
+      }
+      */
+   }
+   else
+   {
+      ec = ErrorNotFound;
+   }
+   
+   return ec;
+}
+
+ErrorCode pageListRemoveLast( PageList list, Pointer *data )
+{
+   ErrorCode ec = ErrorNoError;
+   PageListNodePrivate *prevnode = NULL, *tailnode;
+   PointerType i;
+
+   if( list->count )
+   {
+      tailnode = &list->nodes[ list->tail ];
+
+      if( list->count > 1 )
+      {
+         /*
+          * Remember, when searching through for the previous node -- 
+          * taversing the list is garaunteed to take the most ammount of time, 
+          * however, traversing the array of nodes *may* find it in less time.
+          */
+         for( i = 0; i < list->total; i++ )
+         {
+            if( list->nodes[ i ].next == list->tail )
+            {
+               /* we've found the previous node to tail... */
+               //prevnode = &list->nodes[i];
+               break;
+            }
+         }
+         
+         
+         /* 
+          * removing the last node is easy... just update tail, tail->next is 
+          * already linked, and then becomes unused
+          */
+         list->tail = i;
+      }
+      
+
+      *data = tailnode->data;
+      tailnode->data = NULL;
+      
+      list->count--;
+      /*
+      if( list->count == 0 )
+      {
+         list->head = list->tail;
+      }
+      */
+   }
+   else
+   {
+      ec = ErrorNotFound;
+   }
+   
+   return ec;
+}
+ErrorCode pageListRemoveNext( PageList list, PageListNode node, Pointer *data )
+{
+   ErrorCode ec = ErrorNoError;
+   PageListNodePrivate *privnode, *nextnode, *tailnode;
+   PointerType temp;
+   
+   if( node != list->tail && list->count )
+   {
+      /* remove node->next, and place it after tail */
+      privnode = &list->nodes[ node ];
+      nextnode = &list->nodes[ privnode->next ];
+      privnode->next = nextnode->next;
+      
+      temp = tailnode->next;
+      tailnode->next = privnode->next;
+      nextnode->next = temp;
+      
+      /* return the data, and invalidate it in the node */
+      *data = nextnode->data;
+      nextnode->data = NULL;
+      
+      list->count--;
+   }
+   else
+   {
+      ec = ErrorNotFound;
+   }
+
+   return ec;
+}
+
+ErrorCode pageListDump( PageList list )
+{
+   PageListNodePrivate *node;
+   PointerType nodenum, count = 0;
+   
+   printf("List 0x%8x total pages %d count %d/%d head %d tail %d\n", 
+      list, list->totalPages, list->count, list->total, list->head, list->tail);
+   
+   nodenum = list->head;
+   /*
+    * remember, list->total also contains the "fake nodes" at the beginning 
+    * of each new page which contains the physical page address of that 
+    * page (used to ensure consistency when using the list
+    */
+   
+   //while( count-- )
+   do
+   {
+      node = &list->nodes[ nodenum ];
+      
+      printf("%d node %d next %d data 0x%8x %s\n", count++, 
+         nodenum, node->next, node->data,
+         (nodenum == list->tail) ? (nodenum == list->head) ? "is head & tail" : "is tail" : (nodenum == list->head) ? "is head " : "" );
+      
+      nodenum = node->next;
+   }
+   while( node->next != PAGE_LIST_NO_NEXT );
 }

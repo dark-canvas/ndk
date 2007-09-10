@@ -259,10 +259,50 @@ ErrorCode pagerUnmapRange( LinearAddress lin, uint32 numPages)
 
 ErrorCode pagerGetPhysical(LinearAddress lin, PhysicalAddress * addr)
 {
-   // TODO: clean this up... pagerLinToPhys is an old API!!!
-   *addr = pagerLinToPhys((void *)lin);
+   ErrorCode ec = ErrorNoError;
+   uint32 *pages = (uint32 *)0xffc00000;
+   uint32 linAddr = (uint32)lin;
+   uint32 physAddr;
+   uint32 bottom4k;
+   uint32 pageTableNum;
+   uint32 pageIndex;
+
+   // save the bottom 4k, and remove it from the linear address
+   bottom4k = linAddr & 4095;
+   linAddr -= bottom4k;
+
+   // debugging info...
+   printf("page aligned linAddr: 0x%8x\n", linAddr);
+
+   // calculate which page table to look into
+   pageTableNum = (unsigned long)linAddr / (4096 * 1024);
+   //printf("table %d, index %d\n", pageTableNum, pageTableIndex);
+   // Check if this page table exists!
+   if(!pagerTableExists(pageTableNum))
+   {
+      printf("Page table doesn't exist for linear address 0x%8x\n", linAddr);
+      ec = ErrorNotFound;
+   }
+   else
+   {
+      // calculate the offset into the page tables, and get our physical address
+      pageIndex = (unsigned long)linAddr >> 12;
+      physAddr = pages[(unsigned long)pageIndex] & 0xfffff000;
+      
+      if( physAddr )
+      {
+         // add the bottom 4k
+         physAddr += bottom4k;
+      
+         *addr = (PhysicalAddress)physAddr;
+      }
+      else
+      {
+         ec = ErrorNotFound;
+      }
+   }
    
-   return ErrorNoError;
+   return ec;
 }
 
 ErrorCode pagerGetLinear(PhysicalAddress phys, LinearAddress * addr)
@@ -768,6 +808,7 @@ long pagerMapPage(unsigned long physAddr)
    return pointer * 4096;       //1024;
 }
 
+/*
 void *pagerLinToPhys(void *linearAddr)
 {
    uint32 *pages = (uint32 *)0xffc00000;
@@ -803,6 +844,7 @@ void *pagerLinToPhys(void *linearAddr)
 
    return (void *)physAddr;
 }
+*/
 
 ErrorCode pagerDumpStats(void)
 {

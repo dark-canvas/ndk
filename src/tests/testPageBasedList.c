@@ -19,6 +19,8 @@ static uint8 packet[1024*10]; // 10kb message?
 static ErrorCode testsPageListCreate(TestCase me);
 static ErrorCode testsPageListMap(TestCase me);
 static ErrorCode testsPageListAdd(TestCase me);
+static ErrorCode testsPageListRemoveFirst(TestCase me);
+static ErrorCode testsPageListRemoveLast(TestCase me);
 
 static void dumpList(void);
 
@@ -42,6 +44,12 @@ ErrorCode testsPageListInit(TestGroup * group)
    testGroupAddTestCase(*group, tc);
    testCaseCreate(&tc, "pageListAdd", testsPageListAdd);
    testGroupAddTestCase(*group, tc);
+   testCaseCreate(&tc, "pageListRemoveFirst", testsPageListRemoveFirst);
+   testGroupAddTestCase(*group, tc);
+   testCaseCreate(&tc, "pageListAdd", testsPageListAdd);
+   testGroupAddTestCase(*group, tc);
+   testCaseCreate(&tc, "pageListRemoveLast", testsPageListRemoveLast);
+   testGroupAddTestCase(*group, tc);
    
    return ErrorNoError;
 }
@@ -51,6 +59,7 @@ static ErrorCode testsPageListCreate(TestCase me)
    ErrorCode err;
    
    err = pageListCreate( &listId, 0 );
+   
    printf( "created PageList with Id 0x%x\n", listId );
    
    return err;
@@ -63,6 +72,8 @@ static ErrorCode testsPageListMap(TestCase me)
    if( listId )
    {
       err = pageListMap( listId, &list );
+
+      pageListDump( list );
    }
    printf("pageListMap returned list pointer 0x%8x\n", list);
    
@@ -84,7 +95,46 @@ static ErrorCode testsPageListAdd(TestCase me)
          printf("added message of %d to 0x%8x err=0x%8x\n", i, list, err);
       }
       
-      dumpList();
+      //dumpList();
+      pageListDump( list );
+   }
+   
+   return err;
+}
+
+static ErrorCode testsPageListRemoveFirst(TestCase me)
+{
+   ErrorCode err = ErrorOutOfState;
+   Pointer data;
+   uint32 i = 0;
+   
+   if( list )
+   {
+      err = ErrorNoError;
+      while( pageListRemoveFirst( list, &data ) == ErrorNoError )
+      {
+         printf( "Received %d element of 0x%8x\n", i++, data );
+      }
+      pageListDump( list );
+   }
+   
+   return err;
+}
+
+static ErrorCode testsPageListRemoveLast(TestCase me)
+{
+   ErrorCode err = ErrorOutOfState;
+   Pointer data;
+   uint32 i = 0;
+   
+   if( list )
+   {
+      err = ErrorNoError;
+      while( pageListRemoveLast( list, &data ) == ErrorNoError )
+      {
+         printf( "Received %d element of 0x%8x\n", i++, data );
+      }
+      pageListDump( list );
    }
    
    return err;
