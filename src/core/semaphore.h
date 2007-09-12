@@ -27,15 +27,14 @@ ErrorCode semaphoreCreate(SemaphoreId *semaphoreId, SemaphoreType type, uint32 i
 
 ErrorCode semaphoreMap( SemaphoreId semId, Semaphore *sem );
 
-/* id or pointer? */
-ErrorCode semaphoreUnmap( SemaphoreId semId );
+ErrorCode semaphoreUnmap( Semaphore sem );
 
 /**
  * Increment the semaphore count
  *
  * @param semaphore The semaphore whose count will be incremented
  */
-ErrorCode semaphoreUp(Semaphore semaphore);
+ErrorCode semaphoreUp(Semaphore *semaphore);
 
 /**
  * Decrement the semaphore count
@@ -44,7 +43,7 @@ ErrorCode semaphoreUp(Semaphore semaphore);
  * @param timeout The ammount of time this function will wait to 
  *                succeed if the count is already 0
  */
-ErrorCode semaphoreDown(Semaphore semaphore, Timeout timeout);
+ErrorCode semaphoreDown(Semaphore *semaphore, Timeout timeout);
 
 /**
  * Destroy a semaphore

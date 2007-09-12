@@ -34,7 +34,7 @@ typedef PointerType PageListNode;
  * mutexes or any form of thread safety.
  */
 
-ErrorCode pageListCreate(PageListId *listId, uint32 offsetInFirstPage);
+ErrorCode pageListCreate(PageListId *listId);
 ErrorCode pageListMap(PageListId id, PageList *handle);
 ErrorCode pageListUnmap(PageList list);
 ErrorCode pageListDestroy(PageList *handle);
@@ -47,10 +47,14 @@ ErrorCode pageListAdd(PageList *handle, Pointer data );
 /** could remap handle, hense pointer to pointer */
 ErrorCode pageListRemove(PageList *handle, Pointer data);   /* see below... is this one needed? */
 
+ErrorCode pageListEmbedPrivateData( PageList handle, Pointer data, PointerType sizeOfData );
+ErrorCode pageListGetPrivateData( PageList handle, Pointer *data );
+
 /* functions to iterate through the list... */
 ErrorCode pageListGetFirst( PageList list, PageListNode *first );
 ErrorCode pageListGetNext( PageList list, PageListNode *next );
 ErrorCode pageListGetData( PageList list, PageListNode node, Pointer *data );
+ErrorCode pageListGetLength( PageList list, uint32 *length );
 
 /* functions to remove from the list... */
 ErrorCode pageListRemoveFirst( PageList list, Pointer *data );

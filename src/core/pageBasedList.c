@@ -16,7 +16,7 @@ typedef struct _PageListNodePrivate
 } PageListNodePrivate;
 
 /* 4096/sizeof(PageListNodePrivate) - sizeof_variables_above/sizeof(PageListNodePrivate) */
-#define NODES_PER_FIRST_PAGE  (512 - 3)
+#define NODES_PER_FIRST_PAGE  (512 - 4)
 /* 4096/sizeof(PageListNodePrivate) - sizeof_variables_above/sizeof(PageListNodePrivate) */
 #define NODES_PER_PAGE        (4096 / sizeof(PageListNodePrivate) - 1)
 
@@ -44,6 +44,8 @@ struct _PageList
    uint32 tail;
    uint32 count;
    uint32 total;
+   uint32 embeddedDataSize;
+   uint32 padding;
    PageListNodePrivate nodes[ NODES_PER_FIRST_PAGE ];  
 };
 /* assert sizeof(struct _PageList) == PageSize */
@@ -63,7 +65,7 @@ typedef struct _PageListOverflow
 static ErrorCode _pageListEnsureConsistency(PageList *handle);
 static ErrorCode _pageListGrow( PageList *list );
 
-ErrorCode pageListCreate(PageListId *listId, uint32 offsetInFirstPage)
+ErrorCode pageListCreate(PageListId *listId)
 {
    ErrorCode ec = ErrorBadParam;
    PageList list;
@@ -84,6 +86,7 @@ ErrorCode pageListCreate(PageListId *listId, uint32 offsetInFirstPage)
          list->count = 0;
          list->total = NODES_PER_FIRST_PAGE;
          list->totalPages = 1;
+         list->embeddedDataSize = 0;
          
          /* link all the existing nodes already */
          for( i = 0; i < list->total - 1; i++ )
@@ -265,7 +268,89 @@ ErrorCode pageListAdd(PageList *handle, Pointer data)
 /** could remap handle, hense pointer to pointer */
 ErrorCode pageListRemove(PageList *handle, Pointer data)
 {
-   return ErrorNotImplemented;
+   ErrorCode ec = ErrorNotFound;
+   PageListNodePrivate *node;
+   PageList list = (*handle);
+   PointerType nodenum, prevnode = -1;
+   Pointer dummy;
+  
+   nodenum = list->head;
+
+   do
+   {
+      node = &list->nodes[ nodenum ];
+      if( node->data == data )
+      {
+         if( prevnode == -1 )
+         {
+            pageListRemoveFirst( (*handle), &dummy );
+         }
+         else
+         {
+            pageListRemoveNext( (*handle), prevnode, &dummy );
+         }
+         
+         ec = ErrorNoError;
+         break;
+      }
+      
+      prevnode = nodenum;
+      nodenum = node->next;
+   }
+   while( node->next != PAGE_LIST_NO_NEXT );
+      
+   return ec;
+}
+
+/* 
+ * allow the user to embed some private data into this list at the expense of the number 
+ * of nodes in the first page (in other words, use some nodes to hold private data if 
+ * the user wishes.  Note that this function is only garaunteed to work on a 
+ * fresh list, at the moment (no data must exist in this list, else it will be overwritten
+ */
+ErrorCode pageListEmbedPrivateData( PageList handle, Pointer data, PointerType sizeOfData )
+{
+   ErrorCode ec = ErrorNoError;
+   uint32 numElements;
+   
+   numElements = sizeOfData / sizeof(PageListNodePrivate);
+   if( sizeOfData % sizeof(PageListNodePrivate) )
+   {
+      numElements++;
+   }
+   
+   if( numElements < handle->total )
+   {
+      /** @TODO: handle case whereby list already contains some data!*/
+      assert( handle->count == 0 );
+      
+      handle->head += numElements;
+      handle->embeddedDataSize = sizeOfData;
+      memcpy( &handle->nodes[0], data, sizeOfData );
+   }
+   else
+   {
+      /** @TODO: increase size of list and embed?  So far nothing requires this */
+      ec = ErrorBadParam;
+   }
+   
+   return ec;
+}
+
+ErrorCode pageListGetPrivateData( PageList handle, Pointer *data )
+{
+   ErrorCode ec = ErrorNoError;
+   
+   if( handle->embeddedDataSize )
+   {
+      *data = (Pointer)&handle->nodes[0];
+   }
+   else
+   {
+      ec = ErrorNotFound;
+   }
+   
+   return ec;
 }
 
 ErrorCode pageListGetFirst( PageList list, PageListNode *first )
@@ -337,6 +422,22 @@ ErrorCode pageListGetData( PageList list, PageListNode node, Pointer *data )
       *data = privnode->data;
       
       ec = ErrorNoError;
+   }
+   
+   return ec;
+}
+
+ErrorCode pageListGetLength( PageList list, uint32 *length )
+{
+   ErrorCode ec = ErrorNoError;
+   
+   if( list )
+   {
+      *length = list->count;
+   }
+   else
+   {
+      ec = ErrorBadParam;
    }
    
    return ec;
@@ -414,7 +515,7 @@ static ErrorCode _pageListGrow( PageList *list )
     * don't really care if getPhysical returns an error, as physicalAddr is 
     * preset to NULL to indicate the page doesn't exist
     */
-   pagerGetPhysical( nextPage, &physicalAddr );
+   pagerGetPhysical( (LinearAddress)nextPage, &physicalAddr );
    if( physicalAddr == 0 )
    {
       /* map a new page in... */
@@ -422,9 +523,9 @@ static ErrorCode _pageListGrow( PageList *list )
       printf("_pageListGrow -> next page is available, using it!\n");
       
       pagerGetNewPhysical( &physicalAddr );
-      pagerMapPhysicalToLinear( physicalAddr, nextPage );
+      pagerMapPhysicalToLinear( physicalAddr, (LinearAddress)nextPage );
       
-      (*list)[ (*list)->totalPages - 1 ].nextPage = nextPage;
+      (*list)[ (*list)->totalPages - 1 ].nextPage = physicalAddr;
       (*list)->totalPages++;
       
       overflow = (PageListOverflow*)nextPage;

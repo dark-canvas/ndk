@@ -45,19 +45,19 @@ ErrorCode mutexCreate(MutexId *mutex, MutexType type);
 ErrorCode mutexMap(MutexId mutexId, Mutex *mutex);
 
 /* id or pointer */
-ErrorCode mutexUnmap(Mutex *mutex);
+ErrorCode mutexUnmap(Mutex mutex);
 
 /**
  * @param mutex   The mutex to lock
  * @param timeout The time to wait for the mutex to be available
  *                for locking.
  */
-ErrorCode mutexLock(Mutex mutex, Timeout timeout);
+ErrorCode mutexLock(Mutex *mutex, Timeout timeout);
 
 /**
  * @param mutex The mutex to unlock
  */
-ErrorCode mutexUnlock(Mutex mutex);
+ErrorCode mutexUnlock(Mutex *mutex);
 
 /**
  * @param mutex The mutex to destroy

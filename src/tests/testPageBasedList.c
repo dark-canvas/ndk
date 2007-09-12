@@ -22,6 +22,7 @@ static ErrorCode testsPageListAdd(TestCase me);
 static ErrorCode testsPageListRemoveFirst(TestCase me);
 static ErrorCode testsPageListRemoveLast(TestCase me);
 static ErrorCode testsPageListRemoveNext(TestCase me);
+static ErrorCode testsPageListRemove(TestCase me);
 
 static void dumpList(void);
 
@@ -55,6 +56,8 @@ ErrorCode testsPageListInit(TestGroup * group)
    testGroupAddTestCase(*group, tc);
    testCaseCreate(&tc, "pageListRemoveNext", testsPageListRemoveNext);
    testGroupAddTestCase(*group, tc);
+   testCaseCreate(&tc, "pageListRemove", testsPageListRemove);
+   testGroupAddTestCase(*group, tc);
    
    return ErrorNoError;
 }
@@ -63,7 +66,7 @@ static ErrorCode testsPageListCreate(TestCase me)
 {
    ErrorCode err;
    
-   err = pageListCreate( &listId, 0 );
+   err = pageListCreate( &listId );
    
    printf( "created PageList with Id 0x%x\n", listId );
    
@@ -175,6 +178,17 @@ static ErrorCode testsPageListRemoveNext(TestCase me)
    }
    
    return err;
+}
+
+static ErrorCode testsPageListRemove(TestCase me)
+{
+   ErrorCode ec;
+   
+   ec = pageListRemove( &list, (Pointer)51 );
+   
+   pageListDump( list );
+   
+   return ec;
 }
 
 static void dumpList(void)
