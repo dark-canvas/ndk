@@ -181,7 +181,7 @@ ErrorCode pageArraySetItem(PageArray handle, uint32 elementNum, Pointer data )
 {
    ErrorCode err = ErrorNoError;
    
-   _pageArrayEnsure( handle, elementNum );
+   _pageArrayEnsure( handle, elementNum+1 );
    
    printf("_pageArraySetItem(%d,0x%x)\n", elementNum, data); 
    
@@ -367,7 +367,7 @@ static ErrorCode _pageArrayEnsure( PageArray handle, uint32 size )
    
    printf("_pageArrayEnsure size of %d, currently %d\n", size, handle->sizeOfArray);
    
-   while( (handle->sizeOfArray < size) && (err == ErrorNoError) )
+   while( handle->sizeOfArray < size )
    {
       err = _pageArrayAllocRun( handle );
    }

@@ -53,7 +53,10 @@ ErrorCode testsInit(void)
    //testsPhysDescInit( &group );
    //listAddBack(testGroups, group);
    
-   testsPageListInit( &group );
+   //testsPageListInit( &group );
+   //listAddBack( testGroups, group );
+   
+   testsTaskSpecificHandleInit( &group );
    listAddBack( testGroups, group );
 
 #if !STANDALONE

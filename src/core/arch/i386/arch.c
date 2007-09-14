@@ -9,7 +9,9 @@
 #include <arch.h>
 #include <console.i386.h>
 #include <timer.i386.h>
+#include <core/task.h>  /* must be included before task.i386.h */
 #include <task.i386.h>
+#include <taskSpecificHandle.h>
 #include <pager.h>
 #include <idt.h>
 #include <pic.h>
@@ -31,6 +33,7 @@ ErrorCode architectureInit(unsigned long magic, unsigned long addr)
    //vm86Init();
    //memoryInit();
    taskInit();
+   //taskSpecificHandleInit();
 
    return ErrorNoError;
 }

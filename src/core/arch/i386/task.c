@@ -24,6 +24,7 @@
 #include <timer.h>
 #include <brink/localMessageQueue.h>
 #include <console.h>
+#include <task.i386.h>
 
 #include <string.h>
 
@@ -52,22 +53,72 @@
 /* TSS definition */
 typedef struct
 {                               /* TSS for 386+ */
-   long link, esp0, ss0, esp1, ss1, esp2, ss2, cr3, eip, eflags, eax, ecx, edx, ebx, esp, ebp, esi,
-      edi, es, cs, ss, ds, fs, gs, ldtr;
-   short trace, io_map_addr;
+   uint32 link;
+   uint32 esp0;
+   uint32 ss0;
+   uint32 esp1;
+   uint32 ss1;
+   uint32 esp2;
+   uint32 ss2;
+   uint32 cr3;
+   uint32 eip;
+   uint32 eflags;
+   uint32 eax;
+   uint32 ecx;
+   uint32 edx;
+   uint32 ebx;
+   uint32 esp;
+   uint32 ebp;
+   uint32 esi;
+   uint32 edi;
+   uint32 es;
+   uint32 cs;
+   uint32 ss;
+   uint32 ds;
+   uint32 fs;
+   uint32 gs;
+   uint32 ldtr;
+   uint16 trace;
+   uint16 io_map_addr;
+   Pointer osDependent[TaskOsDependentHandlesMax];
 } __attribute__ ((packed)) TSS;
 
 typedef struct
 {                               /* TSS for 386+ */
-   long link, esp0, ss0, esp1, ss1, esp2, ss2, cr3, eip, eflags, eax, ecx, edx, ebx, esp, ebp, esi,
-      edi, es, cs, ss, ds, fs, gs, ldtr;
-   short trace, io_map_addr;
-   char io_map[8192];
+   uint32 link;
+   uint32 esp0;
+   uint32 ss0;
+   uint32 esp1;
+   uint32 ss1;
+   uint32 esp2;
+   uint32 ss2;
+   uint32 cr3;
+   uint32 eip;
+   uint32 eflags;
+   uint32 eax;
+   uint32 ecx;
+   uint32 edx;
+   uint32 ebx;
+   uint32 esp;
+   uint32 ebp;
+   uint32 esi;
+   uint32 edi;
+   uint32 es;
+   uint32 cs;
+   uint32 ss;
+   uint32 ds;
+   uint32 fs;
+   uint32 gs;
+   uint32 ldtr;
+   uint16 trace;
+   uint16 io_map_addr;
+   Pointer osDependent[TaskOsDependentHandlesMax];
+   uint8  io_map[8192];
 } __attribute__ ((packed)) TSSWithIOMap;
 
 typedef struct
 {
-   char port[8192];
+   uint8 port[8192];
 } __attribute__ ((packed)) IOMap;
 
 struct _Task
@@ -77,7 +128,7 @@ struct _Task
    //  TSSWithIOMap *withIO;
    //  TSS *withoutIO;
    //} tss;
-   long tss;                    // why isn't this TSS*?
+   TSS* tss;                    // why isn't this TSS*?
    short selector;
    short null;
    long uid;
@@ -177,6 +228,7 @@ ErrorCode taskCreate(Task *task, Task parent, String name, void (*entry) (void *
    TSS *tss;
    IOMap *iomap;
    void *p0_stack, *p3_stack;
+   uint32 i;
 
    newTask = (Task)malloc(sizeof(struct _Task));
    tss = (TSS *) malloc(sizeof(TSS));
@@ -193,17 +245,20 @@ ErrorCode taskCreate(Task *task, Task parent, String name, void (*entry) (void *
    newTask->stackSize = stackSize;  // p0 or p3 stack!?
    newTask->priority = priority;
    newTask->timeout = 0;
+   
    // concatenate name to 63 characters with a null terminator
    if(strlen(name) > 63)
       name[63] = '\0';
    strcpy(newTask->name, name);
 
    // p0 stack always 4kb?
+   /** @TODO: pager... */
    p0_stack = (void *)malloc(4096);
    newTask->p0Stack = p0_stack;
    switch (type)
    {
    case TaskTypeUser:
+      /** @TODO: pager */
       p3_stack = (void *)malloc(stackSize);
       //((long*)p3_stack)[(stackSize/4)-1] = (long)argument;
       newTask->p3Stack = p3_stack;
@@ -216,6 +271,12 @@ ErrorCode taskCreate(Task *task, Task parent, String name, void (*entry) (void *
       taskFillTSSOS(tss, (long)taskCommonEntry, (long)p0_stack + 4096);
       break;
    }
+   
+   for(i = 0; i < TaskOsDependentHandlesMax; i++)
+   {
+      tss->osDependent[i] = NULL;
+   }
+   
    messageQueueCreate(&newTask->queue, 0);
 
    *task = newTask;
@@ -455,6 +516,38 @@ ErrorCode taskGetStackDirection(int32 *direction)
    return ErrorNoError;
 }
 
+ErrorCode taskSetOsDependantHandle( Task task, TaskOsDependentHandle handle, Pointer value )
+{
+   ErrorCode ec = ErrorNoError;
+   
+   if( handle < TaskOsDependentHandlesMax )
+   {
+      task->tss->osDependent[ handle ] = value;
+   }
+   else
+   {
+      ec = ErrorBadParam;
+   }
+   
+   return ec;
+}
+
+ErrorCode taskGetOsDependantHandle( Task task, TaskOsDependentHandle handle, Pointer *value )
+{
+   ErrorCode ec = ErrorNoError;
+   
+   if( handle < TaskOsDependentHandlesMax )
+   {
+      *value = task->tss->osDependent[ handle ];
+   }
+   else
+   {
+      ec = ErrorBadParam;
+   }
+   
+   return ec;
+}
+
 // private functions...
 static void taskFillTSSApp(TSS * tss, long eip, long p0_esp, long p3_esp)
 {
@@ -517,7 +610,7 @@ static long taskCreateSelector(Task task)
 
    task->selector = selectorIndex * 8;
 
-   createDescriptor(&GDT, selectorIndex, task->tss, sizeof(TSS), D_TSS);
+   createDescriptor(&GDT, selectorIndex, (uint32)task->tss, sizeof(TSS), D_TSS);
 }
 
 static void taskAdd(Task task, TSS * tss)
@@ -526,7 +619,7 @@ static void taskAdd(Task task, TSS * tss)
 
    printf("adding task %x ", task);
 
-   task->tss = (long)tss;
+   task->tss = tss;
    taskCreateSelector(task);
 
    printf("with selector %x\n", task->selector);
@@ -558,7 +651,7 @@ static void taskCreateTaskGate(Task task, TSS * tss)
    Task llTask;
    int selectorIndex;
 
-   task->tss = (long)tss;
+   task->tss = tss;
    taskCreateSelector(task);    // create selector in GDT
 
    //selectorIndex = 128;

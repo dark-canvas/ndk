@@ -42,7 +42,9 @@ typedef struct _PageArray *PageArray;
  */
 ErrorCode pageArrayCreate(PageArray *handle, uint32 sizeOfElement, uint32 maxPagesPerRun, Boolean setFlag);
 ErrorCode pageArrayDestroy(PageArray *handle);
+ErrorCode pageArrayGetItemPointer(PageArray handle, uint32 elementNum, Pointer *location);
 ErrorCode pageArrayGetItem(PageArray handle, uint32 elementNum, Pointer location);
+/** @TODO... elementNum starts at 1, now... element 0 doesn't work... is this okay? */
 ErrorCode pageArraySetItem(PageArray handle, uint32 elementNum, Pointer data);
 ErrorCode pageArrayGetRunSize(PageArray handle, uint32 *runSize);
 ErrorCode pageArrayGetArraySize(PageArray handle, uint32 *arraySize);

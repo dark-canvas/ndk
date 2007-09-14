@@ -7,18 +7,26 @@
  */
 
 /**
- * @defgroup i386Task task.h: Task/Process operations
- * @ingroup i386
- *
- * This file defines the portable interface to the platforms timer hardware.
- */
+ * @defgroup i386Task task.h: Task/Process operations
+ * @ingroup i386
+ *
+ * This file defines the portable interface to the platforms timer hardware.
+ */
 /** @{ */
 
 #ifndef __ndk_task_i386_h__
 #define __ndk_task_i386_h__
 
+typedef enum
+{
+   TaskSpecificHandles = 0,
+   TaskOsDependentHandlesMax
+} TaskOsDependentHandle;
+
 // \TODO just a test
 ErrorCode taskInit(void);
+ErrorCode taskSetOsDependantHandle( Task task, TaskOsDependentHandle handle, Pointer value );
+ErrorCode taskGetOsDependantHandle( Task task, TaskOsDependentHandle handle, Pointer *value );
 
 #endif
 
