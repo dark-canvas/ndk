@@ -16,6 +16,7 @@
 #include <core/pageBasedList.h>
 #include <core/mutex.h>
 #include <core/semaphore.h>
+#include <core/arch/i386/taskSpecificHandle.h>
 
 struct _MessageQueue
 {
@@ -28,42 +29,38 @@ struct _MessageQueue
     */
    MutexId queueSync;
    SemaphoreId queueSem;
+   TaskSpecificHandle mutexHandle;
+   TaskSpecificHandle semaphoreHandle;
 };
 
 ErrorCode messageQueueCreate(MessageQueueId *queueId, uint32 size)
 {
-   ErrorCode ec = ErrorBadParam;
-   MessageQueue queue;
+   ErrorCode ec = ErrorNoError;
+   PageListId listId;
+   PageList list;
    
-   /*
-   // assume kernel code/data/stack descriptors (task gate?)
-   //taskEnterKernel();
-   
-   if( queueId )
+   ec = pageListCreate( &listId );
+   if( ec == ErrorNoError )
    {
-      // initially allocate to the kernel heap
-      ec = pagerAllocate( pagerHeapKernel, 1, (Pointer*)&queue );
+      ec = pageListMap( listId, &list );
       if( ec == ErrorNoError )
       {
-         // initialize the page!
-         //queue->queueSync = NULL;
-         //queue->queueSem = NULL;
-         queue->numMessages = 0;
-         queue->numWaitingTasks = 0;
-         queue->messageOverflow = NULL;
-         queue->taskOverflow = NULL;
+         struct _MessageQueue queueData;
+
+         taskSpecificHandleCreate( &queueData.mutexHandle );
+         taskSpecificHandleCreate( &queueData.semaphoreHandle );
          
-         /* and return the physical page pointer */
-         pagerGetPhysical( queue, (Pointer*)&queueId );
+         mutexCreate( &queueData.queueSync, MutexTypeFIFO | MutexTypeRecursive );
+         semaphoreCreate( &queueData.queueSem, SemaphoreTypeFIFO, 0 );
          
-         /* free the linearly mapped page in the kernel heap, but don't 
-          * deallocate it (it should still be removed from the pager 
-          * free stack
-          * /
-         pagerUnmap( queue );
+         ec = pageListEmbedPrivateData( list, &queueData, sizeof( queueData ) );
+         
+         pageListUnmap( list );
       }
    }
-   */
+   
+   *queueId = (MutexId)listId;   
+   
    return ec;
 }
 
@@ -71,37 +68,67 @@ ErrorCode messageQueueMap(MessageQueueId queueId, MessageQueue *msgq)
 {
    ErrorCode ec;
    
-   ec = pagerMap( pagerHeapApps, queueId, (Pointer*)msgq );
-   /** @TODO: also map in overflow pages, if necessary? */
+   ec = pageListMap( (PageListId)queueId, (PageList*)msgq );
+   if( ec == ErrorNoError )
+   {
+      Mutex mutex;
+      Semaphore semaphore;
+      MessageQueue queueData;
+      
+      pageListGetPrivateData( (PageList)(*msgq), (Pointer*)&queueData );
+      
+      mutexMap( queueData->queueSync, &mutex );
+      semaphoreMap( queueData->queueSem, &semaphore );
+      
+      taskSpecificHandleSet( queueData->mutexHandle, mutex );
+      taskSpecificHandleSet( queueData->semaphoreHandle, semaphore );
+   }
    
    return ec;
 }
 
-ErrorCode messageQueueSend(MessageQueue mq, Pointer message)
+ErrorCode messageQueueUnmap(MessageQueue queue)
 {
    ErrorCode ec = ErrorNoError;
-   Pointer *messageLoc;
-
-   /*
-   //expandQueueIfNecessary();   
-   if( mq->messageOverflow )
+   MessageQueue queueData;
+   
+   ec = pageListGetPrivateData( (PageList)queue, (Pointer*)&queueData );
+   if( ec == ErrorNoError )
    {
-      MessageOverflow overflow = (MessageOverflow)mq->messageOverflow;
+      Mutex mutex;
+      Semaphore semaphore;
       
-      /* get correct overflow page
-      while(overflow->overflow)
-      {
-         overflow = overflow->overflow;
-      }
-      messageLoc = &overflow->messages[++overflow->numMessages];
-   }
-   else
-   {
-      messageLoc = &mq->messages[++mq->numMessages];
+      taskSpecificHandleGet( queueData->mutexHandle, (Pointer*)&mutex );
+      taskSpecificHandleGet( queueData->semaphoreHandle, (Pointer*)&semaphore );
+      
+      mutexUnmap( mutex );
+      semaphoreUnmap( semaphore );
+
+      taskSpecificHandleSet( queueData->mutexHandle, NULL );
+      taskSpecificHandleSet( queueData->semaphoreHandle, NULL );
    }
    
-   *messageLoc = message;
-   */
+   return ec;
+}
+
+ErrorCode messageQueueSend(MessageQueue *queuePtr, Pointer message)
+{
+   ErrorCode ec = ErrorNoError;
+   MessageQueue queueData;
+
+   ec = pageListAdd( (PageList*)queuePtr, message );
+   if( ec == ErrorNoError )
+   {
+      Semaphore *semaphore;
+      
+      ec = pageListGetPrivateData( (PageList)(*queuePtr), (Pointer*)&queueData );
+      if( ec == ErrorNoError )
+      {
+         taskSpecificHandleGetAddr( queueData->semaphoreHandle, (Pointer*)&semaphore );
+         
+         semaphoreUp( semaphore );
+      }
+   }
    
    return ec;
 }
@@ -109,35 +136,56 @@ ErrorCode messageQueueSend(MessageQueue mq, Pointer message)
 ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message)
 {
    ErrorCode ec = ErrorNoError;
-   Pointer *messageLoc;
+   PageListNode first;
 
-   /*
-   //expandQueueIfNecessary();   
-   if( mq->messageOverflow )
+   ec = pageListGetFirst( (PageList)mq, &first );
+   if( ec == ErrorNoError )
    {
-      MessageOverflow overflow = (MessageOverflow)mq->messageOverflow;
-      
-      /* get correct overflow page 
-      while(overflow->overflow)
-      {
-         overflow = overflow->overflow;
-      }
-      messageLoc = &overflow->messages[overflow->numMessages];
+      ec = pageListGetData( (PageList)mq, first, message );
    }
-   else
-   {
-      messageLoc = &mq->messages[mq->numMessages];
-   }
-   
-   /* this isn't correct!  This will make a LIFO queue...! 
-   *message = *messageLoc;
-   */
    
    return ec;
 }
 
-ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message)
+ErrorCode messageQueueReceive(MessageQueue *queuePtr, Timeout to, Pointer *message)
 {
+   ErrorCode ec = ErrorNoError;
+   MessageQueue queueData;
+   Semaphore *semaphore;
+   Mutex *mutex;
+   PageListNode first;
+      
+   ec = pageListGetPrivateData( (PageList)(*queuePtr), (Pointer*)&queueData );
+   if( ec == ErrorNoError )
+   {
+      taskSpecificHandleGetAddr( queueData->semaphoreHandle, (Pointer*)&semaphore );
+      taskSpecificHandleGetAddr( queueData->mutexHandle, (Pointer*)&mutex );
+      
+      //ec = mutexLock( mutex, to );
+      if( ec == ErrorNoError )
+      {
+         /*
+         if( TimeoutIsMs(to) )
+         {
+            // adjust 'to' by the ms used to lock mutex?
+         }
+         */
+         
+         ec = semaphoreDown( semaphore, to );
+         if( ec == ErrorNoError )
+         {
+            ec = pageListGetFirst( (PageList)(*queuePtr), &first );
+            if( ec == ErrorNoError )
+            {
+               ec = pageListGetData( (PageList)(*queuePtr), first, message );
+            }
+         }
+         
+         //mutexUnlock( mutex );
+      }
+   }
+   
+   return ec;
 }
 
 ErrorCode messageQueueDestroy(MessageQueue *mq)

@@ -10,10 +10,12 @@
 #include <core/pageBasedArray.h>
 #include <core/task.h>
 #include <core/arch/i386/task.i386.h>
+#include <core/arch/i386/pager.h>
 
 /* this is currently a byte array... use a bit array in time? */
 static PageArray handleAllocation = NULL;
 static uint32 handleAllocationSize = 0;
+static Pointer initialAddr;
 
 ErrorCode taskSpecificHandleInit(void)
 {
@@ -24,8 +26,9 @@ ErrorCode taskSpecificHandleInit(void)
     * initialize the handleAllocation list
     */
    pageArrayCreate( &handleAllocation, sizeof( uint8 ), 0, False );
+   pagerGetPhysical( handleAllocation, &initialAddr );
    
-   printf("created handleAllocation array for taskSpecificHandle module\n");
+   printf("created handleAllocation array 0x%8x for taskSpecificHandle module\n", handleAllocation);
    
    return ec; 
 }
@@ -35,6 +38,11 @@ ErrorCode taskSpecificHandleCreate( TaskSpecificHandle *handle )
    ErrorCode ec = ErrorUnknown;
    PointerType i;
    uint32 isAllocated;
+   Pointer currentAddr;
+   
+   printf("handleAllocation 0x%8x size %d\n", handleAllocation, handleAllocationSize );
+   pagerGetPhysical( handleAllocation, &currentAddr );
+   printf("initialAddr 0x%8x, currentAddr 0x%8x\n", initialAddr, currentAddr);
    
    for( i = 0; i < handleAllocationSize; i++ )
    {
@@ -57,22 +65,24 @@ ErrorCode taskSpecificHandleCreate( TaskSpecificHandle *handle )
    {
       isAllocated = -1;
       
-      printf("couldn't find free'd handle, creating new\n");
+      printf("couldn't find free'd handle, creating new at %d\n", i);
       
       handleAllocationSize++;
       ec = pageArraySetItem( handleAllocation, (uint32)i, (Pointer)&isAllocated );
    }
 
-   *handle = i;
+   /* 0 shouldn't be a valid task specific handle */
+   *handle = i + 1;
    
    return ec;
 }
 
-ErrorCode taskSpecificHandleSet( TaskSpecificHandle handleNum, Pointer data )
+ErrorCode taskSpecificHandleSet( TaskSpecificHandle tsHandle, Pointer data )
 {
    ErrorCode ec = ErrorNoError;
    PageArray handles;
    Task task;
+   PointerType handleNum = tsHandle - 1;
    
    taskGetCurrent( &task );
    taskGetOsDependantHandle( task, TaskSpecificHandles, (Pointer*)&handles );
@@ -115,11 +125,12 @@ ErrorCode taskSpecificHandleGet( TaskSpecificHandle handleNum, Pointer *data )
    return ec;
 }
 
-ErrorCode taskSpecificHandleGetAddr( TaskSpecificHandle handleNum, Pointer *addr )
+ErrorCode taskSpecificHandleGetAddr( TaskSpecificHandle tsHandle, Pointer *addr )
 {
    ErrorCode ec = ErrorNoError;
    PageArray handles;
    Task task;
+   PointerType handleNum = tsHandle - 1;
    
    taskGetCurrent( &task );
    taskGetOsDependantHandle( task, TaskSpecificHandles, (Pointer*)&handles );
@@ -135,12 +146,13 @@ ErrorCode taskSpecificHandleGetAddr( TaskSpecificHandle handleNum, Pointer *addr
    return ec;
 }
 
-ErrorCode taskSpecificHandleDestroy( TaskSpecificHandle handleNum )
+ErrorCode taskSpecificHandleDestroy( TaskSpecificHandle tsHandle )
 {
    ErrorCode ec = ErrorNoError;
    uint32 isAllocated = 0;
+   PointerType handleNum = tsHandle - 1;
    
-   ec = pageArraySetItem( handleAllocation, (uint32)handleNum, (Pointer)&isAllocated );
+   ec = pageArraySetItem( handleAllocation, handleNum, (Pointer)&isAllocated );
    
    return ec;
 }

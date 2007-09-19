@@ -422,6 +422,8 @@ ErrorCode taskPrintStackTrace(Task task)
    printf("Stack.Begin:\n");
    if(stackSize > 128)
       stackSize = 128;           // limit ourselves for now
+   //if(stackSize > 64)
+   //   stackSize = 64;           // limit ourselves for now
    for(i = 0; i < stackSize; i++)
    {
       //printf("0x%8x  ", stackBase + stackOffset + (i * stackDirection);

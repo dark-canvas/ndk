@@ -26,9 +26,9 @@ typedef Pointer MessageQueueId;  /* physical page pointer */
 ErrorCode messageQueueCreate(MessageQueueId *queueId, uint32 size);
 ErrorCode messageQueueMap(MessageQueueId queueId, MessageQueue *msgq);
 ErrorCode messageQueueUnmap(MessageQueue queue);
-ErrorCode messageQueueSend(MessageQueue mq, Pointer message);
+ErrorCode messageQueueSend(MessageQueue *mq, Pointer message);
 ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message);
-ErrorCode messageQueueReceive(MessageQueue mq, Timeout to, Pointer *message);
+ErrorCode messageQueueReceive(MessageQueue *mq, Timeout to, Pointer *message);
 ErrorCode messageQueueDestroy(MessageQueue *mq);
 ErrorCode messageQueueDestroyById(MessageQueueId *mqid);
 

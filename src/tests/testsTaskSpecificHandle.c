@@ -21,13 +21,6 @@ ErrorCode testsTaskSpecificHandleInit(TestGroup * group)
 {
    TestCase tc;
    
-   /** 
-    * @TODO: 
-    * figure out why this didn't work when it was a part of archInit()...
-    * quite possibly the pageArray is demo'd when the kernel is moved
-    */ 
-   taskSpecificHandleInit();
-
    testGroupCreate(group, "taskSpecificHandle");
 
    testCaseCreate(&tc, "taskSpecificHandleCreate", testsTaskSpecificHandleCreate);

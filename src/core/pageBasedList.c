@@ -243,6 +243,7 @@ ErrorCode pageListAdd(PageList *handle, Pointer data)
          {
             /* first addition, add as tail (and head) */
             nextAvailable = (*handle)->tail;
+            printf("first addition, head=%d tail=%d\n", (*handle)->head, (*handle)->tail);
          }
          else
          {
@@ -251,6 +252,7 @@ ErrorCode pageListAdd(PageList *handle, Pointer data)
          }   
 
          (*handle)->nodes[ nextAvailable ].data = data;
+         printf("setting node %d to %x\n", nextAvailable, data);
          //(*handle)->nodes[ nextAvailable ].next = PAGE_LIST_NO_NEXT;
          (*handle)->tail = nextAvailable;
          
@@ -325,6 +327,7 @@ ErrorCode pageListEmbedPrivateData( PageList handle, Pointer data, PointerType s
       assert( handle->count == 0 );
       
       handle->head += numElements;
+      handle->tail += numElements;
       handle->embeddedDataSize = sizeOfData;
       memcpy( &handle->nodes[0], data, sizeOfData );
    }
@@ -418,7 +421,7 @@ ErrorCode pageListGetData( PageList list, PageListNode node, Pointer *data )
       //privnode = (PageListNodePrivate*)offset;
       privnode = &list->nodes[ node ];
       
-      printf("getting data from 0x%8x (0x%8x + 0x%8x)\n", privnode, list, node );
+      printf("getting data from node %d 0x%8x (0x%8x + 0x%8x)\n", node, privnode, list, node );
       *data = privnode->data;
       
       ec = ErrorNoError;
@@ -453,13 +456,13 @@ static ErrorCode _pageListEnsureConsistency(PageList *handle)
    
    pagerGetPhysical( list, &listId );
 
-   printf("_pageListEnsureConsistency on 0x%8x, id 0x%8x\n", list, listId);
+   //printf("_pageListEnsureConsistency on 0x%8x, id 0x%8x\n", list, listId);
    
    /* ensure all the next pointers are valid, otherwise realloc */
    nextPageFromList = list->nextPage;
    currentAddress = (LinearAddress)list;
    
-   printf("nextPageFromList 0x%8x\n", nextPageFromList);
+   //printf("nextPageFromList 0x%8x\n", nextPageFromList);
    while( nextPageFromList != NULL )
    {
       PhysicalAddress nextPageFromPager;
@@ -509,7 +512,7 @@ static ErrorCode _pageListGrow( PageList *list )
    /* check if we can map a page onto the end to extend this list */
    nextPage = (PointerType)&(*list)[ (*list)->totalPages ];
    
-   printf("_pageListGrow: Checking if 0x%8x is already mapped\n", nextPage);
+   //printf("_pageListGrow: Checking if 0x%8x is already mapped\n", nextPage);
    
    /* 
     * don't really care if getPhysical returns an error, as physicalAddr is 
@@ -520,7 +523,7 @@ static ErrorCode _pageListGrow( PageList *list )
    {
       /* map a new page in... */
       
-      printf("_pageListGrow -> next page is available, using it!\n");
+      //printf("_pageListGrow -> next page is available, using it!\n");
       
       pagerGetNewPhysical( &physicalAddr );
       pagerMapPhysicalToLinear( physicalAddr, (LinearAddress)nextPage );
@@ -534,7 +537,7 @@ static ErrorCode _pageListGrow( PageList *list )
    {
       PageList oldlist;
       
-      printf("_pageListGrow -> must relocate!\n");
+      //printf("_pageListGrow -> must relocate!\n");
       
       /* first add a new physical page into the mix */
       pagerGetNewPhysical( &physicalAddr );
@@ -553,7 +556,7 @@ static ErrorCode _pageListGrow( PageList *list )
       oldlist = (*list);
       
       pageListMap( listId, list );
-      printf("remapping listid 0x%8x: 0x%8x -> 0x%8x\n", listId, oldlist, (*list) );
+      //printf("remapping listid 0x%8x: 0x%8x -> 0x%8x\n", listId, oldlist, (*list) );
       
       overflow = (PageListOverflow*)&(*list)[ (*list)->totalPages - 1 ];
    }

@@ -78,6 +78,9 @@ ErrorCode mutexLock(Mutex *mutexPtr, Timeout timeout)
    pageListGetPrivateData( (PageList)(*mutexPtr), (Pointer*)&mutex );
 
    taskGetCurrent(&task);
+   
+   printf("mutexLock(0x%8x,%d) privdata=0x%8x currentTask=0x%8x\n",
+      (*mutexPtr), timeout, mutex, task );
    if(mutex->locked == True)
    {
       TaskState state;
@@ -85,10 +88,12 @@ ErrorCode mutexLock(Mutex *mutexPtr, Timeout timeout)
       if( ((mutex->type & MUTEX_REC_TYPE ) == MutexTypeRecursive) &&
            (mutex->owner == task ) )
       {
+         printf("recursiveLock\n");
          mutex->lockDepth++;
       }
       else
       {
+         printf("not owner of lock, sleeping\n");
          //listAddBack(mutex->waitingTasks, task);
          pageListAdd( (PageList*)mutexPtr, task );
    
@@ -118,7 +123,7 @@ ErrorCode mutexLock(Mutex *mutexPtr, Timeout timeout)
    }
    else
    {
-      //printf("Locking unlocked mutex!\n");
+      printf("Locking unlocked mutex!\n");
       mutex->owner = task;
       mutex->locked = True;
    }
@@ -138,10 +143,14 @@ ErrorCode mutexUnlock(Mutex *mutexPtr)
 
    //printf("Unlocking LocalMutex %x\n", mutex);
    taskGetCurrent(&task);
+   
+   printf("mutexUnlock(0x%8x) privdata=0x%8x owner=0x%8x current=0x%8x\n",
+      (*mutexPtr), mutex, mutex->owner, task);
    if(mutex->owner == task)
    {
       if( mutex->lockDepth )
       {
+         printf("recursiveUnlock\n");
          mutex->lockDepth--;
       }
       else
@@ -177,11 +186,14 @@ ErrorCode mutexUnlock(Mutex *mutexPtr)
                mutex->owner = task;
                
                taskSetState( task, TaskStateAlive );
+               printf("mutex unlocked, now owned by 0x%8x\n", task );
             }
             //taskSetTimeout(task, 0);
          }
          else
          {
+            printf("mutex unlocked, no waiting tasks\n");
+            mutex->owner = NULL;
             mutex->locked = False;
          }
       }

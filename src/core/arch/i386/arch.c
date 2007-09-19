@@ -33,7 +33,7 @@ ErrorCode architectureInit(unsigned long magic, unsigned long addr)
    //vm86Init();
    //memoryInit();
    taskInit();
-   //taskSpecificHandleInit();
+   taskSpecificHandleInit();
 
    return ErrorNoError;
 }

@@ -44,7 +44,12 @@ PageStack pageStack;
 uint32 totalMemory, totalPages;
 
 PagerHeap pagerHeapKernel, pagerHeapApps, pagerHeapShared;
-struct _PagerHeap pagerHeapKernelData = { (Pointer)0xC0000000, 1024*1024*1, PagerHeapExpandUp };   // 1gb
+/** 
+ * @TODO this 0xC0800000 is temporary... is used to ensure mallocs (sbrk's) and pager 
+ * allocations in the kernel don't conflict while the kernel continues to use both 
+ * the pager and the byte allocator!
+ */
+struct _PagerHeap pagerHeapKernelData = { (Pointer)0xC0800000, 1024*1024*1, PagerHeapExpandUp };   // 1gb
 struct _PagerHeap pagerHeapAppsData   = { (Pointer)0x00000000, 1024*1024*3, PagerHeapExpandUp };   // 3gb
 struct _PagerHeap pagerHeapSharedData = { (Pointer)0xBFFFF000, 1024*1024*3, PagerHeapExpandDown }; // 3gb down
 

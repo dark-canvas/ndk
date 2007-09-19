@@ -58,10 +58,13 @@ ErrorCode testsInit(void)
    
    testsTaskSpecificHandleInit( &group );
    listAddBack( testGroups, group );
+   
+   testsMessageQueueInit( &group );
+   listAddBack( testGroups, group );
 
 #if !STANDALONE
-   testsMutexInit(&group);
-   listAddBack(testGroups, group);
+   //testsMutexInit(&group);
+   //listAddBack(testGroups, group);
 #endif
 
    //testsSemaphoreInit(&group); listAddBack(testGroups, group);

@@ -29,6 +29,7 @@
 #include "descgate.h"
 #include "brink/localMessageQueue.h"
 #include "objectKernel.h"
+#include <core/messageQueue.h>
 #include <stddef.h>
 #include <object.h>
 #include <driver.h>
@@ -125,7 +126,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
    Task idleTask;
    Timer testTimer;
    LocalMutex testMutex;
-   LocalMessageQueue splashQueue;
+   MessageQueue splashQueue;
    DriverContext drvCtx;
    module_t *mod;               // multiboot module structure
 
@@ -228,7 +229,6 @@ void ndkStart(unsigned long magic, unsigned long addr)
 
    //*/
 
-   
    printf("DriverManager tree is:\n");
    driverManagerShowTree();
 
@@ -238,14 +238,12 @@ void ndkStart(unsigned long magic, unsigned long addr)
    driverContextExecute(drvCtx, "communication.trace.enable(1)");
    //driverContextExecute(drvCtx, "get()");
 
-   
    driverContextExecute(drvCtx, "put(65)");
    driverContextExecute(drvCtx, "put(66)");
    driverContextExecute(drvCtx, "put(67)");
    
    printf("Usable memory: [Lower: %dkb, Upper %dkb]\n", multibootInfo->mem_lower,
           multibootInfo->mem_upper);
-   
 
    if(testsInit() == ErrorNotAvailable)
    {
@@ -258,6 +256,8 @@ void ndkStart(unsigned long magic, unsigned long addr)
    {
       printf("___testing %d \n", i);
    }
+   
+   //pagerDumpStats();
 
    while(1)
    {
