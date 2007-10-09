@@ -40,6 +40,7 @@ global exceptionHasErrorCode
 extern timerHandler
 extern kbdHandler
 extern stdHandler
+extern handleKey
 
 section .text
 bits 32
@@ -146,7 +147,16 @@ int21h_wrapper:
         mov     bx, 08h
         mov     ds, bx
         mov     es, bx                  ; load ds and es with valid selector
-        ;call    kbdhandler              ; call actual ISR code
+        mov     eax, [handleKey]
+        cmp     eax, 0
+        je      no_handler
+        call    eax                     ; call actual ISR code
+        jmp     done
+   no_handler:
+   		in      al, 0x60				; uber-simple kbd driver
+   		mov     al, 0x20
+   		out     0x20, al
+   done:   		
         popad                           ; restoring the regs
         pop     es
         pop     ds

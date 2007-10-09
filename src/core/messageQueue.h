@@ -30,7 +30,7 @@ ErrorCode messageQueueSend(MessageQueue *mq, Pointer message);
 ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message);
 ErrorCode messageQueueReceive(MessageQueue *mq, Timeout to, Pointer *message);
 ErrorCode messageQueueDestroy(MessageQueue *mq);
-ErrorCode messageQueueDestroyById(MessageQueueId *mqid);
+//ErrorCode messageQueueDestroyById(MessageQueueId *mqid);
 
 #endif
 

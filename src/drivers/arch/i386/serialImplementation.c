@@ -57,7 +57,7 @@ typedef struct _SerialContext
    uint8 stopBits;
    uint8 parity;
    uint32 baud;
-}             *SerialContext;
+} *SerialContext;
 
 ErrorCode _consoleCharListener(int c);
 void _serialPutChar(uint8 port, int c);
@@ -65,7 +65,7 @@ uint8 _serialGetDataBits(uint8 port);
 uint8 _serialGetStopBits(uint8 port);
 uint8 _serialGetParity(uint8 port);
 uint32 _serialGetBaud(uint8 port);
-void _serialAccessDivisorLatch(Boolean accessable);
+void _serialAccessDivisorLatch(uint8 port, Boolean accessable);
 
 uint16 _baseRegister[4] = { 0X3f8, 0X2f8, 0x3e8, 0x2e8 };
 
@@ -124,7 +124,7 @@ DriverVariable driverSerialGet(Driver drv, DriverVariable vars[])
 
    printf("driverSerialGet()\n");
 
-   ret = _serialGetChar(port);
+   ret.character = _serialGetChar(port);
 
    return ret;
 }
@@ -378,7 +378,7 @@ uint32 _serialGetBaud(uint8 port)
    uint32 baudRate;
 
    /* give access to the divisor latch */
-   _serialAccessDivisorLatch(True);
+   _serialAccessDivisorLatch(port, True);
 
    /* read the divisor halfs, and assemble them together */
    divisorLow = inportb(_baseRegister[port] + REGISTER_OFFSET_DIVISOR_LATCH_LSB);
@@ -395,12 +395,12 @@ uint32 _serialGetBaud(uint8 port)
    }
 
    /* remove access to divisor latch */
-   _serialAccessDivisorLatch(False);
+   _serialAccessDivisorLatch(port, False);
 
    return baudRate;
 }
 
-void _serialAccessDivisorLatch(Boolean accessable)
+void _serialAccessDivisorLatch(uint8 port, Boolean accessable)
 {
    uint8 dataFormat;
 

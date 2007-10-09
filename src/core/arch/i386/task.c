@@ -751,7 +751,7 @@ static void taskCommonEntry(void)
    taskGetEntry(task, &entry);
    taskGetArgument(task, &arg);
 
-   printf("taskCommonEntry: %8x\n", task);
+   printf("taskCommonEntry: task:0x%8x, entry:0x%8x\n", task, entry);
 
    entry(arg);
 
@@ -791,13 +791,14 @@ static void taskScheduler(void *arg)
    switching = 1;
    //asm("sti");
 
-   /* if there's 0 or 1 task, no need to cycle */
+   /* if there's 0 or 1 task, no need to cycle -- moved below
    if(firstTask == NULL || taskGetNext(firstTask) == NULL)
    {
       switching = 0;
       printf("************************************** Not enough tasks to switch\n");
       return;
    }
+   */
 
    numTasks = 1;
    test = firstTask;
@@ -811,11 +812,45 @@ static void taskScheduler(void *arg)
 
    if(currentTask->state == TaskStateDead)
    {
+      Task task;
       // remove the task from memory here
       // remove it from whatever list
-      printf("__dead\n");
+      printf("task %s is dead, removing\n", currentTask->name);
+      
+      if( currentTask == firstTask )
+      {
+         printf("current is first, easy removal\n");
+         firstTask = currentTask->next;
+      }
+      else
+      {
+         task = firstTask;
+         while( task->next )
+         {
+            if( task->next == currentTask )
+            {
+               printf("found prev, removing\n");
+               task->next = currentTask->next;
+               break;
+            }
+            task = task->next;
+         }
+      }
+      
+      printf("freeing %8x %8x\n", currentTask->tss, currentTask);
+      /** @TODO: free property! */
+      //free( currentTask->tss );
+      //free( currentTask );
    }
-
+   
+   if(firstTask == NULL || taskGetNext(firstTask) == NULL)
+   {
+      switching = 0;
+      printf("************************************** Not enough tasks to switch\n");
+      /* this would be bad if current task was just deleted! */
+      return;
+   }
+   
    previousTask = currentTask;
 
    /* standard round robin scheduler */
@@ -865,7 +900,7 @@ static void taskScheduler(void *arg)
 
    // \TODO: make this an assert!
    if((currentTask->state != TaskStateAlive) && (currentTask->state != TaskStateTimedOut))
-      printf("Switching to non-active %d task!\n", currentTask->state);
+      printf("Switching to non-active %d task %s!\n", currentTask->state, currentTask->name);
    // this is just a test... regarding my taskGate!!!
    /*
       asm("movl $0xffffffff, %%eax\n"

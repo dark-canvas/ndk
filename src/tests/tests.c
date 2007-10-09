@@ -56,18 +56,19 @@ ErrorCode testsInit(void)
    //testsPageListInit( &group );
    //listAddBack( testGroups, group );
    
-   testsTaskSpecificHandleInit( &group );
-   listAddBack( testGroups, group );
+   //testsTaskSpecificHandleInit( &group );
+   //listAddBack( testGroups, group );
    
-   testsMessageQueueInit( &group );
-   listAddBack( testGroups, group );
+   //testsMessageQueueInit( &group );
+   //listAddBack( testGroups, group );
 
 #if !STANDALONE
    //testsMutexInit(&group);
    //listAddBack(testGroups, group);
 #endif
 
-   //testsSemaphoreInit(&group); listAddBack(testGroups, group);
+   //testsSemaphoreInit(&group);
+   //listAddBack(testGroups, group);
 
    return ErrorNoError;
 }

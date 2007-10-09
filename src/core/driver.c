@@ -1177,13 +1177,15 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
                                         DriverVariable *output)
 {
    ErrorCode err = ErrorNoError;
-   Message msg;
+   MessageId msg;
 
    //printf("___performing function call for %s\n", ctx->location->name);
 
-   //printf("___sending message to driver %x (%x,%x,%x)\n", ctx->driver, ctx, input, output);
+   printf("___sending message to driver %x (%x,%x,%x)\n", ctx->driver, ctx, input, output);
    //printf("___func %x str %s\n", ctx->location->handlerFunc, ctx->location->name);
-   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DriverEventExecuteFunction, 3, ctx, input, output) ==
+   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DRIVER_MESSAGE_SENDER_ID, 
+                    DriverEventExecuteFunction, 3, MessageParamPointer(ctx), MessageParamPointer(input), 
+                    MessageParamPointer(output) ) ==
       ErrorNoError)
    {
       //printf("___sending message to queue %x\n", ctx->driver->queue);
@@ -1192,6 +1194,11 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
          localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
       }
    }
+   else
+   {
+      printf("%s failed on line %d\n", __func__, __LINE__ );
+      assert(0);
+   }
 
    return err;
 }
@@ -1199,16 +1206,23 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
 static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output)
 {
    ErrorCode err = ErrorNoError;
-   Message msg;
+   MessageId msg;
 
    //printf("___performing get on %s\n", ctx->location->name);
 
-   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DriverEventQueryParameter, 2, ctx, output) == ErrorNoError)
+   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DRIVER_MESSAGE_SENDER_ID, 
+                     DriverEventQueryParameter, 2, MessageParamPointer(ctx), MessageParamPointer(output)) == ErrorNoError)
    {
       //printf("___sending message\n");
       localMessageQueueSend(ctx->driver->queue, (Pointer)msg);
       localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
    }
+   else
+   {
+      printf("%s failed on line %d\n", __func__, __LINE__ );
+      assert(0);
+   }
+
    return err;
 }
 
@@ -1216,15 +1230,21 @@ static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input)
 {
    ErrorCode err = ErrorNoError;
 
-   Message msg;
+   MessageId msg;
 
    //printf("___performing set on %s\n", ctx->location->name);
 
-   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DriverEventSetParameter, 2, ctx, input) == ErrorNoError)
+   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DRIVER_MESSAGE_SENDER_ID, 
+                     DriverEventSetParameter, 2, MessageParamPointer(ctx), MessageParamPointer(input)) == ErrorNoError)
    {
       //printf("___sending message\n");
       localMessageQueueSend(ctx->driver->queue, (Pointer)msg);
       localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
+   }
+   else
+   {
+      printf("%s failed on line %d\n", __func__, __LINE__ );
+      assert(0);
    }
 
    return err;
@@ -1259,6 +1279,7 @@ static void _driverCommonEntry(void *arg)
    DriverContext context;
    DriverItem drvItem;
    LocalMessageQueue queue;
+   MessageId messageId;
    Message message;
    Pointer *list;
    uint32 numArgs;
@@ -1281,7 +1302,11 @@ static void _driverCommonEntry(void *arg)
       do
       {
          printf("Waiting for driver event\n");
-         localMessageQueueReceive(queue, TimeoutInfinite, (Pointer *)&message);
+         localMessageQueueReceive(queue, TimeoutInfinite, (Pointer *)&messageId);
+         
+         messageMap( messageId, &message );
+         printf("mappedId 0x%8x to 0x%8x\n", messageId, message );
+         //assert( 0 );
 
          messageGetCode(message, &code);
          switch (code)
@@ -1293,13 +1318,14 @@ static void _driverCommonEntry(void *arg)
             messageGetArgument(message, 3, (Pointer *)&returnVar);
             //messageGetArgumentList(message, (Pointer*)&list, &numArgs);
 
-            //printf("___got %x %x %x\n", context, inputVars, returnVar);
+            printf("___got %x %x %x\n", context, inputVars, returnVar);
 
             //printf("item: %s\n", context->location->name);
 
             function = context->location->handlerFunc;
             //printf("___function is %x str %s\n", function, context->location->name);
             *returnVar = function(context->driver, inputVars);
+            printf("___got returnValue 0x%8x\n", *returnVar);
             localSemaphoreUp(drv->syncSemaphore);
 
             /*

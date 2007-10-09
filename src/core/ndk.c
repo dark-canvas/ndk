@@ -30,6 +30,7 @@
 #include "brink/localMessageQueue.h"
 #include "objectKernel.h"
 #include <core/messageQueue.h>
+#include <core/pageBasedList.h>
 #include <stddef.h>
 #include <object.h>
 #include <driver.h>
@@ -100,6 +101,124 @@ void stackTest2(void)
 
 extern multiboot_info_t *multibootInfo;
 
+void keyHandlerInit(void)
+{
+   uint8 status;
+
+   printf("creating gate for kbd in IDT 0x%8x\n", &IDT );
+   createGate(&IDT, 0x21, (long)int21h_wrapper, SEL_P0_CODE, D_TRAP);
+   printf("enable IRQ 1\n");
+   picEnableIRQ( 1 );
+   
+   do
+   {
+      status = inportb( 0x64 );
+      printf("kb status %2x\n", status);
+   } while( status & 2 );
+   outportb( 0x64, 0xae ); // keyboard enabled
+}
+
+/* normal, shifted, ... */
+
+#define SCANCODE_BREAKCODE (0x80)
+#define SCANCODE_ESCAPED   (0xE0)
+
+#define KEYBOARD_PORT_READ      (0x60)
+#define KEYBOARD_PORT_WRITE     (0x60)
+#define KEYBOARD_PORT_CONTROL   (0x64)
+
+typedef enum _KeyMapType
+{
+   KeyMapNormal,
+   KeyMapShifted,
+   KeyMapEscaped,
+   KeyMapTotal
+} KeyMapType;
+
+typedef enum _KeyModifier
+{
+   KeyModifierNone        = 0,
+   KeyModifierShift       = 1,
+   KeyModifierAlt         = 2,
+   KeyModifierControl     = 4,
+   KeyModifierMainMenu    = 8,
+   KeyModifierContextMenu = 16,
+   KeyModifierEscape      = 32,
+} KeyModifier;
+
+typedef struct _KeyMap
+{
+   uint32 startingCode, endingCode;
+   uint32 bytesPerCharacter;
+   uint8 *map;
+} KeyMap;
+
+typedef struct _KeyPress
+{
+   KeyModifier modifiers;
+   //Boolean keypress; /* or part of the event sent? */
+   uint32 keycode;
+} KeyPress;
+
+static KeyMap keymaps[KeyMapTotal];
+static PageList listeners; /* list of message queues for each listener */
+
+void temporaryKeyHandler(void)
+{
+   static KeyModifier modifier = KeyModifierNone;
+   static KeyMapType keymapType = KeyMapNormal;
+   static Boolean keypress;
+    
+   int keycode = inportb( KEYBOARD_PORT_READ );
+   switch( keycode )
+   {
+      case SCANCODE_ESCAPED:
+         keymapType = KeyMapEscaped;
+         break;
+      
+      default:
+         keymapType = KeyMapNormal;
+         
+         if( keycode & SCANCODE_BREAKCODE )
+         {
+            /* break code, key released */
+            keycode & ~SCANCODE_BREAKCODE;
+            keypress = False;
+         }
+         else
+         {
+            /* make code, key pressed */
+            keypress = True;
+         }
+         // getKey( keycode, keymaps[keymapType] );
+         // constructMessage();
+         // deliverMessage( );
+   }
+   
+   printf("received key %d escaped %d\n", keycode, keymapType == KeyMapEscaped );
+   
+   outportb(0x20,0x20);
+}
+
+uint32 getKey( uint32 scancode, KeyMap *map )
+{
+   uint32 keycode = 0, i;
+   uint8 *keycodeAddr;
+   
+   if( scancode >= map->startingCode &&
+       scancode <= map->endingCode )
+   {
+      keycodeAddr = &map->map[ (scancode - map->startingCode) * map->bytesPerCharacter ];
+      for( i = 0; i < map->bytesPerCharacter; i++ )
+      {
+         keycode <<= 8;
+         keycode += keycodeAddr[i];
+      }
+   }
+   
+   return keycode;
+}
+
 void ndkStart(unsigned long magic, unsigned long addr)
 {
    /* div by zero test! */
@@ -126,6 +245,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
    Task idleTask;
    Timer testTimer;
    LocalMutex testMutex;
+   MessageQueueId splashQueueId;
    MessageQueue splashQueue;
    DriverContext drvCtx;
    module_t *mod;               // multiboot module structure
@@ -151,13 +271,10 @@ void ndkStart(unsigned long magic, unsigned long addr)
    printf("Creating mutex %x\n", testMutex);
    localMutexLock(testMutex, TimeoutInfinite);
 
-   // create a limited message queue, for now
-   messageQueueCreate(&splashQueue, 100);
-
    // create the idle task
    taskCreate(&idleTask, NULL, "idle", idleEntry, NULL, TaskTypeOS, 4096, 255);  // lowest priority
 
-   printf("Message queue is %x\n", splashQueue);
+   printf("Message queue is %x %x\n", splashQueueId, splashQueue);
 
    printf("init parsers\n");
    objectParsersInit();
@@ -196,6 +313,20 @@ void ndkStart(unsigned long magic, unsigned long addr)
             /* cool, we've got a driver, add it to the manager */
             printf("___got a driver\n");
             driverManagerAdd(drv);
+            
+            
+            printf("DriverManager tree is:\n");
+            driverManagerShowTree();
+         
+            driverContextCreate(&drvCtx, "io.serial(0)");
+            /** TODO: fix ddfc... trace should *not* be a part of communication! */
+            driverContextExecute(drvCtx, "trace.enable(1)");
+            driverContextExecute(drvCtx, "communication.trace.enable(1)");
+            //driverContextExecute(drvCtx, "get()");
+         
+            driverContextExecute(drvCtx, "put(65)");
+            driverContextExecute(drvCtx, "put(66)");
+            driverContextExecute(drvCtx, "put(67)");
          }
          else
          {
@@ -205,45 +336,42 @@ void ndkStart(unsigned long magic, unsigned long addr)
       }
    }
 
+   printf("Usable memory: [Lower: %dkb, Upper %dkb]\n", multibootInfo->mem_lower,
+          multibootInfo->mem_upper);
+   
+   keyHandlerInit();
+   printf("setting handleKey to 0x%8x\n", temporaryKeyHandler);
+   handleKey = temporaryKeyHandler;
+   printf("handleKey is 0x%8x\n", handleKey);
+          
    //*
    printf("splash screen is %x\n", splashScreen);
    printf("orig splash screen is -> %x\n", temp);
 
-   /*
+   // create a limited message queue, for now
+   messageQueueCreate(&splashQueueId, 100);
+   messageQueueMap( splashQueueId, &splashQueue );
+
+   printf("++++ creating splash screen task!\n");
    taskCreate(&splashTask,
               NULL,
               "splashscreen",
               splashScreen,
-              (void*)splashQueue, //0x11223344,
+              (void*)splashQueueId, //0x11223344,
               TaskTypeOS,
               4096, // stack size
               128); // priority
+   // try to call directly...
+   //splashScreen( splashQueueId );
 
    // fake initialization
    for(i = 0; i <= 100; i+=10)
    { 
       timerDelay(1000);
-      //printf("Sending message to queue of %d\n", i);
-      messageQueueSend(splashQueue, (Pointer)i);
+      printf("Sending message to queue of %d\n", i);
+      messageQueueSend(&splashQueue, (Pointer)i);
    }
-
    //*/
-
-   printf("DriverManager tree is:\n");
-   driverManagerShowTree();
-
-   driverContextCreate(&drvCtx, "io.serial(0)");
-   /** TODO: fix ddfc... trace should *not* be a part of communication! */
-   driverContextExecute(drvCtx, "trace.enable(1)");
-   driverContextExecute(drvCtx, "communication.trace.enable(1)");
-   //driverContextExecute(drvCtx, "get()");
-
-   driverContextExecute(drvCtx, "put(65)");
-   driverContextExecute(drvCtx, "put(66)");
-   driverContextExecute(drvCtx, "put(67)");
-   
-   printf("Usable memory: [Lower: %dkb, Upper %dkb]\n", multibootInfo->mem_lower,
-          multibootInfo->mem_upper);
 
    if(testsInit() == ErrorNotAvailable)
    {

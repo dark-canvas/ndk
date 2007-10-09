@@ -2,7 +2,7 @@
  *
  * Code to test the ndk mutex implementation
  *
- * (c)2005 dcipher / neuraldk
+ * (c)2005-2007 dcipher / neuraldk
  *           www.neuraldk.org
  */
 

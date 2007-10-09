@@ -22,7 +22,7 @@
 #include <types.h>
 #include <timer.h>
 #include <mutex.h>
-#include <localMessageQueue.h>
+#include <core/messageQueue.h>
 #include <errorCodes.h>
 #include <malloc.h>
 #include <console.h>
@@ -73,11 +73,17 @@ char ndkString[] = "ndk v0.05 | (c) dcipher, carbonBased / neuraldk";
  * Thanks to Stephane Martineau for pointing this out!
  */
 char vgaColourMappings[] = { 0,1,2,3,4,5,20,7,56,57,58,59,60,61,62,63 };
+static MessageQueueId splashQueueId = 0;
 static MessageQueue splashQueue = 0;
 
 void splashScreen(void *arg) {
   //Mutex test = (Mutex)arg;
-  splashQueue = (MessageQueue)arg;
+  splashQueueId = (MessageQueue)arg;
+  
+  printf("received splashQueueId 0x%8x\n", splashQueueId);
+  
+  messageQueueMap( splashQueueId, &splashQueue );
+  printf("mapped splashQueueId to 0x%8x\n", splashQueue);
 
   openWindow();
   preCalculate();
@@ -109,13 +115,18 @@ void openWindow(void) {
   halfYResF = intToFixed(halfYRes) - one;
 
   /* get memory for the plasma images (these should really be allocated!) */
-  // TODO: check these sizes of allocations!
-  //plasma1    = malloc(0x4000);
-  //plasma2    = malloc(0x4000);
-  plasma1    = (char *)0x00080000;
-  plasma2    = (char *)0x00085000;
+  // TODO: check these sizes of allocations!  They shouldn't need to be this 
+  // large (buffer overrun, probably).
+  plasma1    = malloc(4000);  /* 80 * 25 * 2 */
+  plasma2    = malloc(4000);  /* 80 * 25 * 2 */
+  //plasma1    = (char *)0x00080000;
+  //plasma2    = (char *)0x00085000;
+  printf("plasma1 0x%8x plasma2 0x%8x\n", plasma1, plasma2);
   /* the physical screen */
   textScreen = (char *)0x000b8000;
+  
+  memset( plasma1, 0, 4000 );
+  memset( plasma2, 0, 4000 );
 
 #ifdef SMALL_BAND
   /* clear the top line */
@@ -147,11 +158,9 @@ void openWindow(void) {
 }
 
 void closeWindow(void) {
-  /* This is a left over routine, from when I had to shut down 
-   * my PETAL graphics library... in time it should deallocate 
-   * the plasma images
-   */
   consoleLockScrollWindow(1, 25);
+  free(plasma1);
+  free(plasma2);
   return;
 }
 
@@ -159,7 +168,7 @@ void preCalculate(void) {
   unsigned char *buf1 = (unsigned char *)plasma1;
   unsigned char *buf2 = (unsigned char *)plasma2;
   int i, j, dst = 0;
-
+  
   for (j=0; j<y2Res; j++) {
     for (i=0; i<x2Res; i++) {
       /* this will create a "circle" plasma (ie, circles, phazing, radiating 
@@ -305,7 +314,7 @@ void doPlasma(void) {
 	if(messageQueuePeek(splashQueue, (Pointer*)&value) == ErrorNoError)
 	{
 		//printf("Peek from queue %d\n", value);
-		messageQueueReceive(splashQueue, TimeoutInfinite, (Pointer*)&value);
+		messageQueueReceive(&splashQueue, TimeoutInfinite, (Pointer*)&value);
 		//printf("Reading from queue %d\n", value);
 		loadStatus = value;
 		loadPercent = value;

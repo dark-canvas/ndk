@@ -61,6 +61,9 @@ typedef enum _Boolean
 /*! standard NULL define */
 #define NULL		0
 
+#define Align( x, n ) \
+   if( (x) & ( (n) - 1 ) ) (x) += ( ~(x) & ( (n) - 1 ) ) + 1
+
 #endif
 
 /** @} */

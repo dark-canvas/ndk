@@ -17,12 +17,19 @@
 #include "object.h"
 #include "objectRDOFF2.h"
 #include "arch/i386/pager.h"
+#include <generated/properties.h>
 #include <assert.h>
 
 // STUPID THING!  Shouldn't need to redefine... and can't redefine the whole #if ... else
 // or else it doesn't work!
 #undef interface
 #define interface(n) rdoff2_##n
+
+#if Property_trace_rdoff2_verbose == 1
+#define VPRINTF(x) printf x
+#else
+#define VPRINTF(x)
+#endif
 
 /**
  */
@@ -71,6 +78,7 @@ static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
       printf("RDOFF Version %d.0\n", rdoff2->version);
    }
 
+   VPRINTF(( "Object base is 0x%8x", buffer ));
    objectSetBase(obj, buffer);
    obj->length = length;
 
@@ -148,12 +156,12 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
       {
       case 1:                  /* relocation record */
       case 6:                  /* segment relocation */
-         // JWA: printf("relocation (%d) :", type);
+         VPRINTF(("relocation (%d) :", type));
          segment = readByte(rdoff2);
          offset = readLong(rdoff2);
          length = readByte(rdoff2);
          refSegment = readShort(rdoff2);
-         // JWA: printf("seg: %x, offs %x, len %x, refSeg %x\n", segment, offset, length, refSegment);
+         VPRINTF(("seg: %x, offs %x, len %x, refSeg %x\n", segment, offset, length, refSegment));
 
          // if the referenced segment is less than three, we're
          // working with either the text, code or bss segment
@@ -270,7 +278,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
 
       case 2:                  /* import record */
       case 7:                  /* import far symbol */
-         //printf("import: ");   // import from perspect of object -- get symbol from kernel
+         VPRINTF(("import: "));   // import from perspect of object -- get symbol from kernel
          // get the referenced segment
          refSegment = readShort(rdoff2);
          labelLength = 0;
@@ -290,7 +298,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
             for(; labelLength < recordLength - 2; labelLength++)
                buf[labelLength] = readByte(rdoff2);
          }
-         //printf("%s %d\n", buf, refSegment);
+         VPRINTF(("%s %d\n", buf, refSegment));
 
          /* allocate memory for the symbol name (buf will be obliterated when this
           * function exists
@@ -321,7 +329,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
          break;
 
       case 3:                  /* export record */
-         //printf("export: ");
+         VPRINTF(("export: "));
          flags = readByte(rdoff2);
          segment = readByte(rdoff2);
          offset = readLong(rdoff2);
@@ -341,7 +349,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
             for(; labelLength < recordLength - 6; labelLength++)
                buf[labelLength] = readByte(rdoff2);
          }
-         //printf("%s %d\n", buf, segment);
+         VPRINTF(("%s %d\n", buf, segment));
 
          // TODO: need elegant way to free this memory
          symbolName = (char *)malloc(strlen(buf) + 1);
@@ -559,8 +567,8 @@ static void rdoff2Relocate(Object obj, ObjectRDOFF2 rdoff2)
    while(listIteratorGetNext(it, (void **)&section) == ErrorNoError)
    {
       /* copy the section to its new location */
-      printf("___copying to %d from %d\n", ((long)newLoc) + totalLength,
-             ((long)obj->base) + section->offset);
+      printf("___copying to 0x%8x from 0x%8x length %d\n", ((long)newLoc) + totalLength,
+             ((long)obj->base) + section->offset, section->length);
       memcpy(((long)newLoc) + totalLength, ((long)obj->base) + section->offset, section->length);
 
       /* and update its location in the section object */

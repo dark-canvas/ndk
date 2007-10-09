@@ -94,11 +94,14 @@ void stdHandler(short exceptionNum, short cs, long ip, short error, short taskRe
                 short ss, short gs, short fs, short es, short ds)
 {
    Task task;
+   uint32 *instructions;
 
    if(exceptionNum < 19)
    {
       printf("%s Exception\n", exceptionNames[exceptionNum]);
    }
+   
+   //asm("jmp stopHere\n");
 
    printf("Exception num: 0x%2x\n", (long)exceptionNum);
    printf("   at address: 0x%2x:0x%8x\n", (long)cs, ip);
@@ -116,7 +119,13 @@ void stdHandler(short exceptionNum, short cs, long ip, short error, short taskRe
    printf("fs: 0x%2x \tecx: 0x%8x \tebp: 0x%8x\n", (long)fs, ecx, ebp);
    printf("gs: 0x%2x \tedx: 0x%8x \tesp: 0x%8x\n", (long)gs, edx, esp);
    printf("ss: 0x%2x \n", (long)ss);
-
+   
+   instructions = (uint32*)ip;
+   printf("Code snapshot:\n");
+   printf("ip[-2]     ip[-1]     ip[0]      ip[1]      ip[2]\n");
+   printf("0x%8x 0x%8x 0x%8x 0x%8x 0x%8x\n",
+      instructions[-2], instructions[-1], instructions[0], instructions[1], instructions[2]);
+      
    //pagerDumpStats();
    taskGetCurrent(&task);
    taskPrintStackTrace(task);

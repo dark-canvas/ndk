@@ -1,5 +1,6 @@
 #include "object.h"
 #include <assert.h>
+#include <core/arch/i386/pager.h>   /** @TODO remove */
 
 static List objectParsers;
 static ListIterator objectParserIterator;
@@ -122,6 +123,9 @@ ErrorCode objectCreate(Object *obj, String name, void *buffer, uint32 length)
    objectCreateEmpty(&object);
 
    listIteratorReset(objectParserIterator);
+   
+   printf("objectCreate(0x%8x, %s, 0x%8x, %d)\n",
+      obj, name, buffer, length );
 
    /**
 	 * Loop through all the object parsers and find one that'll be able to
@@ -340,12 +344,15 @@ ErrorCode _objectLink(Object obj1, Object obj2)
       switch (reloc->length)
       {
       case 1:
+         printf("1 byte reloc at 0x%8x\n", &segmentBase[offset]); 
          segmentBase[offset] += (char)relocation;
          break;
       case 2:
+         printf("2 byte reloc at 0x%8x\n", (long *)(segmentBase + offset));
          *(short *)(segmentBase + offset) += (short)relocation;
          break;
       case 4:
+         printf("4 byte reloc at 0x%8x\n", (long *)(segmentBase + offset));
          if(segmentBase[offset] == relocation)
          {
             printf("New relocation == old %x\n", relocation);
@@ -453,6 +460,9 @@ ErrorCode objectParserGetImportById(Object obj, uint32 id, ObjectSymbol *symbol)
    listIteratorReset(obj->importsIterator);
    while(listIteratorGetNext(obj->importsIterator, (void **)&sym) == ErrorNoError)
    {
+      PhysicalAddress phys;
+      pagerGetPhysical( (LinearAddress)sym, &phys);
+      printf("sym 0x%8x phys 0x%8x\n", sym, phys);
       if(sym->symbolId == id)
       {
          *symbol = sym;

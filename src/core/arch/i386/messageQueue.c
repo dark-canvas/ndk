@@ -27,7 +27,7 @@ struct _MessageQueue
     * can't place the actual Mutex in here... need some way to convert 
     * physical to linear quickly
     */
-   MutexId queueSync;
+   MutexId queueSync;   /* probably don't even need a mutex, as semaphore can be used for protection */
    SemaphoreId queueSem;
    TaskSpecificHandle mutexHandle;
    TaskSpecificHandle semaphoreHandle;
@@ -60,7 +60,7 @@ ErrorCode messageQueueCreate(MessageQueueId *queueId, uint32 size)
    }
    
    *queueId = (MutexId)listId;   
-   
+
    return ec;
 }
 
@@ -115,6 +115,8 @@ ErrorCode messageQueueSend(MessageQueue *queuePtr, Pointer message)
 {
    ErrorCode ec = ErrorNoError;
    MessageQueue queueData;
+   
+   printf("%s(0x%8x,0x%8x)\n", __func__, queuePtr, message);
 
    ec = pageListAdd( (PageList*)queuePtr, message );
    if( ec == ErrorNoError )
@@ -137,12 +139,14 @@ ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message)
 {
    ErrorCode ec = ErrorNoError;
    PageListNode first;
-
+   
    ec = pageListGetFirst( (PageList)mq, &first );
    if( ec == ErrorNoError )
    {
       ec = pageListGetData( (PageList)mq, first, message );
    }
+   
+   if( !ec ) printf("messageQueuePeek returning message 0x%8x\n", *message );
    
    return ec;
 }
@@ -154,6 +158,10 @@ ErrorCode messageQueueReceive(MessageQueue *queuePtr, Timeout to, Pointer *messa
    Semaphore *semaphore;
    Mutex *mutex;
    PageListNode first;
+   PointerType numItems;
+   
+   pageListGetLength( (PageList)(*queuePtr), &numItems );
+   printf("Receive on queue with %d items\n", numItems );
       
    ec = pageListGetPrivateData( (PageList)(*queuePtr), (Pointer*)&queueData );
    if( ec == ErrorNoError )
@@ -171,19 +179,25 @@ ErrorCode messageQueueReceive(MessageQueue *queuePtr, Timeout to, Pointer *messa
          }
          */
          
+         printf("___waiting for message via semaphore\n");
          ec = semaphoreDown( semaphore, to );
          if( ec == ErrorNoError )
          {
-            ec = pageListGetFirst( (PageList)(*queuePtr), &first );
-            if( ec == ErrorNoError )
-            {
-               ec = pageListGetData( (PageList)(*queuePtr), first, message );
-            }
+            printf("___acquired semaphore\n");
+            ec = pageListRemoveFirst( (PageList)(*queuePtr), message );
          }
+         else
+         {
+            printf("semaphore error 0x%8x\n", ec);
+         }
+         
          
          //mutexUnlock( mutex );
       }
    }
+   
+   pageListGetLength( (PageList)(*queuePtr), &numItems );
+   printf("Queue now has %d items, ret=0x%8x\n", numItems, ec );
    
    return ec;
 }

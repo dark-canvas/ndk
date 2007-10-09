@@ -893,6 +893,7 @@ ErrorCode pagerDumpStats(void)
       }
    }
    
+   /*
    printf("pageStack.total %d\n", pageStack.total);
    printf("pageStack.avail.flags %d\n", pageStack.avail.flags );
    printf("pageStack.avail.pointer %d\n", pageStack.avail.pointer ); 
@@ -908,6 +909,7 @@ ErrorCode pagerDumpStats(void)
    
    printf("Avail stack:\n");
    stackDisplay( &pageStack.avail );
+   */
    
    return ErrorNoError;
 }

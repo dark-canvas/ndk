@@ -20,6 +20,7 @@
 #include <klibc/printf.h>
 #include <klibc/assert.h>
 #include <klibc/malloc.h>
+#include <core/messageQueue.h>
 // TODO: remove i386 dep!!!
 #include <arch/i386/io.h>
 #include <arch/i386/memory.h>
@@ -45,6 +46,7 @@ extern void *bssEnd;
 
 // TODO: find a better method to define these imports!
 void (*splashScreen) (void *argument) = 0;
+void (*handleKey)(void) = 0;   /** @TODO: resource manager to allow interrupt hook */
 
 static const SymbolMapping symExports[] = {
    addExport(_assert),
@@ -79,6 +81,14 @@ static const SymbolMapping symExports[] = {
    //addExport(memoryFreePage),
    // malloc?
    addExport(memset),
+   addExport(messageQueueCreate),
+   addExport(messageQueueDestroy),
+   //addExport(messageQueueDestroyById),   
+   addExport(messageQueueMap),
+   addExport(messageQueuePeek),
+   addExport(messageQueueReceive),
+   addExport(messageQueueSend),
+   addExport(messageQueueUnmap),
    addExport(localMessageQueueCreate),
    addExport(localMessageQueueDestroy),
    addExport(localMessageQueuePeek),
@@ -100,6 +110,7 @@ static const SymbolMapping symExports[] = {
 
 static const SymbolMapping symImports[] = {
    addImport(splashScreen),
+   addImport(handleKey),
    {(char *)NULL, NULL}
 };
 

@@ -29,6 +29,7 @@ ErrorCode objectKernelFinal(void);
  * can expect.
  */
 extern void (*splashScreen) (void *argument);
+extern void (*handleKey)(void);
 
 #endif
 

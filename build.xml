@@ -189,7 +189,17 @@
          </dirset>
       </cc>
       <ld linker="ldrdf" outputDir="${path.bin}" outputFile="splash.rdf">
-         <fileset dir="${path.built}" includes="obj/rZero/splash/**.o"/>
+         <!-- <flag name="-v"/> -->
+         <!-- <flag name="-x"/> -->
+         <!-- <fileset dir="${path.built}" includes="obj/rZero/splash/**.o"/> -->
+         <!-- NOTE: some versions of ldrdf have a bug (or, at least, a deficiency) whereby it only performs 
+              a one way link.  Because of this, the order of the object files is important and file x will 
+              only provide addresses/globals for file x+1.  Since the calling change always goes from 
+              rZeroSplash -> fixed -> fixedasm, the linking can be garaunteed functional by providing the 
+              object files to ldrdf in the opposite order -->
+         <fileset dir="${path.built}" includes="obj/rZero/splash/fixedasm.o"/>
+         <fileset dir="${path.built}" includes="obj/rZero/splash/fixed.o"/>
+         <fileset dir="${path.built}" includes="obj/rZero/splash/rZeroSplash.o"/>
       </ld>
    </target>
    

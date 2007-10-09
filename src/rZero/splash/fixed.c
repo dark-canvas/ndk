@@ -34,6 +34,22 @@ Fixed32 cosineTable[5760];
 
 #include "sineCosine.h"
 
+// of note... fixed point numbers (at least 16.16's) suck for squares of
+// numbers.  Try to find the square of 320 (smallest screen X resolution)...
+// well over 64k, and therefore will not fit into the 16 bits assigned for
+// the whole number, ergo this hyp function will fail also... keep that
+// in mind!
+Fixed32 hyp(Fixed32 x, Fixed32 y) {
+  Fixed32 x2, y2, result;
+  
+  x = fxSquare(x);
+  y = fxSquare(y);
+
+  result = fxSqrt( (x + y) );
+  
+  return result;
+}
+
 void fixedInit() {
 #ifdef CREATE_PRECALC
   double t;int i;
@@ -100,7 +116,7 @@ Fixed32 cosine(Fixed32 x) {
 Fixed32 radSine(Fixed32 x) {
   int sign;
 
-  // this isn't totally true for the sine wave... it doesn't mirror on y axis!!!
+  // this isn't true for the sine wave... it doesn't mirror on y axis!!!
   //if(x < 0) x = -x;
 
   while((signed)x < 0) x = fx2Pi - x; // bring us into 0...2PI
@@ -133,16 +149,3 @@ Fixed32 radCosine(Fixed32 x) {
   return radCosineTable[x];
 }
 
-// of note... fixed point numbers (at least 16.16's) suck for squares of
-// numbers.  Try to find the square of 320 (smallest screen X resolution)...
-// well over 64k, and therefore will not fit into the 16 bits assigned for
-// the whole number, ergo this hyp function will fail also... keep that
-// in mind!
-Fixed32 hyp(Fixed32 x, Fixed32 y) {
-  long x2, y2;
-
-  x2 = fxSquare(x);
-  y2 = fxSquare(y);
-
-  return fxSqrt( (x2 + y2) );
-}

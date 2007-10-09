@@ -51,6 +51,9 @@ typedef struct _Driver *Driver;
 typedef ErrorCode(*DriverInitFunction) (Driver drv);
 typedef ErrorCode(*DriverFinalFunction) (Driver drv);
 
+/* @TODO: enum! somewhere */
+#define DRIVER_MESSAGE_SENDER_ID       (0x00000001)
+
 typedef enum _DriverParamType
 {
    DriverParamVoid,
