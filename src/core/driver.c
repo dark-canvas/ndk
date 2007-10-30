@@ -6,21 +6,14 @@
  *           www.neuraldk.org
  */
 
-#include <driver.h>
 #include <task.h>
 #include <ctype.h>
 #include <assert.h>
 #include <string.h>
-
-typedef enum _DriverEvent
-{
-   DriverEventBase = 0,         /* this event is private, it can start anywhere */
-   DriverEventExecuteFunction,
-   DriverEventQueryParameter,
-   DriverEventSetParameter,
-   DriverEventHandlerResponse,
-   DriverEventQuit
-} DriverEvent;
+#include <core/driver.h>
+#include <core/messageQueue.h>
+#include <core/message.h>
+#include <core/task.h>
 
 typedef enum _DriverContextTraversalType
 {
@@ -36,6 +29,12 @@ static DriverItem driverRoot = NULL;
 static List driverCollection = NULL;
 static ListIterator driverCollectionIterator = NULL;
 static DriverContext rootContext;
+/**
+ * For now, since there's only one queue, any functions that call SendAndReceive on it
+ * should be mutex'd so that different thread requests don't get messed up.
+ */
+static MessageQueueId driverMgrQueueId;
+static MessageQueue driverMgrQueue;
 
 static ErrorCode _driverManagerAdd(List children, DriverItem item);
 static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *end);
@@ -57,12 +56,14 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
                                         DriverVariable *output);
 static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output);
 static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input);
+static ErrorCode _driverProcessMessage( DriverContext ctx, MessageId msg, DriverVariable *result );
 static void _driverCommonEntry(void *arg);
 static Boolean _driverManagerListComparator(Pointer key, Pointer data);
 
 ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType,
                                    uint32 numParams, DriverParam params[],
-                                   DriverItemHandlerFunction func)
+                                   Pointer privateData
+                                   /*DriverItemHandlerFunction func*/)
 {
    ErrorCode err = ErrorNoError;
    DriverItem item;
@@ -87,9 +88,11 @@ ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamTy
          }
          item->returnType = returnType;
 
-         item->getHandlerFunc = NULL;
-         item->setHandlerFunc = NULL;
-         item->handlerFunc = func;
+         //item->getHandlerFunc = NULL;
+         //item->setHandlerFunc = NULL;
+         //item->handlerFunc = func;
+         item->type = DriverItemTypeFunction;
+         item->privateData = privateData;
          item->driver = NULL;
 
          listCreate(&item->subItems);
@@ -112,8 +115,9 @@ ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamTy
 }
 
 ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamType type,
-                                    DriverItemHandlerFunction getHandler,
-                                    DriverItemHandlerFunction setHandler)
+                                    Pointer privateData)
+                                    //DriverItemHandlerFunction getHandler,
+                                    //DriverItemHandlerFunction setHandler)
 {
    ErrorCode err = ErrorNoError;
    DriverItem item;
@@ -129,10 +133,12 @@ ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamT
          item->numParams = 0;
          item->params = NULL;
          item->returnType = type;
+         item->type = DriverItemTypeParameter;
 
-         item->handlerFunc = NULL;
-         item->getHandlerFunc = getHandler;
-         item->setHandlerFunc = setHandler;
+         //item->handlerFunc = NULL;
+         //item->getHandlerFunc = getHandler;
+         //item->setHandlerFunc = setHandler;
+         item->privateData = privateData;
          item->driver = NULL;
 
          listCreate(&item->subItems);
@@ -170,10 +176,12 @@ ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name)
          item->numParams = 0;
          item->params = NULL;
          item->returnType = DriverParamVoid;
+         item->type = DriverItemTypeNamespace;
 
-         item->handlerFunc = NULL;
-         item->getHandlerFunc = NULL;
-         item->setHandlerFunc = NULL;
+         //item->handlerFunc = NULL;
+         //item->getHandlerFunc = NULL;
+         //item->setHandlerFunc = NULL;
+         item->privateData = NULL;
          item->driver = NULL;
 
          listCreate(&item->subItems);
@@ -275,6 +283,8 @@ ErrorCode driverCreate(Driver *driver)
 {
    ErrorCode err = ErrorNoError;
    Driver drv = (Driver)malloc(sizeof(struct _Driver));
+   Task currentTask;
+   MessageQueueId queueId;
 
    if(driver)
    {
@@ -282,11 +292,16 @@ ErrorCode driverCreate(Driver *driver)
       drv->baseLoc = NULL;
       drv->init = NULL;
       drv->final = NULL;
-      drv->syncSemaphore = NULL;
+      //drv->syncSemaphore = NULL;
       drv->initReturnCode = ErrorNotImplemented;
 
       /* drivers created from objects should really just use the Task's queue... */
-      localMessageQueueCreate(&(drv->queue), 0);
+      /** @TODO: get queue from actively running task by default, or specify a queue? */
+      //localMessageQueueCreate(&(drv->queue), 0);
+      taskGetCurrent( &currentTask );
+      taskGetMessageQueueId( currentTask, &drv->queueId );
+      drv->queue = NULL; // map as needed, as in address space of driver manager (not caller)
+      //messageQueueMap( queueId, &drv->queue );
    }
    else
    {
@@ -297,6 +312,7 @@ ErrorCode driverCreate(Driver *driver)
    return err;
 }
 
+/** @TODO: this is effectively removed, as well, it would seem, as there's no special object format */
 ErrorCode driverCreateFromObject(Driver *driver, Object object)
 {
    ErrorCode err = ErrorNoError;
@@ -335,7 +351,7 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
              * finished so that it can return a proper error code 
              */
 
-            localSemaphoreCreate(&drv->syncSemaphore, SemaphoreTypeFIFO, 0);
+            //localSemaphoreCreate(&drv->syncSemaphore, SemaphoreTypeFIFO, 0);
 
             printf("___creating task for driver %x\n", drv);
             taskCreate(&task, NULL, "driverTask", _driverCommonEntry, drv, TaskTypeOS,
@@ -343,7 +359,7 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
                        4096 * 2, 128);
             printf("___got task %x, waiting on init\n", task);
 
-            localSemaphoreDown(drv->syncSemaphore, TimeoutInfinite);
+            //localSemaphoreDown(drv->syncSemaphore, TimeoutInfinite);
 
             /* single use semaphore... no longer needed, so get rid of it */
             // gonna be used for execute/traverse now, as well
@@ -369,6 +385,15 @@ ErrorCode driverCreateFromObject(Driver *driver, Object object)
 
    *driver = drv;
    return err;
+}
+
+ErrorCode driverSetQueue( Driver driver, MessageQueue queue )
+{
+   ErrorCode ec = ErrorNoError;
+   
+   driver->queue = queue;
+   
+   return ec;
 }
 
 ErrorCode driverSetRoot(Driver drv, String loc, DriverItem root)
@@ -415,7 +440,7 @@ ErrorCode driverSetMetaData(Driver driver, String key, String value)
    return err;
 }
 
-ErrorCode driverGetMessageQueue(Driver drv, LocalMessageQueue *queue)
+ErrorCode driverGetMessageQueue(Driver drv, MessageQueue *queue)
 {
    ErrorCode err = ErrorNoError;
 
@@ -524,6 +549,9 @@ ErrorCode driverManagerInit(void)
    rootContext = (DriverContext)malloc(sizeof(struct _DriverContext));
    rootContext->location = driverRoot;
    rootContext->contextInfo = NULL;
+   
+   messageQueueCreate( &driverMgrQueueId, 0 );
+   messageQueueMap( driverMgrQueueId, &driverMgrQueue );
 
 }
 
@@ -793,7 +821,7 @@ static ErrorCode _driverContextTraverse(DriverContext to, DriverContext from, St
       }
 
       /* okay, we've found the correct item, perform any necesary actions to travserse to it */
-      if(newItem->handlerFunc)
+      if(newItem->type == DriverItemTypeFunction)
       {
          DriverVariable *vars, returnVar;
 
@@ -826,7 +854,7 @@ static ErrorCode _driverContextTraverse(DriverContext to, DriverContext from, St
             err = ErrorNotAvailable;
          }
       }
-      else if(newItem->getHandlerFunc && newItem->setHandlerFunc)
+      else if(newItem->type == DriverItemTypeParameter)
       {
          DriverVariable var;
 
@@ -1177,22 +1205,29 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
                                         DriverVariable *output)
 {
    ErrorCode err = ErrorNoError;
-   MessageId msg;
+   MessageId msg, outputMsg;
 
    //printf("___performing function call for %s\n", ctx->location->name);
 
    printf("___sending message to driver %x (%x,%x,%x)\n", ctx->driver, ctx, input, output);
+   printf("___function call of %d arguments value=%d\n", ctx->location->numParams, input[0].integer );
    //printf("___func %x str %s\n", ctx->location->handlerFunc, ctx->location->name);
-   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DRIVER_MESSAGE_SENDER_ID, 
-                    DriverEventExecuteFunction, 3, MessageParamPointer(ctx), MessageParamPointer(input), 
-                    MessageParamPointer(output) ) ==
-      ErrorNoError)
+   /* should have to pass in the MessageQueueId!!! */
+   if(messageCreate(&msg, NULL, driverMgrQueueId, DRIVER_MESSAGE_SENDER_ID, 
+                    DriverEventExecuteFunction, 3, MessageParamPointer(ctx), 
+                    MessageParamBuffer( &input[0], ctx->location->numParams * sizeof(DriverVariable) ),
+                    MessageParamPointer( ctx->location->privateData ) ) == ErrorNoError)
    {
       //printf("___sending message to queue %x\n", ctx->driver->queue);
+      /*
       if(localMessageQueueSend(ctx->driver->queue, (Pointer)msg) == ErrorNoError)
       {
          localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
       }
+      */
+      /* @TODO ensure drivers return back a DriverVariable structure... */
+      //messageQueueSendAndReceive( &ctx->driver->queue, msg, &outputMsg );
+      _driverProcessMessage( ctx, msg, output );
    }
    else
    {
@@ -1206,16 +1241,19 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
 static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output)
 {
    ErrorCode err = ErrorNoError;
-   MessageId msg;
+   MessageId msg, outputMsg;
 
    //printf("___performing get on %s\n", ctx->location->name);
 
-   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DRIVER_MESSAGE_SENDER_ID, 
-                     DriverEventQueryParameter, 2, MessageParamPointer(ctx), MessageParamPointer(output)) == ErrorNoError)
+   if(messageCreate(&msg, NULL, driverMgrQueueId, DRIVER_MESSAGE_SENDER_ID, 
+                     DriverEventQueryParameter, 3, MessageParamPointer(ctx), MessageParamNull, 
+                     MessageParamPointer( ctx->location->privateData ) ) == ErrorNoError)
    {
       //printf("___sending message\n");
-      localMessageQueueSend(ctx->driver->queue, (Pointer)msg);
-      localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
+      //localMessageQueueSend(ctx->driver->queue, (Pointer)msg);
+      //localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
+      //messageQueueSendAndReceive( &ctx->driver->queue, msg, &outputMsg );
+      _driverProcessMessage( ctx, msg, output );
    }
    else
    {
@@ -1229,17 +1267,23 @@ static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output)
 static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input)
 {
    ErrorCode err = ErrorNoError;
+   DriverVariable output;
 
-   MessageId msg;
+   MessageId msg, outputMsg;
 
    //printf("___performing set on %s\n", ctx->location->name);
 
-   if(messageCreate(&msg, NULL, MessageReturnNone, NULL, DRIVER_MESSAGE_SENDER_ID, 
-                     DriverEventSetParameter, 2, MessageParamPointer(ctx), MessageParamPointer(input)) == ErrorNoError)
+   if(messageCreate(&msg, NULL, driverMgrQueueId, DRIVER_MESSAGE_SENDER_ID, 
+                     DriverEventSetParameter, 3, MessageParamPointer(ctx), 
+                     MessageParamTypePtr( input, DriverVariable ),
+                     MessageParamPointer( ctx->location->privateData )) == ErrorNoError)
    {
       //printf("___sending message\n");
-      localMessageQueueSend(ctx->driver->queue, (Pointer)msg);
-      localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
+      //localMessageQueueSend(ctx->driver->queue, (Pointer)msg);
+      //localSemaphoreDown(ctx->driver->syncSemaphore, TimeoutInfinite);
+      //messageQueueSendAndReceive( &ctx->driver->queue, msg, &outputMsg );
+      /** @TODO use output param?  Reflects value of the set operation? */
+      _driverProcessMessage( ctx, msg, &output );
    }
    else
    {
@@ -1248,6 +1292,48 @@ static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input)
    }
 
    return err;
+}
+
+static ErrorCode _driverProcessMessage( DriverContext ctx, MessageId msg, DriverVariable *result )
+{
+   ErrorCode ec;
+   MessageId recvId;
+   
+   // map on demand...
+   if( ctx->driver->queue == NULL )
+   {
+      messageQueueMap( ctx->driver->queueId, &ctx->driver->queue );
+   }
+   
+   /* return path of msg is always driverMgrQueue */
+   printf("sending msg 0x%8x to 0x%8x\n", msg, ctx->driver->queue);
+   ec = messageQueueSend( &ctx->driver->queue, (Pointer)msg );
+   if( ec == ErrorNoError )
+   {
+      printf("about to wait on driverMgrQueue 0x%8x\n", driverMgrQueue );
+      ec = messageQueueReceive( &driverMgrQueue, TimeoutInfinite, (Pointer*)&recvId );
+      if( ec == ErrorNoError )
+      {
+         Message recvMsg;
+         
+         printf("received msg 0x%8x from 0x%8x\n", recvId, driverMgrQueue);
+         
+         ec = messageMap( recvId, &recvMsg );
+         if( ec == ErrorNoError )
+         {
+            DriverVariable var;
+            
+            ec = messageGetArgument( recvMsg, 1, (Pointer*)&var );
+            if( ec == ErrorNoError )
+            {
+               printf("RESULT IS 0x%8x\n", var.integer);
+               *result = var;
+            }
+         }
+      }
+   }
+   
+   return ec;   
 }
 
 ErrorCode driverContextDestroy(DriverContext *dc)
@@ -1268,10 +1354,11 @@ ErrorCode driverContextDestroy(DriverContext *dc)
    return err;
 }
 
+/** @TODO: this is, effectively, removed -- transitioned into driver space! */
 static void _driverCommonEntry(void *arg)
 {
    ErrorCode err = ErrorNoError;
-   DriverItemHandlerFunction function;
+   //DriverItemHandlerFunction function;
    Boolean running = True;
    Driver drv = (Driver)arg;
    DriverVariable *returnVar;
@@ -1293,7 +1380,7 @@ static void _driverCommonEntry(void *arg)
 
    /* call the init function */
    drv->initReturnCode = drv->init(drv);
-   localSemaphoreUp(drv->syncSemaphore);
+   //localSemaphoreUp(drv->syncSemaphore);
 
    if(drv->initReturnCode == ErrorNoError)
    {
@@ -1322,11 +1409,11 @@ static void _driverCommonEntry(void *arg)
 
             //printf("item: %s\n", context->location->name);
 
-            function = context->location->handlerFunc;
+//            function = context->location->handlerFunc;
             //printf("___function is %x str %s\n", function, context->location->name);
-            *returnVar = function(context->driver, inputVars);
+//            *returnVar = function(context->driver, inputVars);
             printf("___got returnValue 0x%8x\n", *returnVar);
-            localSemaphoreUp(drv->syncSemaphore);
+            //localSemaphoreUp(drv->syncSemaphore);
 
             /*
              * construct a response message

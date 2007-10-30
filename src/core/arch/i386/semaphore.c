@@ -6,6 +6,7 @@
  *           www.neuraldk.org
  */
 
+#include <klibc/assert.h>
 #include <core/semaphore.h>
 #include <core/task.h>
 #include <core/pageBasedList.h>
@@ -58,20 +59,24 @@ ErrorCode semaphoreUnmap( Semaphore sem )
 
 ErrorCode semaphoreUp(Semaphore *semaphorePtr)
 {
+   ErrorCode ec;
    uint32 length;
    Semaphore semaphore;
    
    pageListGetPrivateData( (PageList)(*semaphorePtr), (Pointer*)&semaphore );
 
    semaphore->value++;
-   printf("semaphore up %d\n", semaphore->value);
+   //printf("semaphore 0x%8x up %d\n", (*semaphorePtr), semaphore->value);
    //mutexLock(semaphore->mutex, TimeoutInfinite);
 
    // semaphore has been raised... check to see if someone wants it!
-   pageListGetLength( (PageList)(*semaphorePtr), &length);
-   if(length != 0)
+   ec = pageListGetLength( (PageList)(*semaphorePtr), &length);
+   if( (ec == ErrorNoError) && (length != 0) )
    {
       Task task;
+      PageListNode node;
+      
+      //printf("%d waiting tasks\n", length );
 
       /* TODO: implement these?
          switch(mutex->type) {
@@ -80,21 +85,27 @@ ErrorCode semaphoreUp(Semaphore *semaphorePtr)
          }
        */
       //if(listGetFirst(semaphore->waitingTasks, (void **)&task) == ErrorNoError)
-      if( pageListRemove( (PageList*)semaphorePtr, task ) == ErrorNoError )
+      //ec = pageListRemove( (PageList*)semaphorePtr, task );
+      ec = pageListGetFirst( (PageList)(*semaphorePtr), &node);
+      if( ec  == ErrorNoError )
       {
          // remove the task from the waiting state, and activate it
-         //listRemove(semaphore->waitingTasks, (void *)task);
+         ec = pageListGetData( (PageList)(*semaphorePtr), node, (Pointer*)&task );
+         assert( ec == ErrorNoError );
+         
+         pageListRemove( (PageList*)semaphorePtr, (Pointer)task);
+         
          taskSetState(task, TaskStateAlive);
-         printf("marked task active\n");
+         //printf("marked task 0x%8x active\n", task);
       }
       else
       {
-         printf("No one waiting on this semaphore? %x\n", semaphore);
+         printf("No one waiting on this semaphore? %x ec=0x%8x\n", semaphore, ec);
       }
    }
    else
    {
-      printf("No waiting tasks\n");
+      printf("No waiting tasks ec=0x%8x\n", ec);
    }
 
    //mutexUnlock(semaphore->mutex);
@@ -107,17 +118,17 @@ ErrorCode semaphoreDown(Semaphore *semaphorePtr, Timeout timeout)
    ErrorCode err = ErrorNoError;
    Task task;
    Semaphore semaphore;
+
+   //printf("semaphore down: 0x%8x 0x%8x", semaphorePtr, *semaphorePtr);
    
    pageListGetPrivateData( (PageList)(*semaphorePtr), (Pointer*)&semaphore );
-
-   printf("semaphore down: ");
 
    //mutexLock(semaphore->mutex, TimeoutInfinite);
 
    if(semaphore->value)
    {
       semaphore->value--;
-      printf("down %d\n", semaphore->value);
+      //printf("down %d\n", semaphore->value);
       //mutexUnlock(semaphore->mutex);
    }
    else
@@ -144,7 +155,7 @@ ErrorCode semaphoreDown(Semaphore *semaphorePtr, Timeout timeout)
       taskForceSwitch();
 
       //mutexLock(semaphore->mutex, TimeoutInfinite);
-      printf("Semaphore, back from switch\n");
+      //printf("Semaphore, back from switch\n");
 
       taskGetState(task, &state);
       if(state != TaskStateWaiting)
@@ -157,12 +168,12 @@ ErrorCode semaphoreDown(Semaphore *semaphorePtr, Timeout timeout)
       {
       case TaskStateTimedOut:
          taskSetState(task, TaskStateAlive);
-         printf("semaphore timed out\n");
+         //printf("semaphore timed out\n");
          err = ErrorTimedOut;
          break;
       case TaskStateAlive:
          semaphore->value--;
-         printf("down delayed %d\n", semaphore->value);
+         //printf("down delayed %d\n", semaphore->value);
          break;
       default:
          printf("***************************unknown state %d!\n", state);

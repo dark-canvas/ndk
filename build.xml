@@ -244,14 +244,30 @@
       </cc>
    </target>
    
-   <target name="link.drivers" depends="compile.drivers,driver.serial">
+   <target name="link.drivers" depends="compile.drivers,driver.serial,driver.keyboard">
    </target>
    
    <target name="driver.serial" depends="compile.drivers">
       <taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
       
       <ld linker="ldrdf" outputDir="${path.built}/drivers/arch/i386/" outputFile="driverSerial.o">
-         <fileset dir="${path.built}" includes="drivers/arch/i386/serialInterface.o drivers/arch/i386/serialImplementation.o"/>
+         <!-- I, *AGAIN*, got busted by ldrdf not being a multi-pass linker... time to start thinking about elf 
+              support, or fudge make my linker task to force multiple calls to ldrdf to work around this
+           -->
+         <fileset dir="${path.built}" includes="drivers/arch/i386/serialInterface.o"/>
+         <fileset dir="${path.built}" includes="drivers/arch/i386/serialImplementation.o"/>
+      </ld>
+   </target>
+
+   <target name="driver.keyboard" depends="compile.drivers">
+      <taskdef name="ld"   classname="org.neuraldk.ant.Linker"/>
+
+      <ld linker="ldrdf" outputDir="${path.built}/drivers/arch/i386/" outputFile="driverKeyboard.o">
+         <!-- I, *AGAIN*, got busted by ldrdf not being a multi-pass linker... time to start thinking about elf 
+              support, or fudge make my linker task to force multiple calls to ldrdf to work around this
+              -->
+         <fileset dir="${path.built}" includes="drivers/arch/i386/ps2keyboardInterface.o"/>
+         <fileset dir="${path.built}" includes="drivers/arch/i386/ps2keyboardImplementation.o"/>
       </ld>
    </target>
 

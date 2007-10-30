@@ -6,7 +6,7 @@ class DriverItem
 	Vector paramTypes, paramNames;
 	String name;
 	String type;
-	String getFunction, setFunction;	// for parameters
+   String paramFunction;            // for parameters (@TODO better method of handling this)
 	String handlerFunction;				// for functions
 	Vector subItems = null;
 	
@@ -26,14 +26,9 @@ class DriverItem
 		type = paramType;
 	}
 	
-	public void setGetFunction(String getFunction)
+	public void setParameterFunction(String paramFunction)
 	{
-		this.getFunction = getFunction;
-	}
-	
-	public void setSetFunction(String setFunction)
-	{
-		this.setFunction = setFunction;
+		this.paramFunction = paramFunction;
 	}
 	
 	public void setHandlerFunction( String function )
@@ -43,10 +38,7 @@ class DriverItem
 	
 	public boolean isParameter()
 	{
-		/* if the handler function is null, then it's a parameter.  Parameters 
-		 * set both setFunction and getFunction
-		 */
-		return (handlerFunction == null) && (setFunction != null);
+		return (paramFunction != null);
 	}
 	
 	public boolean isFunction()
@@ -56,7 +48,7 @@ class DriverItem
 	
 	public boolean isNamespace()
 	{
-		return (handlerFunction == null) && (setFunction == null);
+		return (handlerFunction == null) && (paramFunction == null);
 	}
 	
 	public String getName()
@@ -91,20 +83,27 @@ class DriverItem
 		return (String)paramNames.get(paramNum);
 	}	
 	
-	public String getGetFunction()
+	public String getParameterFunction()
 	{
-		return getFunction;
-	}
-	
-	public String getSetFunction()
-	{
-		return setFunction;
+		return paramFunction;
 	}
 	
 	public String getHandlerFunction()
 	{
 		return handlerFunction;
 	}
+   
+   public String getFunction()
+   {
+      if( handlerFunction != null )
+      {
+         return handlerFunction;
+      }
+      else
+      {
+         return paramFunction;
+      }
+   }
 	
 	public Vector getSubItems()
 	{

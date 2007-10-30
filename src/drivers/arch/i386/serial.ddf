@@ -41,10 +41,10 @@ hierarchy:
 		
 		communication
 		{
-			baud:uint32 driverSerialGetBaud driverSerialSetBaud
-			dataBits:uint8 driverSerialGetDataBits driverSerialSetDataBits /* { 7, 8 } */
-			stopBits:uint8 driverSerialGetStopBits driverSerialSetStopBits /* { 0, 1 } */
-			parity:uint8   driverSerialGetParity driverSerialSetParity /* { 'O', 'N', 'E', 'o', 'n', 'e' }	*/
+			baud:uint32 driverSerialBaud
+			dataBits:uint8 driverSerialDataBits  /* { 7, 8 } */
+			stopBits:uint8 driverSerialStopBits  /* { 0, 1 } */
+			parity:uint8   driverSerialParity    /* { 'O', 'N', 'E', 'o', 'n', 'e' }	*/
 		}
 		
 		trace

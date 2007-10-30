@@ -9,6 +9,7 @@
 #include "pageBasedArray.h"
 #include "arch/i386/pager.h"
 #include <brink/localMutex.h>
+#include <core/propDb.h>
 #include <console.h>
 #include <stdarg.h>
 
@@ -43,6 +44,12 @@ typedef union _PageArrayEntry
       uint8 payload[1];
    } withoutSetFlag;
 } PageArrayEntry;
+
+#if Property_trace_pageBasedArray_verbose == 1
+#define VPRINTF(x) printf x
+#else
+#define VPRINTF(x)
+#endif
 
 static ErrorCode _pageArrayGetItem( PageArray handle, uint32 elementNum, Pointer location, Boolean pointerCopy );
 static ErrorCode _pageArrayGetRun( PageArray handle, uint32 numRun, Pointer *runBase );
@@ -100,8 +107,8 @@ ErrorCode pageArrayCreate(PageArray *handle, uint32 sizeOfElement, uint32 maxPag
    
    wastage = (runSize * blockSize) % sizeOfElement;
    
-   printf("calculated optimal size of run for %d bytes is %d pages (%d bytes wastage)\n", sizeOfElement, runSize, wastage );
-   printf("blockSize %d maxPagesPerRun %d\n", blockSize, maxPagesPerRun );
+   VPRINTF(("calculated optimal size of run for %d bytes is %d pages (%d bytes wastage)\n", sizeOfElement, runSize, wastage ));
+   VPRINTF(("blockSize %d maxPagesPerRun %d\n", blockSize, maxPagesPerRun ));
    
 
    /* allocate first page for page array TOC */
@@ -112,7 +119,7 @@ ErrorCode pageArrayCreate(PageArray *handle, uint32 sizeOfElement, uint32 maxPag
    */
    pagerAllocate( pagerHeapKernel, 1, &linAddr );
    
-   printf("received 0x%x for PageArray\n", linAddr );
+   VPRINTF(("received 0x%x for PageArray\n", linAddr ));
    
    pageArray = linAddr;
    pageArray->sizeOfArray = 0;
@@ -130,7 +137,7 @@ ErrorCode pageArrayCreate(PageArray *handle, uint32 sizeOfElement, uint32 maxPag
     * fill to remainder of page (the runs) with 0's -> initially empty array, no runs 
     * allocated
     */
-   printf("page array has %d inline items\n", pageArray->numInlineRuns );
+   VPRINTF(("page array has %d inline items\n", pageArray->numInlineRuns ));
    for( i = 0; i < pageArray->numInlineRuns; i++ )
    {
       //printf("setting 0x%x + %i to 0\n", pageArray, i ); 
@@ -183,7 +190,7 @@ ErrorCode pageArraySetItem(PageArray handle, uint32 elementNum, Pointer data )
    
    _pageArrayEnsure( handle, elementNum+1 );
    
-   printf("_pageArraySetItem(%d,0x%x)\n", elementNum, data); 
+   VPRINTF(("_pageArraySetItem(%d,0x%x)\n", elementNum, data)); 
    
    /* 
     * technically, the above call to ensure should allow the following condition
@@ -196,7 +203,7 @@ ErrorCode pageArraySetItem(PageArray handle, uint32 elementNum, Pointer data )
       
       /* find out which run this element would be in */
       runNum = elementNum / handle->elementsPerRun;
-      printf("in run %d\n", runNum);
+      VPRINTF(("in run %d\n", runNum));
       if( _pageArrayGetRun( handle, runNum, (Pointer*)&runBase ) == ErrorNoError )
       {
          uint32 elementInRun = elementNum % handle->elementsPerRun;
@@ -204,17 +211,17 @@ ErrorCode pageArraySetItem(PageArray handle, uint32 elementNum, Pointer data )
          Boolean isSet;
          
          element = (PageArrayEntry*) &runBase[ handle->sizeOfElement * elementInRun ];
-         printf("element is %d in run 0x%x, element == 0x%x\n", elementInRun, runBase, element);
+         VPRINTF(("element is %d in run 0x%x, element == 0x%x\n", elementInRun, runBase, element));
          
          if( handle->useSetFlag )
          {
             element->withSetFlag.isSet = True;
-            printf("setting 0x%x to 0x%x\n", element->withSetFlag.payload, data);
+            VPRINTF(("setting 0x%x to 0x%x\n", element->withSetFlag.payload, data));
             memcpy( element->withSetFlag.payload, data, handle->sizeOfElement - sizeof( Boolean ) );
          }
          else
          {
-            printf("setting 0x%x to 0x%x\n", element->withoutSetFlag.payload, data);
+            VPRINTF(("setting 0x%x to 0x%x\n", element->withoutSetFlag.payload, data));
             memcpy( element->withoutSetFlag.payload, data, handle->sizeOfElement );
          }
       }
@@ -266,22 +273,22 @@ static ErrorCode _pageArrayGetItem( PageArray handle, uint32 elementNum, Pointer
       
       /* find out which run this element would be in */
       runNum = elementNum / handle->elementsPerRun;
-      printf("pageArrayGetItem %d in run %d\n", elementNum, runNum );
+      VPRINTF(("pageArrayGetItem %d in run %d\n", elementNum, runNum ));
       if( _pageArrayGetRun( handle, runNum, (Pointer*)&runBase ) == ErrorNoError )
       {
          uint32 elementInRun = elementNum % handle->elementsPerRun;
          PageArrayEntry *element;
          Boolean isSet;
          
-         printf("got run\n");
+         VPRINTF(("got run\n"));
          
          element = (PageArrayEntry*) &runBase[ handle->sizeOfElement * elementInRun ];
          
-         printf("element 0x%x\n", element );
+         VPRINTF(("element 0x%x\n", element ));
          
          if( handle->useSetFlag )
          {
-            printf("setFlag %d\n", element->withSetFlag.isSet );
+            VPRINTF(("setFlag %d\n", element->withSetFlag.isSet ));
             if( element->withSetFlag.isSet )
             {
                /* pointerCopy must be False! */
@@ -290,7 +297,7 @@ static ErrorCode _pageArrayGetItem( PageArray handle, uint32 elementNum, Pointer
             }
             else
             {
-               printf("element not set!\n");
+               VPRINTF(("element not set!\n"));
             }
          }
          else
@@ -328,20 +335,20 @@ static ErrorCode _pageArrayGetRun( PageArray handle, uint32 numRun, Pointer *run
    tocBegin = &handle->run[0];
    tocEnd = (Pointer)((uint32)handle + pageSize - sizeof(Pointer));
    
-   printf("_pageArrayGetRun %d totalRuns %d\n", numRun, handle->numberOfRuns );
+   VPRINTF(("_pageArrayGetRun %d totalRuns %d\n", numRun, handle->numberOfRuns ));
    
    if( numRun < handle->numberOfRuns )
    {
       while( !found )
       {
          runsPerToc = ((uint32)tocEnd - (uint32)tocBegin) / sizeof(Pointer);
-         printf("searching toc page %d (0x%x - 0x%x), runsPerTocPage %d\n", 
-            i, tocBegin, tocEnd, runsPerToc);
+         VPRINTF(("searching toc page %d (0x%x - 0x%x), runsPerTocPage %d\n", 
+            i, tocBegin, tocEnd, runsPerToc));
          if( numRun < runsPerToc )
          {
             *runBase = tocBegin[numRun];
             found = True;
-            printf("Returning run of 0x%x\n", *runBase);
+            VPRINTF(("Returning run of 0x%x\n", *runBase));
             break;
          }
          else
@@ -365,7 +372,7 @@ static ErrorCode _pageArrayEnsure( PageArray handle, uint32 size )
 {
    ErrorCode err = ErrorNoError;
    
-   printf("_pageArrayEnsure size of %d, currently %d\n", size, handle->sizeOfArray);
+   VPRINTF(("_pageArrayEnsure size of %d, currently %d\n", size, handle->sizeOfArray));
    
    while( handle->sizeOfArray < size )
    {
@@ -382,7 +389,7 @@ static ErrorCode _pageArrayAllocRun( PageArray handle )
    PageArrayTOC *toc;
    uint32 pageSize;
    
-   printf("_pageArrayAllocRun\n");
+   VPRINTF(("_pageArrayAllocRun\n"));
    
    pagerGetPageSize(&pageSize);
 
@@ -404,7 +411,7 @@ static ErrorCode _pageArrayAllocRun( PageArray handle )
       /* if we're at the last item in the TOC list, allocate another page to the TOC */
       if( handle->nextAvailableRunPointer == handle->endOfRunPointers )
       {
-         printf("_pageArrayAllocRun, requires new TOC page\n");
+         VPRINTF(("_pageArrayAllocRun, requires new TOC page\n"));
          
          pagerAllocate( pagerHeapKernel, 1, (Pointer*)&toc );
          
@@ -413,8 +420,8 @@ static ErrorCode _pageArrayAllocRun( PageArray handle )
          handle->nextAvailableRunPointer = (Pointer)&toc->run[0];
          handle->endOfRunPointers = (Pointer)&toc->run[pageSize / sizeof(Pointer) - 1];
          
-         printf("new nextAvailableRunPointer 0x%x endOfRunPointers 0x%x\n", 
-            handle->nextAvailableRunPointer, handle->endOfRunPointers);
+         VPRINTF(("new nextAvailableRunPointer 0x%x endOfRunPointers 0x%x\n", 
+            handle->nextAvailableRunPointer, handle->endOfRunPointers));
       }
    }
    else

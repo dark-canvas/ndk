@@ -54,6 +54,16 @@ typedef ErrorCode(*DriverFinalFunction) (Driver drv);
 /* @TODO: enum! somewhere */
 #define DRIVER_MESSAGE_SENDER_ID       (0x00000001)
 
+typedef enum _DriverEvent
+{
+   DriverEventBase = 0,
+   DriverEventExecuteFunction,
+   DriverEventQueryParameter,
+   DriverEventSetParameter,
+   DriverEventHandlerResponse,
+   DriverEventQuit
+} DriverEvent;
+
 typedef enum _DriverParamType
 {
    DriverParamVoid,
@@ -75,11 +85,12 @@ typedef enum _DriverParamType
 typedef union _DriverVariable
 {
    char character;
-   uint64 longInteger;
+   uint64 longInteger;  /* just uint32 for now... LCC doesn't support long long */
    uint32 integer;
    String string;
    Pointer pointer;
    Boolean boolean;
+   ErrorCode errCode;
 } DriverVariable;
 
 typedef struct _DriverParam
@@ -88,7 +99,14 @@ typedef struct _DriverParam
    String name;
 } *DriverParam;
 
-typedef DriverVariable (*DriverItemHandlerFunction) (Driver driver, DriverVariable vars[]);
+//typedef DriverVariable (*DriverItemHandlerFunction) (Driver driver, DriverVariable vars[]);
+
+typedef enum _DriverItemType
+{
+   DriverItemTypeFunction,
+   DriverItemTypeParameter,
+   DriverItemTypeNamespace
+} DriverItemType;
 
 struct _DriverItem
 {
@@ -98,6 +116,7 @@ struct _DriverItem
    List subItems;
    ListIterator subItemsIterator;
    DriverParamType returnType;
+   DriverItemType type;
 
    /**
 	* When set, will contain the driver that defined this DriverItem.
@@ -109,21 +128,24 @@ struct _DriverItem
    Driver driver;
    //DriverItemQueryFunction func;
    // TODO: union handler and get? (or set?  can set be NULL?)
-   DriverItemHandlerFunction handlerFunc;
-   DriverItemHandlerFunction getHandlerFunc;
-   DriverItemHandlerFunction setHandlerFunc;
+   //DriverItemHandlerFunction handlerFunc;
+   //DriverItemHandlerFunction getHandlerFunc;
+   //DriverItemHandlerFunction setHandlerFunc;
+   Pointer privateData;
 };
 
 struct _Driver
 {
    DriverItem rootItem;
    String baseLoc;
-   LocalMessageQueue queue;
+   //LocalMessageQueue queue;
    DriverInitFunction init;
    DriverFinalFunction final;
    ErrorCode initReturnCode;
-   LocalSemaphore syncSemaphore;
+   //LocalSemaphore syncSemaphore;
    Task task;
+   MessageQueueId queueId;
+   MessageQueue queue;
 };
 
 // todo: define
@@ -140,9 +162,11 @@ typedef struct _DriverContext
 
 ErrorCode driverCreate(Driver *driver);
 ErrorCode driverCreateFromObject(Driver *driver, Object object);
+/** @TODO: allow multiple queues per driver?  aka, queue per driverItem? */
+ErrorCode driverSetQueue( Driver driver, MessageQueue queue );
 ErrorCode driverSetRoot(Driver driver, String loc, DriverItem root);
 ErrorCode driverSetMetaData(Driver driver, String key, String value);
-ErrorCode driverGetMessageQueue(Driver driver, LocalMessageQueue *queue);
+ErrorCode driverGetMessageQueue(Driver driver, MessageQueue *queue);
 ErrorCode driverReserveIrq(Driver drv, uint32 irq);
 ErrorCode driverReservePort(Driver drv, uint32 port);
 ErrorCode driverReserveMemory(Driver drv, uint32 port);
@@ -154,10 +178,9 @@ ErrorCode driverDestroy(Driver *driver);
 /** TODO: move to driverItem.[h,c] */
 ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamType returnType,
                                    uint32 numParams, DriverParam params[],
-                                   DriverItemHandlerFunction func);
+                                   Pointer privateData);
 ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamType type,
-                                    DriverItemHandlerFunction getHandler,
-                                    DriverItemHandlerFunction setHandler);
+                                    Pointer privateData);
 ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name);
 ErrorCode driverItemAdd(DriverItem root, DriverItem child);
 

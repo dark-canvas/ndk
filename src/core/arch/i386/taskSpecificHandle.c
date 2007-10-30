@@ -89,6 +89,7 @@ ErrorCode taskSpecificHandleSet( TaskSpecificHandle tsHandle, Pointer data )
    if( handles == NULL )
    {
       // create new handles array
+      printf("Creating new TaskSpecificHandle's pageArray for task 0x%8x due to set\n", task );
       pageArrayCreate( &handles, sizeof(Pointer), 0, False );
       taskSetOsDependantHandle( task, TaskSpecificHandles, handles );
    }
@@ -103,24 +104,15 @@ ErrorCode taskSpecificHandleGet( TaskSpecificHandle handleNum, Pointer *data )
    ErrorCode ec = ErrorNoError;
    Pointer location;
    
-   /*
-   PageArray handles;
-   Task task;
-   
-   taskGetCurrent( &task );
-   taskGetOsDependantHandle( task, TaskSpecificHandles, (Pointer*)&handles );
-   if( handles == NULL )
-   {
-      // create new handles array
-      pageArrayCreate( &handles, sizeof(Pointer), 0, False );
-      taskSetOsDependantHandle( task, TaskSpecificHandles, handles );
-   }
-   
-   pageArrayGetItem( handles, handleNum, data );
-   */
-   
    taskSpecificHandleGetAddr( handleNum, &location );
-   *data = *((Pointer*)location);
+   if( location )
+   {
+      *data = *((Pointer*)location);
+   }
+   else
+   {
+      *data = NULL;
+   }
    
    return ec;
 }
@@ -137,11 +129,15 @@ ErrorCode taskSpecificHandleGetAddr( TaskSpecificHandle tsHandle, Pointer *addr 
    if( handles == NULL )
    {
       // create new handles array
+      printf("Creating new TaskSpecificHandle's pageArray for task 0x%8x due to get\n", task );
       pageArrayCreate( &handles, sizeof(Pointer), 0, False );
       taskSetOsDependantHandle( task, TaskSpecificHandles, handles );
+      *addr = NULL;
    }
-   
-   pageArrayGetItemPointer( handles, handleNum, addr );
+   else
+   {
+      pageArrayGetItemPointer( handles, handleNum, addr );
+   }
    
    return ec;
 }

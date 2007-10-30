@@ -99,125 +99,42 @@ void stackTest2(void)
    systemAssert(__LINE__, __FILE__);
 }
 
+typedef struct _MyStruct
+{
+   uint32 data1;
+   uint8 data2, data3;
+} MyStruct;
+
+void manualStackCreation( uint32 one, uint32 two, MyStruct three, uint32 four )
+{
+   printf("manualStackCreation %d %d %d %d %d %d\n", one, two, three.data1, three.data2, three.data3, four);
+}
+
 extern multiboot_info_t *multibootInfo;
 
-void keyHandlerInit(void)
-{
-   uint8 status;
+#define stackBegin()                                              \
+{                                                                   \
+   uint32 numDwords, dwordCount=1; /* remember the return address */
 
-   printf("creating gate for kbd in IDT 0x%8x\n", &IDT );
-   createGate(&IDT, 0x21, (long)int21h_wrapper, SEL_P0_CODE, D_TRAP);
-   printf("enable IRQ 1\n");
-   picEnableIRQ( 1 );
+#define pushImm( val )                                            \
+   asm("pushl %0\n"::"g" (val) );                                  \
+   dwordCount++;
    
-   do
-   {
-      status = inportb( 0x64 );
-      printf("kb status %2x\n", status);
-   } while( status & 2 );
-   outportb( 0x64, 0xae ); // keyboard enabled
-}
-
-/* normal, shifted, ... */
-
-#define SCANCODE_BREAKCODE (0x80)
-#define SCANCODE_ESCAPED   (0xE0)
-
-#define KEYBOARD_PORT_READ      (0x60)
-#define KEYBOARD_PORT_WRITE     (0x60)
-#define KEYBOARD_PORT_CONTROL   (0x64)
-
-typedef enum _KeyMapType
-{
-   KeyMapNormal,
-   KeyMapShifted,
-   KeyMapEscaped,
-   KeyMapTotal
-} KeyMapType;
-
-typedef enum _KeyModifier
-{
-   KeyModifierNone        = 0,
-   KeyModifierShift       = 1,
-   KeyModifierAlt         = 2,
-   KeyModifierControl     = 4,
-   KeyModifierMainMenu    = 8,
-   KeyModifierContextMenu = 16,
-   KeyModifierEscape      = 32,
-} KeyModifier;
-
-typedef struct _KeyMap
-{
-   uint32 startingCode, endingCode;
-   uint32 bytesPerCharacter;
-   uint8 *map;
-} KeyMap;
-
-typedef struct _KeyPress
-{
-   KeyModifier modifiers;
-   //Boolean keypress; /* or part of the event sent? */
-   uint32 keycode;
-} KeyPress;
-
-static KeyMap keymaps[KeyMapTotal];
-static PageList listeners; /* list of message queues for each listener */
-
-void temporaryKeyHandler(void)
-{
-   static KeyModifier modifier = KeyModifierNone;
-   static KeyMapType keymapType = KeyMapNormal;
-   static Boolean keypress;
-    
-   int keycode = inportb( KEYBOARD_PORT_READ );
-   switch( keycode )
-   {
-      case SCANCODE_ESCAPED:
-         keymapType = KeyMapEscaped;
-         break;
-      
-      default:
-         keymapType = KeyMapNormal;
-         
-         if( keycode & SCANCODE_BREAKCODE )
-         {
-            /* break code, key released */
-            keycode & ~SCANCODE_BREAKCODE;
-            keypress = False;
-         }
-         else
-         {
-            /* make code, key pressed */
-            keypress = True;
-         }
-         // getKey( keycode, keymaps[keymapType] );
-         // constructMessage();
-         // deliverMessage( );
+#define pushVal( base, size )                                    \
+   numDwords = (size + 2) / 4;                                     \
+   while( numDwords-- )                                           \
+   {                                                               \
+      asm("pushl %0\n"::"g" ( ((uint32*)base)[numDwords] ) );     \
+      dwordCount++;                                                \
    }
+
+#define call( func )                                             \
+   asm("call *%0\n"::"r" (func) );
    
-   printf("received key %d escaped %d\n", keycode, keymapType == KeyMapEscaped );
-   
-   outportb(0x20,0x20);
+#define stackEnd()                                               \
+   asm("add %0, %%esp\n"::"g" (dwordCount*4));                    \
 }
 
-uint32 getKey( uint32 scancode, KeyMap *map )
-{
-   uint32 keycode = 0, i;
-   uint8 *keycodeAddr;
-   
-   if( scancode >= map->startingCode &&
-       scancode <= map->endingCode )
-   {
-      keycodeAddr = &map->map[ (scancode - map->startingCode) * map->bytesPerCharacter ];
-      for( i = 0; i < map->bytesPerCharacter; i++ )
-      {
-         keycode <<= 8;
-         keycode += keycodeAddr[i];
-      }
-   }
-   
-   return keycode;
-}
 
 void ndkStart(unsigned long magic, unsigned long addr)
 {
@@ -229,6 +146,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
    short c;
    long cs, eip;
    long *pages = (long *)0xffc00000;
+   MyStruct myStruct;
 
    int i;
    long progress = 0;
@@ -303,26 +221,39 @@ void ndkStart(unsigned long magic, unsigned long addr)
                       mod[i].mod_end - mod[i].mod_start);
       if(ec == ErrorNoError)
       {
+         ObjectSymbol symbol;
+         
          objectLink(objectKernel, obj);
          objectDump(obj);
 
          /* perhaps this is a driver object? */
-         ec = driverCreateFromObject(&drv, obj);
-         if(ec == ErrorNoError)
+         //ec = driverCreateFromObject(&drv, obj);
+         if(objectParserGetExportByName(obj, "main", &symbol) == ErrorNoError)
          {
+            Task newTask;
+            void (*taskEntry) (void *) =
+               (Pointer)((PointerType)obj->base + (PointerType)symbol->section->offset +
+                         (PointerType)symbol->symbolLocation);
+                         
+            taskCreate( &newTask, NULL, "drv", taskEntry, NULL, TaskTypeOS, 4096, 0 );
+            taskSetObject( newTask, obj );
+         //if(ec == ErrorNoError)
+         //{
             /* cool, we've got a driver, add it to the manager */
-            printf("___got a driver\n");
-            driverManagerAdd(drv);
+            //printf("___got a driver\n");
+            //driverManagerAdd(drv);
+            
+            /* wait 15s for task to be created and run... */
+            timerDelay( 7000 );
             
             
             printf("DriverManager tree is:\n");
-            driverManagerShowTree();
+            //driverManagerShowTree();
+            
+            //timerDelay( 5000 );
          
             driverContextCreate(&drvCtx, "io.serial(0)");
-            /** TODO: fix ddfc... trace should *not* be a part of communication! */
             driverContextExecute(drvCtx, "trace.enable(1)");
-            driverContextExecute(drvCtx, "communication.trace.enable(1)");
-            //driverContextExecute(drvCtx, "get()");
          
             driverContextExecute(drvCtx, "put(65)");
             driverContextExecute(drvCtx, "put(66)");
@@ -339,11 +270,6 @@ void ndkStart(unsigned long magic, unsigned long addr)
    printf("Usable memory: [Lower: %dkb, Upper %dkb]\n", multibootInfo->mem_lower,
           multibootInfo->mem_upper);
    
-   keyHandlerInit();
-   printf("setting handleKey to 0x%8x\n", temporaryKeyHandler);
-   handleKey = temporaryKeyHandler;
-   printf("handleKey is 0x%8x\n", handleKey);
-          
    //*
    printf("splash screen is %x\n", splashScreen);
    printf("orig splash screen is -> %x\n", temp);
@@ -386,6 +312,36 @@ void ndkStart(unsigned long magic, unsigned long addr)
    }
    
    //pagerDumpStats();
+   
+   i = 2;
+   myStruct.data1 = 10;
+   myStruct.data2 = 15;
+   myStruct.data3 = 20;
+   
+   // remember to push in opposite order!
+   stackBegin();
+   pushImm( 55 );
+   pushVal( &myStruct, sizeof(MyStruct) );
+   pushImm( i );
+   pushImm( 1 ); // first param!
+   call(manualStackCreation); // line 3872
+   stackEnd();
+   
+   
+   i = 4;
+   myStruct.data1 = 20;
+   myStruct.data2 = 30;
+   myStruct.data3 = 40;
+   
+   // remember to push in opposite order!
+   stackBegin();
+   pushImm( 110 );
+   pushVal( &myStruct, sizeof(MyStruct) );
+   pushImm( i );
+   pushImm( 2 ); // first param!
+   call(manualStackCreation); // line 3872
+   stackEnd();
+   
 
    while(1)
    {

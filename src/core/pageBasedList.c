@@ -243,7 +243,7 @@ ErrorCode pageListAdd(PageList *handle, Pointer data)
          {
             /* first addition, add as tail (and head) */
             nextAvailable = (*handle)->tail;
-            printf("first addition, head=%d tail=%d\n", (*handle)->head, (*handle)->tail);
+            //printf("first addition, head=%d tail=%d\n", (*handle)->head, (*handle)->tail);
          }
          else
          {
@@ -252,7 +252,7 @@ ErrorCode pageListAdd(PageList *handle, Pointer data)
          }   
 
          (*handle)->nodes[ nextAvailable ].data = data;
-         printf("setting node %d to %x\n", nextAvailable, data);
+         //printf("setting node %d to %x\n", nextAvailable, data);
          //(*handle)->nodes[ nextAvailable ].next = PAGE_LIST_NO_NEXT;
          (*handle)->tail = nextAvailable;
          
@@ -421,7 +421,7 @@ ErrorCode pageListGetData( PageList list, PageListNode node, Pointer *data )
       //privnode = (PageListNodePrivate*)offset;
       privnode = &list->nodes[ node ];
       
-      printf("getting data from node %d 0x%8x (0x%8x + 0x%8x)\n", node, privnode, list, node );
+      //printf("getting data from node %d 0x%8x (0x%8x + 0x%8x)\n", node, privnode, list, node );
       *data = privnode->data;
       
       ec = ErrorNoError;

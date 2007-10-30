@@ -21,9 +21,13 @@
 #include <klibc/assert.h>
 #include <klibc/malloc.h>
 #include <core/messageQueue.h>
+#include <core/message.h>
+#include <core/task.h>
+#include <core/propDb.h>
 // TODO: remove i386 dep!!!
 #include <arch/i386/io.h>
 #include <arch/i386/memory.h>
+#include <arch/i386/pic.h>
 
 #define addExport(sym)	\
 	{ #sym, (void*)sym }
@@ -54,12 +58,18 @@ static const SymbolMapping symExports[] = {
    addExport(consoleEnableCharacterListener),
    addExport(consoleDisableCharacterListener),
    addExport(consoleLockScrollWindow),
+   
+   /* new for keyboard driver */
+   addExport(picEnableIRQ),
 
    /** TODO: alphabetize these driver funcs, and ensure all that are needed are in the export list */
+   addExport(driverCreate),
    addExport(driverItemCreateFunction),
    addExport(driverItemCreateParameter),
    addExport(driverItemCreateNamespace),
    addExport(driverItemAdd),
+   addExport(driverManagerAdd),
+   addExport(driverManagerRemove),
    addExport(driverParamCreate),
    addExport(driverParamDestroy),
    addExport(driverSetRoot),
@@ -81,6 +91,20 @@ static const SymbolMapping symExports[] = {
    //addExport(memoryFreePage),
    // malloc?
    addExport(memset),
+   addExport(messageCreate), 
+   addExport(messageCreateSimple),
+   addExport(messageMap),
+   addExport(messageSetResponseQueueId),
+   addExport(messageGetResponseQueueId),
+   addExport(messageGetId),
+   addExport(messageGetSender),
+//   addExport(messageGetSize),
+   addExport(messageGetArgument),
+   addExport(messageGetArgumentPointer),
+   addExport(messageGetArgumentCount),
+   addExport(messageGetCode),
+   addExport(messageRespond),
+   addExport(messageDestroy),   
    addExport(messageQueueCreate),
    addExport(messageQueueDestroy),
    //addExport(messageQueueDestroyById),   
@@ -104,6 +128,8 @@ static const SymbolMapping symExports[] = {
    //{ "multibootInfo"  , (long)multibootInfo  , 0 },
    addExport(strcmp),
    addExport(strncmp),
+   addExport(taskGetCurrent),
+   addExport(taskGetMessageQueueId),
    addExport(timerGetTicks),
    {(char *)NULL, NULL}
 };
@@ -120,17 +146,18 @@ ErrorCode objectKernelInit(void)
    ObjectSection text, data, bss;
    ObjectRelocation reloc;
    ObjectSymbol symbol;
+   PointerType textStart = propertyGetAsInteger(kernel_base_linear);
 
    objectCreateEmpty(&objectKernel);
 
    objectKernel->name = "ndk";
    objectKernel->base = (uint8 *)0x00000000;
-   objectKernel->length = (long)bssEnd - 0x00100000;
+   objectKernel->length = (long)bssEnd - textStart;
 
    // add .text and .data sections from textStart...End, etc, linker script defines
    // (remember, multiboot is not portable across arch's)
    printf("___%x %x %x\n", &textEnd, &dataEnd, &bssEnd);
-   objectParserCreateSection(&text, ".text", 1, 0x00100000, (long)&textEnd - 0x00100000, 2);
+   objectParserCreateSection(&text, ".text", 1, textStart, (long)&textEnd - textStart, 2);
    objectParserCreateSection(&data, ".data", 2, (long)&textEnd, (long)&dataEnd - (long)&textEnd, 2);
    objectParserCreateSection(&bss, ".bss", 3, (long)&dataEnd, (long)&bssEnd - (long)&dataEnd, 2);
 
@@ -139,9 +166,9 @@ ErrorCode objectKernelInit(void)
    {
       // add symbol in .text section
       printf("___creating export %s at %x\n", symExports[i].name,
-             (long)symExports[i].location - 0x00100000);
+             (long)symExports[i].location - textStart);
       objectParserCreateSymbol(&symbol, symExports[i].name, i,
-                               (long)symExports[i].location - 0x00100000);
+                               (long)symExports[i].location - textStart);
 
       objectParserAddExport(objectKernel, symbol, text);
 
@@ -154,12 +181,12 @@ ErrorCode objectKernelInit(void)
    {
       // add symbol in .text section
       printf("___creating import %s at %x\n", symImports[i].name,
-             (long)symImports[i].location - 0x00100000);
+             (long)symImports[i].location - textStart);
       objectParserCreateSymbol(&symbol, symImports[i].name, i,
-                               (long)symImports[i].location - 0x00100000);
+                               (long)symImports[i].location - textStart);
       objectParserAddImport(objectKernel, symbol);
 
-      objectParserCreateSymbolRelocation(&reloc, text, (long)symImports[i].location - 0x00100000,
+      objectParserCreateSymbolRelocation(&reloc, text, (long)symImports[i].location - textStart,
                                          symbol, 4, False);
       objectParserAddRelocation(objectKernel, reloc);
 

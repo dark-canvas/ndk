@@ -1,0 +1,59 @@
+/* ndk - [ ps2keyboard.ddf ]
+ *
+ * The ndk ps2 keyboard driver definition file
+ *
+ * (c)2007 dcipher / neuraldk
+ *           www.neuraldk.org
+ */
+
+driver: "ps2keyboard"
+namespace: "driver.input.keyboard"
+description: "PS2 Keyboard"
+author: "dcipher / neuraldk"
+
+irqs:
+{
+	1
+}
+
+memory:
+{
+	// currently none
+}
+
+ports:
+{
+	0x60, 0x64
+}
+
+hierarchy:
+{
+	ps2
+	{
+		buffer
+		{
+			size:uint32 		driverKeyboardBufferSize
+			usage:uint32 		driverKeyboardBufferUsage
+			pos:uint32			driverKeyboardBufferPosition
+			start:uint32		driverKeyboardBufferStart
+			firstKey:uint32	driverKeyboardBufferFirstKey
+			lastKey:uint32		driverKeyboardBufferLastKey
+		}
+		typematic
+		{
+			delay:uint32		driverKeyboardTypematicDelay
+			rate:uint32			driverKeyboardTypematicRate
+		}
+		modifier
+		{
+			add( keycode:uint32, buffer:pointer ) 	driverKeyboardModifierAdd
+			set( keycode:uint32 )						driverKeyboardModifierSet
+			unset( keycode:uint32 )						driverKeyboardModifierUnset
+		}
+		mapping
+		{
+			add( orig:uint32, new:uint32 )			driverKeyboardMappingAdd
+			remove( orig:uint32, new:uint32 )		driverKeyboardMappingRemove
+		}
+	}
+}

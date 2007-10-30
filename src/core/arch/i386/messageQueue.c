@@ -13,10 +13,12 @@
 #include <task.h>
 #include <console.h>
 #include <stdarg.h>
+#include <core/message.h> // only for Message
 #include <core/pageBasedList.h>
 #include <core/mutex.h>
 #include <core/semaphore.h>
 #include <core/arch/i386/taskSpecificHandle.h>
+#include <klibc/assert.h>
 
 struct _MessageQueue
 {
@@ -116,7 +118,7 @@ ErrorCode messageQueueSend(MessageQueue *queuePtr, Pointer message)
    ErrorCode ec = ErrorNoError;
    MessageQueue queueData;
    
-   printf("%s(0x%8x,0x%8x)\n", __func__, queuePtr, message);
+   //printf("%s(0x%8x,0x%8x)\n", __func__, queuePtr, message);
 
    ec = pageListAdd( (PageList*)queuePtr, message );
    if( ec == ErrorNoError )
@@ -128,12 +130,38 @@ ErrorCode messageQueueSend(MessageQueue *queuePtr, Pointer message)
       {
          taskSpecificHandleGetAddr( queueData->semaphoreHandle, (Pointer*)&semaphore );
          
+         //printf("messageQueue upping sem 0x%8x id=0x%8x\n", (*semaphore), queueData->queueSem );
          semaphoreUp( semaphore );
       }
    }
    
    return ec;
 }
+
+/*
+ErrorCode messageQueueSendAndReceive( MessageQueue *sendTo, Message message, Message *result )
+{
+   ErrorCode ec;
+   MessageId sendId, recvId;
+   
+   ec = messageGetId( message, &sendId );
+   assert( ec == ErrorNoError );
+   
+   ec = messageQueueSend( sendTo, sendId );
+   if( ec == ErrorNoError )
+   {
+      MessageQueue recvFrom;
+      MessageReturnPath returnPath;
+      
+      messageGetReturnPath( msg, &returnPath, &recvFrom );
+      assert( returnPath == MessageReturnRemoteQueue );
+      
+      ec = messageQueueReceive( recvFrom, TimeoutInfinite, result ); 
+   }
+   
+   return ec;
+}
+*/
 
 ErrorCode messageQueuePeek(MessageQueue mq, Pointer *message)
 {
@@ -161,7 +189,7 @@ ErrorCode messageQueueReceive(MessageQueue *queuePtr, Timeout to, Pointer *messa
    PointerType numItems;
    
    pageListGetLength( (PageList)(*queuePtr), &numItems );
-   printf("Receive on queue with %d items\n", numItems );
+   //printf("Receive on queue with %d items\n", numItems );
       
    ec = pageListGetPrivateData( (PageList)(*queuePtr), (Pointer*)&queueData );
    if( ec == ErrorNoError )
@@ -179,16 +207,17 @@ ErrorCode messageQueueReceive(MessageQueue *queuePtr, Timeout to, Pointer *messa
          }
          */
          
-         printf("___waiting for message via semaphore\n");
+         //printf("___waiting for message via semaphore\n");
          ec = semaphoreDown( semaphore, to );
          if( ec == ErrorNoError )
          {
-            printf("___acquired semaphore\n");
+            //printf("___acquired semaphore\n");
             ec = pageListRemoveFirst( (PageList)(*queuePtr), message );
          }
          else
          {
-            printf("semaphore error 0x%8x\n", ec);
+            assert(0);
+            //printf("semaphore error 0x%8x\n", ec);
          }
          
          
@@ -197,7 +226,7 @@ ErrorCode messageQueueReceive(MessageQueue *queuePtr, Timeout to, Pointer *messa
    }
    
    pageListGetLength( (PageList)(*queuePtr), &numItems );
-   printf("Queue now has %d items, ret=0x%8x\n", numItems, ec );
+   //printf("Queue now has %d items, ret=0x%8x\n", numItems, ec );
    
    return ec;
 }

@@ -25,13 +25,13 @@ typedef unsigned long uint32;
 typedef signed long int32;
 
 /** @todo check this define!  What to do for ansi 64-bit type?  Is there one? */
-#ifdef __GCC__
-typedef unsigned long long uint64;
-typedef signed long long int64;
-#else
+//#ifdef __GCC__
+//typedef unsigned long long uint64;
+//typedef signed long long int64;
+//#else
 typedef unsigned int uint64;
 typedef signed int int64;
-#endif
+//#endif
 typedef char *String;
 typedef unsigned short *String16;
 typedef char Character;

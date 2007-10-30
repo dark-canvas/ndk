@@ -6,6 +6,8 @@
 
 // TODO: Remove for driver(In/Out)Port(8/16/32)();
 #include <arch/i386/io.h>
+#include <core/messageQueue.h>
+#include <core/message.h>
 
 #define REGISTER_OFFSET_RECV_BUFFER							(0)
 #define REGISTER_OFFSET_SEND_BUFFER							(0)
@@ -69,7 +71,71 @@ void _serialAccessDivisorLatch(uint8 port, Boolean accessable);
 
 uint16 _baseRegister[4] = { 0X3f8, 0X2f8, 0x3e8, 0x2e8 };
 
-ErrorCode serialDetect(Driver drv)
+ErrorCode main( /*int argc, char *argv[]*/ void *param )
+{
+   MessageQueueId mainQueueId;
+   MessageQueue mainQueue;
+   MessageId messageId;
+   Message message;
+   ErrorCode ec;
+   Driver drv;
+   Task self;
+
+   printf("inside serialImplementation.c...\n");
+
+   // perform some serial port detection here?
+
+   // init the driver ( driverInit() is automatically generated code )
+   driverInit( &drv );
+   
+   printf("created driver %x\n", drv );
+   
+   driverManagerAdd( drv );
+
+   taskGetCurrent( &self );
+   taskGetMessageQueueId( self, &mainQueueId );
+   
+   messageQueueMap( mainQueueId, &mainQueue );
+   
+   testStack( &drv );
+   
+   printf("self == 0x%x, queue = 0x%x\n", self, mainQueue );
+
+   /* 
+    * this main loop only handles driver messages, as this app does nothing more then 
+    * manage serial ports
+    */
+   while( messageQueueReceive( &mainQueue, TimeoutInfinite, (Pointer*)&messageId ) == ErrorNoError )
+   {
+      uint32 senderId;
+      
+      printf("serialImplemenation got messageId 0x%8x\n", messageId );
+
+      ec = messageMap( messageId, &message );
+      assert( ec == ErrorNoError );
+      
+      printf("serialImplemenation mapped messageId 0x%8x to 0x%8x\n", messageId, message );
+
+      ec = messageGetSender( message, &senderId );
+      assert( ec == ErrorNoError );
+
+      switch( senderId )
+      {
+         case DRIVER_MESSAGE_SENDER_ID:
+            driverHandleMessage( message );
+            break;
+         default:
+            printf("Unhandled message from 0x%8x\n", senderId);
+            assert(0);
+      }
+
+      messageDestroy( &message );
+   }
+   
+   return ec;
+}
+
+ErrorCode serialDetect()
 {
    static int times = 0;
 
@@ -91,11 +157,13 @@ ErrorCode serialFinal(Driver drv)
    return ErrorNoError;
 }
 
-DriverVariable driverSerialRoot(Driver drv, DriverVariable vars[])
+DriverVariable driverSerialRoot(DriverEvent event, DriverContext dctx, DriverVariable vars[])
 {
    DriverVariable ret;
    SerialContext ctx;
 
+   ret.errCode = ErrorNoError;
+   
    /** TODO: should ports be 0 or 1 based? */
    printf("driverSerialRoot() -> serial port %d\n", vars[0].integer);
 
@@ -115,7 +183,7 @@ DriverVariable driverSerialRoot(Driver drv, DriverVariable vars[])
    return ret;
 }
 
-DriverVariable driverSerialGet(Driver drv, DriverVariable vars[])
+DriverVariable driverSerialGet(DriverEvent event, DriverContext ctx, DriverVariable vars[])
 {
    DriverVariable ret;
    uint8 port = 0;
@@ -129,12 +197,14 @@ DriverVariable driverSerialGet(Driver drv, DriverVariable vars[])
    return ret;
 }
 
-DriverVariable driverSerialPut(Driver drv, DriverVariable vars[])
+DriverVariable driverSerialPut(DriverEvent event, DriverContext ctx, DriverVariable vars[])
 {
    DriverVariable ret;
    uint8 port = 0;
 
    /** TODO: get context! */
+   
+   ret.errCode = ErrorNoError;   
 
    printf("driverSerialPut('%c') on serial %d\n", vars[0].character, port);
 
@@ -143,7 +213,7 @@ DriverVariable driverSerialPut(Driver drv, DriverVariable vars[])
    return ret;
 }
 
-DriverVariable driverSerialRead(Driver drv, DriverVariable vars[])
+DriverVariable driverSerialRead(DriverEvent event, DriverContext ctx, DriverVariable vars[])
 {
    DriverVariable ret;
    uint32 bufferSize, i;
@@ -167,7 +237,7 @@ DriverVariable driverSerialRead(Driver drv, DriverVariable vars[])
    return ret;
 }
 
-DriverVariable driverSerialWrite(Driver drv, DriverVariable vars[])
+DriverVariable driverSerialWrite(DriverEvent event, DriverContext ctx, DriverVariable vars[])
 {
    DriverVariable ret;
    uint32 bufferSize, i;
@@ -191,7 +261,7 @@ DriverVariable driverSerialWrite(Driver drv, DriverVariable vars[])
    return ret;
 }
 
-DriverVariable driverSerialGetBaud(Driver drv, DriverVariable vars[])
+DriverVariable driverSerialBaud(DriverEvent event, DriverContext ctx, DriverVariable vars[])
 {
    DriverVariable ret;
 
@@ -200,16 +270,7 @@ DriverVariable driverSerialGetBaud(Driver drv, DriverVariable vars[])
    return ret;
 }
 
-DriverVariable driverSerialSetBaud(Driver drv, DriverVariable vars[])
-{
-   DriverVariable ret;
-
-   printf("driverSerialSetBaud()\n");
-
-   return ret;
-}
-
-DriverVariable driverSerialGetDataBits(Driver drv, DriverVariable vars[])
+DriverVariable driverSerialDataBits(DriverEvent event, DriverContext ctx, DriverVariable vars[])
 {
    DriverVariable ret;
 
@@ -218,16 +279,7 @@ DriverVariable driverSerialGetDataBits(Driver drv, DriverVariable vars[])
    return ret;
 }
 
-DriverVariable driverSerialSetDataBits(Driver drv, DriverVariable vars[])
-{
-   DriverVariable ret;
-
-   printf("driverSerialSetDataBits()\n");
-
-   return ret;
-}
-
-DriverVariable driverSerialGetStopBits(Driver drv, DriverVariable vars[])
+DriverVariable driverSerialStopBits(DriverEvent event, DriverContext ctx, DriverVariable vars[])
 {
    DriverVariable ret;
 
@@ -236,16 +288,7 @@ DriverVariable driverSerialGetStopBits(Driver drv, DriverVariable vars[])
    return ret;
 }
 
-DriverVariable driverSerialSetStopBits(Driver drv, DriverVariable vars[])
-{
-   DriverVariable ret;
-
-   printf("driverSerialSetStopBits()\n");
-
-   return ret;
-}
-
-DriverVariable driverSerialGetParity(Driver drv, DriverVariable vars[])
+DriverVariable driverSerialParity(DriverEvent event, DriverContext ctx, DriverVariable vars[])
 {
    DriverVariable ret;
 
@@ -254,18 +297,11 @@ DriverVariable driverSerialGetParity(Driver drv, DriverVariable vars[])
    return ret;
 }
 
-DriverVariable driverSerialSetParity(Driver drv, DriverVariable vars[])
+DriverVariable driverSerialTraceEnable(DriverEvent event, DriverContext ctx, DriverVariable vars[])
 {
    DriverVariable ret;
-
-   printf("driverSerialSetParity()\n");
-
-   return ret;
-}
-
-DriverVariable driverSerialTraceEnable(Driver drv, DriverVariable vars[])
-{
-   DriverVariable ret;
+   
+   ret.errCode = ErrorNoError;
 
    printf("driverSerialTraceEnable(%d)\n", vars[0].boolean);
 
@@ -285,6 +321,8 @@ ErrorCode _consoleCharListener(int c)
 {
    /** TODO: save off character listener port in driverSerialTraceEnable */
    _serialPutChar(0, c);
+   
+   return ErrorNoError;
 }
 
 void _serialPutChar(uint8 port, int c)

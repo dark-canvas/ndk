@@ -90,10 +90,11 @@ class HierarchyHandler implements SectionHandler
 				di = new DriverItem( name, returnType );
 				
 				functionName = (String)getExpectedType(String.class, it, true);
-				di.setGetFunction(functionName);
-				
+				di.setParameterFunction(functionName);
+				/*
 				functionName = (String)getExpectedType(String.class, it, true);
 				di.setSetFunction(functionName);
+            */
 			}
 			else
 			{

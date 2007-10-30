@@ -52,12 +52,12 @@
 typedef struct
 {
    long pageTable[1024];
-} __attribute__ ((packed)) PageDirectory;
+} /*__attribute__ ((packed))*/ PageDirectory;
 
 typedef struct
 {
    long pageAddr[1024];
-} __attribute__ ((packed)) PageTable;
+} /*__attribute__ ((packed))*/ PageTable;
 
 typedef enum _PageAccess
 {

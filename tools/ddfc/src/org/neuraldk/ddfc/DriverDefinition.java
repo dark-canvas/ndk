@@ -162,7 +162,9 @@ public class DriverDefinition
 		
 		text.append("#include <types.h>\n");
 		text.append("#include <driver.h>\n");
-		text.append("#include <" + getString("driver") + "Interface.h>\n\n");
+      text.append("#include <klibc/assert.h>\n");
+      text.append("#include <core/message.h>\n");
+		text.append("#include <" + driverName + "Interface.h>\n\n");
 		
 		Iterator keys = strings.keySet().iterator();
 		while(keys.hasNext())
@@ -172,52 +174,9 @@ public class DriverDefinition
 			
 			text.append("const String " + key + " = \"" + value + "\";\n");
 		}
-		
-		text.append("\n/* the following is used to avoid a bunch of malloc calls per each \n" +
-				      " * function call.  Instead, they're all allocated from this static \n" + 
-				      " * pool. \n" +
-				" */\n");
-		
-		text.append("\n");
-		text.append("ErrorCode driverInit(Driver drv)\n");
-		text.append("{\n");
-		text.append("\tErrorCode err = ErrorNoError;\n");
-		text.append("\tDriverItem driverItem, driverRoot, currentHub;\n");
-		if(reuseStaticVars)
-		{
-			text.append("\tDriverParam params[" + getMostParameters(root, 0) + "];\n");
-		}
-		else
-		{
-			text.append("\tDriverParam params[" + countParameters(root) + "];\n");
-		}
-		text.append("\tDriverParam *paramPointer;\n\n");
-		
-		text.append("\terr = " + driverName + "Detect(drv);\n");
-		text.append("\tif(err == ErrorNoError)\n");
-		text.append("\t{\n");
-		
-		reserveResources(text, "irqs");
-		reserveResources(text, "ports");
-		reserveResources(text, "memory");
-		
-		text.append("\n\n");
-		
-		text.append("\t\tparamPointer = &params[0];\n");
-		writeDriverItems(text, root, 0);
-		
-		text.append("\t\tif(!err) err = driverSetRoot(drv, namespace, driverRoot);\n");
-		
-		text.append("\t}\n");
-		text.append("\treturn err;\n");
-		text.append("}\n\n");
-		
-		text.append("ErrorCode driverFinal(Driver drv)\n");
-		text.append("{\n");
-		text.append("\tErrorCode err = ErrorNoError;\n\n");
-		text.append("\terr = " + driverName + "Final(drv);\n\n");
-		text.append("\treturn err;\n");
-		text.append("}\n");
+      
+      writeDriverInit( text );
+      writeDriverHandleMessage( text );
 		
 		try
 		{
@@ -228,6 +187,114 @@ public class DriverDefinition
 			System.out.println("Couldn't write interface code " + e.toString());
 		}
 	}
+   
+   private void writeDriverInit( StringBuffer text )
+   {
+      String driverName = getString("driver");
+      
+      text.append("\n/* the following is used to avoid a bunch of malloc calls per each \n" +
+            " * function call.  Instead, they're all allocated from this static \n" + 
+            " * pool. \n" +
+            " */\n");
+
+      text.append("\n");
+      text.append("ErrorCode driverInit( Driver *ret )\n");
+      text.append("{\n");
+      text.append("\tErrorCode err = ErrorNoError;\n");
+      text.append("\tDriverItem driverItem, driverRoot, currentHub;\n");
+      text.append("\tDriver drv;\n");
+      if(reuseStaticVars)
+      {
+         text.append("\tDriverParam params[" + getMostParameters(root, 0) + "];\n");
+      }
+      else
+      {
+         text.append("\tDriverParam params[" + countParameters(root) + "];\n");
+      }
+      text.append("\tDriverParam *paramPointer;\n\n");
+      
+      text.append("\t// create driver here\n");
+      
+      //text.append("\terr = " + driverName + "Detect();\n");
+      //text.append("\tif(err == ErrorNoError)\n");
+      text.append("\t{\n");
+      
+      text.append("\t\terr = driverCreate( &drv );\n");
+      text.append("\t\tassert(err == ErrorNoError);\n");
+      
+      reserveResources(text, "irqs");
+      reserveResources(text, "ports");
+      reserveResources(text, "memory");
+      
+      text.append("\n\n");
+      
+      text.append("\t\tparamPointer = &params[0];\n");
+      writeDriverItems(text, root, 0);
+      
+      text.append("\t\tif(!err)\n");
+      text.append("\t\t{\n");
+      text.append("\t\t\tprintf(\"before driver set root\\n\");\n");
+      text.append("\t\t\terr = driverSetRoot(drv, namespace, driverRoot);\n");
+      //text.append("\t\t\tprintf(\"after driver set root %x\\n\", *ret);\n");
+      text.append("\t\t\t*ret = drv;\n");
+      //text.append("\t\t\tprintf(\"after driver set root2 %x\\n\", *ret);\n");
+      text.append("\t\t}\n");
+      
+      //text.append("printf(\"%d\\n\", __LINE__);\n");
+      
+      text.append("\t}\n");
+      //text.append("printf(\"%d\\n\", __LINE__);\n");
+      text.append("\treturn err;\n");
+      text.append("}\n\n");
+      
+      // dunno if we need driverFinal yet...?
+      //text.append("ErrorCode driverFinal(Driver drv)\n");
+      //text.append("{\n");
+      //text.append("\tErrorCode err = ErrorNoError;\n\n");
+      //text.append("\terr = " + driverName + "Final(drv);\n\n");
+      //text.append("\treturn err;\n");
+      //text.append("}\n");
+   }
+   
+   private void writeDriverHandleMessage( StringBuffer text )
+   {
+      text.append("ErrorCode driverHandleMessage( Message msg )\n");
+      text.append("{\n");
+      text.append("   DriverItemHandlerFunction func;\n");
+      text.append("   DriverVariable returnVar, *input;\n");
+      text.append("   DriverContext ctx;\n");
+      text.append("   MessageId returnMsgId;");
+      text.append("   ErrorCode ec;\n");
+      text.append("   uint32 code;\n\n");
+      
+      text.append("   messageGetCode( msg, &code );\n");
+      text.append("   messageGetArgument       ( msg, 1, (Pointer*)&ctx );\n");
+      text.append("   messageGetArgumentPointer( msg, 2, (Pointer*)&input );\n");
+      text.append("   messageGetArgument       ( msg, 3, (Pointer*)&func );\n"); /* private data is a function */
+      
+      // debug...
+      text.append("   printf(\"ctx 0x%x input 0x%x func 0x%x\", ctx, input, func);\n\n");
+
+      /** 
+       * @TODO: do we even need an event type?  Just pass input/output params to 
+       *         all types
+       */
+      //text.append("   switch( code )\n");
+      //text.append("   {\n");
+      //text.append("      case DriverEventExecuteFunction:\n");
+      //text.append("      case DriverEventQueryParameter:\n");
+      //text.append("      case DriverEventSetParameter:\n");
+      text.append("         returnVar = func( code, ctx, input );\n\n");
+      //text.append("         break;\n");
+      //text.append("   }\n\n");
+      
+      text.append("   messageCreate( &returnMsgId, NULL, NULL,\n" +
+                  "                  0, code, 1, MessageParamType( returnVar, DriverVariable ) );\n");
+      text.append("   messageRespond( msg, (Pointer)returnMsgId, True );\n\n");
+      
+      text.append("   return ec;\n");
+      text.append("}\n");
+   }
 	
 	private void writeInterfaceDotH()
 	{
@@ -240,15 +307,11 @@ public class DriverDefinition
 		text.append("#include <errorCodes.h>\n");
 		text.append("#include <driver.h>\n");
 		text.append("#include <types.h>\n\n");
+
+      text.append("typedef DriverVariable (*DriverItemHandlerFunction)( DriverEvent event, DriverContext ctx, DriverVariable vars[]);\n\n");
 		
-		text.append("\n/* defined by ddfc... */\n");
-		text.append("ErrorCode driverInit(Driver drv);\n");
-		text.append("ErrorCode driverFinal(Driver drv);\n\n");
-		
-		text.append("\n/* used by ddfc... */\n");
-		text.append("ErrorCode " + name + "Detect(Driver drv);\n");
-		text.append("ErrorCode " + name + "Final(Driver drv);\n\n");
-		
+      text.append("ErrorCode driverInit( Driver *drv );\n\n");
+      
 		text.append("\n/* driver node handler functions... */\n");
 		writePrototypes(text, root);
 		
@@ -322,16 +385,12 @@ public class DriverDefinition
 	
 	private void writePrototype(StringBuffer text, DriverItem di)
 	{
-		if(di.isParameter())
+      /** @todo: consolidate */
+		if( di.isNamespace() == false )
 		{
-			text.append("DriverVariable " + di.getGetFunction() + "(Driver drv, DriverVariable vars[]);\n");
-			text.append("DriverVariable " + di.getSetFunction() + "(Driver drv, DriverVariable vars[]);\n");
-		}
-		else if(di.isFunction())
-		{
-			text.append("DriverVariable " + di.getHandlerFunction() + "(Driver drv, DriverVariable vars[]);\n");
-		}
-		/* nothing to do for namespaces... no function handlers */
+			text.append("DriverVariable " + di.getFunction() + "(DriverEvent event, DriverContext ctx, DriverVariable vars[]);\n");
+      }
+      /* nothing to do for namespaces... no function handlers */
 	}
 	
 	private void writeDriverItems(StringBuffer text, Vector items, int indentationLevels)
@@ -387,8 +446,7 @@ public class DriverDefinition
 					"&driverItem, \"" +
 					di.getName() + "\", " + 
 					getParameterType(di.getType()) + ", " +
-					di.getGetFunction() + ", " + 
-					di.getSetFunction() + ");\n");
+					"(Pointer)" + di.getParameterFunction() + ");\n");
 		}
 		else if(di.isFunction())
 		{
@@ -403,8 +461,8 @@ public class DriverDefinition
 					di.getName() + "\", " + 
 					getParameterType(di.getType()) + ", " +
 					di.getNumParams() + ", " +
-					"paramPointer, " + 	/** TODO */
-					di.getHandlerFunction() + ");\n");
+					"paramPointer, " + 
+					"(Pointer)" + di.getHandlerFunction() + ");\n");
 			
 			if((di.getNumParams() != 0) && (!reuseStaticVars))
 			{

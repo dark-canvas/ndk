@@ -19,12 +19,14 @@
 #include "idt.h"
 #include "pager.h"
 #include "descgate.h"
-#include <malloc.h>
-#include <pmode.h>
-#include <timer.h>
+#include <klibc/malloc.h>
+#include <core/timer.h>
 #include <brink/localMessageQueue.h>
-#include <console.h>
-#include <task.i386.h>
+#include <core/propDb.h>
+#include <core/objectKernel.h>
+#include <core/console.h>
+#include <core/arch/i386/pmode.h>
+#include <core/arch/i386/task.i386.h>
 
 #include <string.h>
 
@@ -128,7 +130,7 @@ struct _Task
    //  TSSWithIOMap *withIO;
    //  TSS *withoutIO;
    //} tss;
-   TSS* tss;                    // why isn't this TSS*?
+   TSS* tss;
    short selector;
    short null;
    long uid;
@@ -151,7 +153,8 @@ struct _Task
    Pointer p3Stack;
    uint8 priority;
    char name[64];
-   LocalMessageQueue queue;
+   MessageQueueId queueId;
+   Object object; /* if set, contains imports and exports for this task, as well as section locations */
 } /*_Task __attribute__ ((packed))*/ ;
 
 // \TODO replace with two lists -- one for active (requiring attention) tasks,
@@ -200,6 +203,7 @@ ErrorCode taskInit(void)
    mainTask.stackSize = 0x1000;
    mainTask.p0Stack = (Pointer)&systemStack;
    mainTask.p3Stack = (Pointer)0xdeeffeed;
+   mainTask.object = objectKernel;
    strcpy(mainTask.name, "main");
    taskAdd(&mainTask, &mainTss);
    //printf("Task Main: 0x%x\n", task[0].selector);
@@ -245,6 +249,7 @@ ErrorCode taskCreate(Task *task, Task parent, String name, void (*entry) (void *
    newTask->stackSize = stackSize;  // p0 or p3 stack!?
    newTask->priority = priority;
    newTask->timeout = 0;
+   newTask->object = NULL;
    
    // concatenate name to 63 characters with a null terminator
    if(strlen(name) > 63)
@@ -277,7 +282,7 @@ ErrorCode taskCreate(Task *task, Task parent, String name, void (*entry) (void *
       tss->osDependent[i] = NULL;
    }
    
-   messageQueueCreate(&newTask->queue, 0);
+   messageQueueCreate(&newTask->queueId, 0);
 
    *task = newTask;
    taskAdd(*task, tss);
@@ -295,6 +300,15 @@ ErrorCode taskDestroy(Task *task)
    // wait for this task to no longer be active?  Or simply have the task
    // switch routine note that this task is dead and remove it?
    return ErrorNotImplemented;
+}
+
+ErrorCode taskSetObject( Task task, Object object )
+{
+   ErrorCode ec = ErrorNoError;
+   
+   task->object = object;
+   
+   return ec;
 }
 
 ErrorCode taskGetCurrent(Task *task)
@@ -315,18 +329,18 @@ ErrorCode taskSetState(Task task, TaskState state)
    return ErrorNoError;
 }
 
-ErrorCode taskGetMessageQueue(Task task, LocalMessageQueue *queue)
+ErrorCode taskGetMessageQueueId(Task task, MessageQueueId *queueId)
 {
    ErrorCode err = ErrorNoError;
 
    if(task)
    {
-      *queue = task->queue;
+      *queueId = task->queueId;
    }
    else
    {
       err = ErrorNoError;
-      *queue = NULL;
+      *queueId = NULL;
    }
 
    return err;
@@ -381,6 +395,7 @@ ErrorCode taskForceSwitch(void)
    //asm("sti");
 }
 
+extern textEnd;
 ErrorCode taskPrintStackTrace(Task task)
 {
    //Task task;
@@ -418,12 +433,14 @@ ErrorCode taskPrintStackTrace(Task task)
    // or should offset == stackPtr - stackBase > 0 ? 1 : 0
    taskGetStackPointer(task, (Pointer *)&stackPtr);
 
-   printf("Stacktrace %x %x %d %d:\n", stackBase, stackPtr, stackSize, stackDirection);
-   printf("Stack.Begin:\n");
    if(stackSize > 128)
-      stackSize = 128;           // limit ourselves for now
+      stackSize = 128;           // limit ourselves for now (for some reason, errors in modules have invalid stack sizes!)
    //if(stackSize > 64)
    //   stackSize = 64;           // limit ourselves for now
+
+#if 0
+   printf("Stacktrace %x %x %d %d:\n", stackBase, stackPtr, stackSize, stackDirection);
+   printf("Stack.Begin:\n");
    for(i = 0; i < stackSize; i++)
    {
       //printf("0x%8x  ", stackBase + stackOffset + (i * stackDirection);
@@ -440,6 +457,47 @@ ErrorCode taskPrintStackTrace(Task task)
       //   printf(" ");
    }
    printf("Stack.End\n");
+#endif
+   
+   /* 
+    * if we have symbolic information for this task, we can dump out a probably 
+    * call stack by cross-referencing with the .text segment
+    */
+   if( task->object )
+   {
+      ObjectSection code;
+      
+      if( objectParserGetSection( task->object, ".text", &code ) == ErrorNoError )
+      {
+         PointerType codeStart, codeEnd;
+         PointerType kernelStart, kernelEnd;
+         
+         codeStart = code->offset + (PointerType)task->object->base;
+         codeEnd   = code->length + (PointerType)task->object->base;
+         
+         kernelStart = propertyGetAsInteger(kernel_base_linear);
+         kernelEnd = (PointerType)&textEnd;
+         
+         taskGetStackPointer(task, (Pointer *)&stackPtr);
+         
+         printf("Probable stack trace based on 0x%8x < .text < 0x%8x\n", codeStart, codeEnd );
+         
+         /* go through the whole stack again, and cross-ref with .text boundaries */
+         for(i = 0; i < stackSize; i++)
+         {
+            PointerType loc = *(stackPtr + (i * stackDirection));
+            
+            if( loc > codeStart && loc < codeEnd )
+            {
+               printf("%8x\n", loc );
+            }
+            else if( loc > kernelStart && loc < kernelEnd )
+            {
+               printf("%8x (kernel)\n", loc );
+            }
+         }
+      }
+   }
 
    return ErrorNoError;
 }
@@ -511,7 +569,6 @@ ErrorCode taskGetStackSize(Task task, uint32 *size)
 
 ErrorCode taskGetStackDirection(int32 *direction)
 {
-   // \TODO: I don't even remember what kind of stacks I have defined here...!
    // This may be false!
    *direction = +1;
 
@@ -782,9 +839,9 @@ static void taskScheduler(void *arg)
    //asm("cli");
    if(switching)
    {
-      printf("==================================ns===============================\n");
-      printf("==================================ns===============================\n");
-      printf("==================================ns===============================\n");
+      //printf("==================================ns===============================\n");
+      //printf("==================================ns===============================\n");
+      //printf("==================================ns===============================\n");
       //asm("sti");
       return;
    }

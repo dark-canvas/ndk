@@ -23,7 +23,8 @@
 #include "array.h"
 #include <errorCodes.h>
 #include <types.h>
-#include <brink/localMessageQueue.h>
+#include <core/messageQueue.h>
+#include <core/object.h>
 
 // new API!
 typedef enum _TaskType
@@ -78,6 +79,8 @@ ErrorCode taskCreate(Task *task, Task parent, String name, void (*entry) (void *
  */
 ErrorCode taskDestroy(Task *task);
 
+ErrorCode taskSetObject( Task task, Object object );
+
 /**
  * Returns the task structure of the currently executing task
  *
@@ -107,7 +110,7 @@ ErrorCode taskSetState(Task task, TaskState state);
  * @param task  The task to query
  * @param queue A pointer to where the queue will be returned
  */
-ErrorCode taskGetMessageQueue(Task task, LocalMessageQueue *queue);
+ErrorCode taskGetMessageQueueId(Task task, MessageQueueId *queue);
 
 /**
  * Returns the task structure of the first active task created

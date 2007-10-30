@@ -22,12 +22,19 @@
 
 #include "pager.h"
 
+#include <propDb.h>
 #include <stack.h>
 #include <multiboot.h>
 #include <propDb.h>
 #include <klibc/assert.h>
 
 #undef USED_STACK
+
+#if Property_trace_pager_verbose == 1
+#define VPRINTF(x) printf(x)
+#else
+#define VPRINTF(x)
+#endif
 
 // see ndk/docs/memoryStacks.kwd for more details
 typedef struct
@@ -84,7 +91,7 @@ ErrorCode pagerInit(void)
    PhysicalAddress dummyPage;
    uint32 temp;
 
-   printf("pager init\n");
+   VPRINTF(("pager init\n"));
    
    //pagerHeapKernelData.base = (Pointer)0xC0000000;
    //pagerHeapKernelData.numPages = 1024*1024;
@@ -107,8 +114,8 @@ ErrorCode pagerInit(void)
     * new virtual location!
     */
 
-   printf("CR0: 0x%x\n", getCR0());
-   printf("CR3: 0x%x\n", getCR3());
+   VPRINTF(("CR0: 0x%x\n", getCR0()));
+   VPRINTF(("CR3: 0x%x\n", getCR3()));
 
    pagerCreatePageStack();
 
@@ -116,8 +123,8 @@ ErrorCode pagerInit(void)
    memoryGetKernelSize(&ksize);
    memoryGetModulesBase(&mbase);
    memoryGetModulesSize(&msize);
-   printf("kernel base %x size %d\n", (long)kbase, (long)ksize);
-   printf("modules base %x size %d\n", (long)mbase, (long)msize);
+   VPRINTF(("kernel base %x size %d\n", (long)kbase, (long)ksize));
+   VPRINTF(("modules base %x size %d\n", (long)mbase, (long)msize));
 
    return ErrorNoError;
 }
@@ -143,7 +150,7 @@ ErrorCode pagerUnlock(void)
 
 ErrorCode pagerInvalidate(void)
 {
-   printf("Resetting paging hardware\n");
+   VPRINTF(("Resetting paging hardware\n"));
    
    setCR3( getCR3() );
    
@@ -160,7 +167,7 @@ ErrorCode pagerGetNewPhysical(PhysicalAddress * addr)
 {
    if(pageStack.avail.pointer == 0)
    {
-      printf("Not enough physical memory!\n");
+      VPRINTF(("Not enough physical memory!\n"));
       return ErrorOutOfMemory;
    }
 
@@ -206,19 +213,19 @@ ErrorCode pagerMapPhysicalToLinear(PhysicalAddress physicalAddr, LinearAddress l
    
    invalidatePage( (uint32)linearAddr & 0xfffff000 );
 
-   printf("pagerMapPhysicalToLinear %x -> %x\n", (long)physicalAddr, (long)linearAddr);
+   VPRINTF(("pagerMapPhysicalToLinear %x -> %x\n", (long)physicalAddr, (long)linearAddr));
    pointer = allocPageOffset;
 
    // make sure to create a page table if it doesn't exist!!!
    if(/*pointer % 1024 == 0 && */ pagerTableExists(pointer / 1024) == False)
    {
-      printf("pagerMapPhysicalToLinear -> create new table\n");
+      VPRINTF(("pagerMapPhysicalToLinear -> create new table\n"));
       pagerCreateTable(pointer / 1024);
    }
 
    // put physical page into linear space
    value = (long)physicalAddr | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;
-   printf("pageMap %x tableNum %d, index %d, value 0x%8x\n", pageMap, pointer / 1024, pointer, value);
+   VPRINTF(("pageMap %x tableNum %d, index %d, value 0x%8x\n", pageMap, pointer / 1024, pointer, value));
    pageMap[pointer] = value;
 
    //invalidatePage( (uint32)linearAddr & 0xfffff000 );
@@ -277,7 +284,7 @@ ErrorCode pagerGetPhysical(LinearAddress lin, PhysicalAddress * addr)
    linAddr -= bottom4k;
 
    // debugging info...
-   printf("page aligned linAddr: 0x%8x\n", linAddr);
+   VPRINTF(("page aligned linAddr: 0x%8x\n", linAddr));
 
    // calculate which page table to look into
    pageTableNum = (unsigned long)linAddr / (4096 * 1024);
@@ -285,7 +292,7 @@ ErrorCode pagerGetPhysical(LinearAddress lin, PhysicalAddress * addr)
    // Check if this page table exists!
    if(!pagerTableExists(pageTableNum))
    {
-      printf("Page table doesn't exist for linear address 0x%8x\n", linAddr);
+      VPRINTF(("Page table doesn't exist for linear address 0x%8x\n", linAddr));
       ec = ErrorNotFound;
    }
    else
@@ -353,8 +360,8 @@ ErrorCode pagerReserve( PagerHeap heap, uint32 numPages, Pointer *base )
       pointer = allocPageOffset;
       nextPageTablePointer = pointer;
       
-      printf("_pagerFindContiguousPages returned 0x%x pageTable %d\n",
-         *base, currentPageTable);
+      VPRINTF(("_pagerFindContiguousPages returned 0x%x pageTable %d\n",
+         *base, currentPageTable));
    
       /**
        * shouldn't need to take care of page tables... _pagerFindContiguousPages 
@@ -365,16 +372,16 @@ ErrorCode pagerReserve( PagerHeap heap, uint32 numPages, Pointer *base )
       {
          if( pointer == nextPageTablePointer )
          {
-            printf("pagerReserve, checking page table %d: ", currentPageTable);
+            VPRINTF(("pagerReserve, checking page table %d: ", currentPageTable));
             if( pageDirectory[ currentPageTable ] == 0 )
             {
-               printf("creating\n");
+               VPRINTF(("creating\n"));
                /* create new page table */
                pagerCreateTable( currentPageTable );
             }
             else
             {
-               printf("exists\n");
+               VPRINTF(("exists\n"));
             }
             currentPageTable++;
             nextPageTablePointer = currentPageTable * 1024;
@@ -498,7 +505,7 @@ static ErrorCode _pagerFindContiguousPages( PagerHeap heap, uint32 numPages, Poi
    }
    
    
-   printf("_pagerFindContiguousPages %d\n", numPages);
+   VPRINTF(("_pagerFindContiguousPages %d\n", numPages));
 
    while( (contiguousPages < numPages) && currentIndex != lastIndex )
    {
@@ -514,7 +521,7 @@ static ErrorCode _pagerFindContiguousPages( PagerHeap heap, uint32 numPages, Poi
           */
          if( pgDir[ currentPageTable ] == 0 )
          {
-            printf("PageTable %d doesn't exist\n", currentPageTable);
+            VPRINTF(("PageTable %d doesn't exist\n", currentPageTable));
             
             /* set base for expand up stacks */
             if( contiguousBase == InvalidBase )
@@ -582,7 +589,7 @@ static ErrorCode _pagerFindContiguousPages( PagerHeap heap, uint32 numPages, Poi
       err = ErrorNotFound;
    }
    
-   printf("_pagerFindContiguousPages err=0x%x\n", err);
+   VPRINTF(("_pagerFindContiguousPages err=0x%x\n", err));
    
    return err;
 }
@@ -663,11 +670,11 @@ void pagerCreatePageStack(void)
    uint32 pagesPerStack;
 
    /** multiboot should be in the first 1mb... which is identity mapped */
-   printf("multiboot info %x\n", multibootInfo);
+   VPRINTF(("multiboot info %x\n", multibootInfo));
    assert( (uint32)multibootInfo < (uint32)(1024*1024) );
 
-   printf("Usable memory: [Lower: %dkb, Upper %dkb]\n", multibootInfo->mem_lower,
-          multibootInfo->mem_upper);
+   VPRINTF(("Usable memory: [Lower: %dkb, Upper %dkb]\n", multibootInfo->mem_lower,
+          multibootInfo->mem_upper));
 
    // don't use mem_lower to calculate total memory... it'll return
    // 640k (ie, it doesn't include the bios).  Use 1024k (ie, 1MB)
@@ -679,7 +686,7 @@ void pagerCreatePageStack(void)
    pagesPerStack += PAGE_SIZE - (pagesPerStack & PAGE_SIZE_MASK);
    pagesPerStack /= PAGE_SIZE;
    
-   printf("pagesPerStack %d\n", pagesPerStack );
+   VPRINTF(("pagesPerStack %d\n", pagesPerStack ));
 
    // kernel is currently always fixed @ 1MB mark, but could be any length
    // Use bssEnd to calculate total space used by kernel, remember to round
@@ -692,7 +699,7 @@ void pagerCreatePageStack(void)
    mod = (module_t *) ( multibootInfo->mods_addr);
    topOfKernelPhysical = (long)mod[multibootInfo->mods_count - 1].mod_end;
    
-   printf("end of modules 0x%8x\n", topOfKernelPhysical);
+   VPRINTF(("end of modules 0x%8x\n", topOfKernelPhysical));
 
    // make sure it's at least dword aligned (rounding up!)... page align, actually
    //topOfKernelPhysical += 4 - (tokPhys & 3);
@@ -700,8 +707,8 @@ void pagerCreatePageStack(void)
    topOfKernelLinear = topOfKernelPhysical
                      - propertyGetAsInteger(kernel_base_physical) 
                      + propertyGetAsInteger(kernel_base_linear);
-   printf("top of kernel, physical: 0x%8x, linear: 0x%8x\n", 
-      topOfKernelPhysical, topOfKernelLinear);
+   VPRINTF(("top of kernel, physical: 0x%8x, linear: 0x%8x\n", 
+      topOfKernelPhysical, topOfKernelLinear));
 
    /* The following calculations gave me much grief when
     * initially developing this code.  I had replaced addr
@@ -713,7 +720,7 @@ void pagerCreatePageStack(void)
    /** TODO: since the alloc base is at 3gb now, there will be issues when available memory 
     * is > 1GB (overflow).  The kernel needs to be capped off at 1GB memory usage
     */
-   printf("Creating page stack at: 0x%8x\n", topOfKernelLinear);
+   VPRINTF(("Creating page stack at: 0x%8x\n", topOfKernelLinear));
    /* the kernel, and page stack itself cannot be deallocated, so remove them from total pages */
    pageStack.total = totalPages - pagesPerStack - (topOfKernelPhysical / PAGE_SIZE);
    pageStack.avail.flags = STACK_EXPAND_DOWN;
@@ -725,7 +732,7 @@ void pagerCreatePageStack(void)
    pageStack.used.pointer = 0;
 #endif
 
-   printf("pageStack.total = %d\n", pageStack.total );
+   VPRINTF(("pageStack.total = %d\n", pageStack.total ));
 
    /* Add all memory to the page stack except the first MB (conventional
     * memory -> to be maintained by ndk itself) and the memory that's
@@ -733,7 +740,7 @@ void pagerCreatePageStack(void)
     */
    //lastPageOfStack = (pageStack.used.base / 4096) + 2;   // TODO: NOTE: off by one?
    lastPageOfStack = (topOfKernelPhysical / 4096) + pagesPerStack;
-   printf("lastPageOfStack %x pageStack.total %d\n", lastPageOfStack, pageStack.total);
+   VPRINTF(("lastPageOfStack %x pageStack.total %d\n", lastPageOfStack, pageStack.total));
    for(i = pageStack.total; i > lastPageOfStack; i--)
    {
       //if(!pagerPageUsedByKernel(i))
@@ -770,24 +777,24 @@ void pagerCreateTable(unsigned long tableNum)
    uint32 *pageTablePhysical;
    uint32 i;
 
-   printf("pager: creating new table #%d\n", tableNum);
+   VPRINTF(("pager: creating new table #%d\n", tableNum));
    // get a page from the kernel ( attempting to map potentially causes recursion! )
    //pageTable = (long *)memoryAllocUnmappedPage();
    pagerGetNewPhysical( (PhysicalAddress *)&pageTablePhysical );
    //pagerAllocate( pagerHeapKernel, 1, (LinearAddress*)&pageTableLinear );
-   printf("received page phys 0x%8x\n", pageTablePhysical);
+   VPRINTF(("received page phys 0x%8x\n", pageTablePhysical));
 
    /* clear the page, and unmap it... */   
    //for(i = 0; i < 1024; i++) pageTableLinear[i] = 0;
    //pagerGetPhysical( pageTableLinear, (void*)&pageTablePhysical );
    //pagerUnmap( pageTableLinear );
 
-   printf("Adding to directory\n");
+   VPRINTF(("Adding to directory\n"));
    // and assign it to our page directory (must do before we write to it)
    pageDirectory[tableNum] = (long)pageTablePhysical | PAGE_PRESENT | PAGE_READ_WRITE | PAGE_P3_ACCESS;
 
    // zero it out
-   printf("And clearing\n");
+   VPRINTF(("And clearing\n"));
    for(i = 0; i < 1024; i++)
    {
       uint32 index = tableNum * 1024 + i; 
