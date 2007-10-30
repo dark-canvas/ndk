@@ -65,7 +65,7 @@ ErrorCode localSemaphoreUp(LocalSemaphore semaphore)
    }
    else
    {
-      printf("No waiting tasks\n");
+      printf("localSem No waiting tasks\n");
    }
 
    //mutexUnlock(semaphore->mutex);
