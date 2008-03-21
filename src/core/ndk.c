@@ -235,7 +235,12 @@ void ndkStart(unsigned long magic, unsigned long addr)
                (Pointer)((PointerType)obj->base + (PointerType)symbol->section->offset +
                          (PointerType)symbol->symbolLocation);
                          
-            taskCreate( &newTask, NULL, "drv", taskEntry, NULL, TaskTypeOS, 4096, 0 );
+            printf("Creating new task with entry 0x%8x (0x%8x + 0x%8x + 0x%8x)\n", 
+               taskEntry, obj->base, symbol->section->offset, symbol->symbolLocation );
+            
+            printf("symbol 0x%8x symbol->section 0x%8x\n", symbol, symbol->section);
+                         
+            taskCreate( &newTask, NULL, "drv", taskEntry, NULL, TaskTypeOS, 8192, 0 );
             taskSetObject( newTask, obj );
          //if(ec == ErrorNoError)
          //{
@@ -248,7 +253,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
             
             
             printf("DriverManager tree is:\n");
-            //driverManagerShowTree();
+            driverManagerShowTree();
             
             //timerDelay( 5000 );
          
@@ -313,6 +318,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
    
    //pagerDumpStats();
    
+   /*
    i = 2;
    myStruct.data1 = 10;
    myStruct.data2 = 15;
@@ -341,6 +347,7 @@ void ndkStart(unsigned long magic, unsigned long addr)
    pushImm( 2 ); // first param!
    call(manualStackCreation); // line 3872
    stackEnd();
+   */
    
 
    while(1)
