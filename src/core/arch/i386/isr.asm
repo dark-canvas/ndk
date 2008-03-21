@@ -41,6 +41,7 @@ extern timerHandler
 extern kbdHandler
 extern stdHandler
 extern handleKey
+extern currentInterrupt
 
 section .text
 bits 32
@@ -144,6 +145,7 @@ int21h_wrapper:
         push    ds
         push    es                      ; saving segment registers and
         pushad                          ; other regs because it's an ISR
+        mov     dword [currentInterrupt], 0x21
         mov     bx, 08h
         mov     ds, bx
         mov     es, bx                  ; load ds and es with valid selector
@@ -156,7 +158,8 @@ int21h_wrapper:
    		in      al, 0x60				; uber-simple kbd driver
    		mov     al, 0x20
    		out     0x20, al
-   done:   		
+   done:
+        mov     dword [currentInterrupt], -1
         popad                           ; restoring the regs
         pop     es
         pop     ds

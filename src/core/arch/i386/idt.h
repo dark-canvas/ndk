@@ -7,11 +7,11 @@
  */
 
 /**
- * @defgroup idt idt.h: IDT functions
- * @ingroup i386
- *
+ï¿½* @defgroup idt idt.h: IDT functions
+ï¿½* @ingroup i386
+ï¿½*
  * Contains the interrupt descriptor table
- */
+ï¿½*/
 /** @{ */
 
 #ifndef __ndk_idt_h__
@@ -22,10 +22,14 @@
 #include "array.h"
 #include "isr.h"
 #include "ndk.h"
+#include "task.h"
 
 extern Array IDT;
 
 void idtInit(void);
+
+ErrorCode idtGetTaskHandle( uint32 interrupt, Task *task );
+ErrorCode idtSetTaskHandle( uint32 interrupt, Task task );
 
 /*
 void stdHandler (short exceptionNum,

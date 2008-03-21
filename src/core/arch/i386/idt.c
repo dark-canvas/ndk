@@ -7,8 +7,8 @@
  *   /src/array.c
  *   /src/isr.asm
  *
- * (c)2002 dcipher / neuraldk
- *           www.neuraldk.org
+ * (c)2002-2008 dcipher / neuraldk
+ *                www.neuraldk.org
  */
 
 #include "idt.h"
@@ -42,6 +42,9 @@ char *exceptionNames[19] = {
    "Alignment Check",
    "Machine Check"
 };
+
+int32 currentInterrupt = -1;
+Task keyboardTask = NULL;
 
 void idtInit(void)
 {
@@ -93,12 +96,53 @@ void idtInit(void)
    return;
 }
 
+ErrorCode idtGetTaskHandle( uint32 interrupt, Task *task )
+{
+   if( interrupt == 0x21 && keyboardTask )
+   {
+      *task = keyboardTask;
+   }
+   else
+   {
+      /* for now they're all the same, and are the kernel handler... */
+      return taskGetSystemTask( task );
+   }
+
+   return ErrorNoError;
+}
+
+/* obv. a hack for now... */
+ErrorCode idtSetTaskHandle( uint32 interrupt, Task task )
+{
+   keyboardTask = task;
+}
+
+ErrorCode idtGetCurrentHandler( uint32 *interrupt )
+{
+   ErrorCode err;
+
+   if( currentInterrupt != -1 )
+   {
+      *interrupt = currentInterrupt;
+      err = ErrorNoError;
+   }
+   else
+   {
+      err = ErrorOutOfState;
+   }
+
+   return err;
+}
+
 void stdHandler(short exceptionNum, short cs, long ip, short error, short taskReg, long eflags,
                 long edi, long esi, long ebp, long esp, long ebx, long edx, long ecx, long eax,
                 short ss, short gs, short fs, short es, short ds)
 {
    Task task;
-   uint32 *instructions;
+   uint8 *instructions;
+   int32 intr = currentInterrupt;
+
+   currentInterrupt = exceptionNum;
 
    if(exceptionNum < 19)
    {
@@ -106,7 +150,7 @@ void stdHandler(short exceptionNum, short cs, long ip, short error, short taskRe
    }
    
    //asm("jmp stopHere\n");
-#if 0
+#if 1
    printf("Exception num: 0x%2x\n", (long)exceptionNum);
    printf("   at address: 0x%2x:0x%8x\n", (long)cs, ip);
 
@@ -125,17 +169,28 @@ void stdHandler(short exceptionNum, short cs, long ip, short error, short taskRe
    printf("ss: 0x%2x \n", (long)ss);
 #endif
    
-   /*
+   //*
    instructions = (uint32*)ip;
    printf("Code snapshot:\n");
-   printf("ip[-2]     ip[-1]     ip[0]      ip[1]      ip[2]\n");
-   printf("0x%8x 0x%8x 0x%8x 0x%8x 0x%8x\n",
-      instructions[-2], instructions[-1], instructions[0], instructions[1], instructions[2]);
-   */
+   printf("ip[-2]      ip[-1]      ip[0]       ip[1]       ip[2]\n");
+   printf("%02x %02x %02x %02x "
+          "%02x %02x %02x %02x "
+          "(%02x) %02x %02x %02x "
+          "%02x %02x %02x %02x "
+          "%02x %02x %02x %02x\n",
+          instructions[-8], instructions[-7], instructions[-6], instructions[-5],
+          instructions[-4], instructions[-3], instructions[-2], instructions[-1],
+          instructions[0] , instructions[1] , instructions[2] , instructions[3],
+          instructions[4] , instructions[5] , instructions[6] , instructions[7],
+          instructions[8] , instructions[9] , instructions[10], instructions[11]);
+   //*/
+   printf("Interrupt %d, ip 0x%08x\n", intr, ip );
       
-   //pagerDumpStats();
+   pagerDumpStats();
    taskGetCurrent(&task);
    taskPrintStackTrace(task);
+
+   currentInterrupt = -1;
 
    asm("stopHere:\n hlt\n jmp stopHere\n");
    //exit (0);
