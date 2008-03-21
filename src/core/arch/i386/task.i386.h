@@ -28,6 +28,9 @@ ErrorCode taskInit(void);
 ErrorCode taskSetOsDependantHandle( Task task, TaskOsDependentHandle handle, Pointer value );
 ErrorCode taskGetOsDependantHandle( Task task, TaskOsDependentHandle handle, Pointer *value );
 
+/* probably temporary... */
+ErrorCode taskGetSystemTask( Task *task );
+
 #endif
 
 /** @} */

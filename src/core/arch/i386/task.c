@@ -314,6 +314,7 @@ ErrorCode taskSetObject( Task task, Object object )
 ErrorCode taskGetCurrent(Task *task)
 {
    *task = currentTask;
+
    return ErrorNoError;
 }
 
@@ -438,7 +439,7 @@ ErrorCode taskPrintStackTrace(Task task)
    //if(stackSize > 64)
    //   stackSize = 64;           // limit ourselves for now
 
-#if 0
+#if 1
    printf("Stacktrace %x %x %d %d:\n", stackBase, stackPtr, stackSize, stackDirection);
    printf("Stack.Begin:\n");
    for(i = 0; i < stackSize; i++)
@@ -466,15 +467,20 @@ ErrorCode taskPrintStackTrace(Task task)
    if( task->object )
    {
       ObjectSection code;
+
+      printf("task->object %x\n", task->object );
       
       if( objectParserGetSection( task->object, ".text", &code ) == ErrorNoError )
       {
          PointerType codeStart, codeEnd;
          PointerType kernelStart, kernelEnd;
+
          
          codeStart = code->offset + (PointerType)task->object->base;
          codeEnd   = code->length + (PointerType)task->object->base;
          
+         printf(".text = %x - %x", codeStart, codeEnd );
+
          kernelStart = propertyGetAsInteger(kernel_base_linear);
          kernelEnd = (PointerType)&textEnd;
          
@@ -605,6 +611,13 @@ ErrorCode taskGetOsDependantHandle( Task task, TaskOsDependentHandle handle, Poi
    }
    
    return ec;
+}
+
+ErrorCode taskGetSystemTask( Task *task )
+{
+   *task = &mainTask;
+
+   return ErrorNoError;
 }
 
 // private functions...
