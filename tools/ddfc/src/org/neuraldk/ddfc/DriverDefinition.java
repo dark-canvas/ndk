@@ -233,8 +233,8 @@ public class DriverDefinition
       
       text.append("\t\tif(!err)\n");
       text.append("\t\t{\n");
-      text.append("\t\t\tprintf(\"before driver set root\\n\");\n");
-      text.append("\t\t\terr = driverSetRoot(drv, namespace, driverRoot);\n");
+      text.append("\t\t\terr = driverSetRoot(drv, \"" + strings.get("namespace") + "\", driverRoot);\n");
+      
       //text.append("\t\t\tprintf(\"after driver set root %x\\n\", *ret);\n");
       text.append("\t\t\t*ret = drv;\n");
       //text.append("\t\t\tprintf(\"after driver set root2 %x\\n\", *ret);\n");
@@ -288,9 +288,9 @@ public class DriverDefinition
       //text.append("         break;\n");
       //text.append("   }\n\n");
       
-      text.append("   messageCreate( &returnMsgId, NULL, NULL,\n" +
+      text.append("   messageCreate( &returnMsgId, NULL, NULL, msg, \n" +
                   "                  0, code, 1, MessageParamType( returnVar, DriverVariable ) );\n");
-      text.append("   messageRespond( msg, (Pointer)returnMsgId, True );\n\n");
+      text.append("   messageRespond( msg, (Pointer)returnMsgId );\n\n");
       
       text.append("   return ec;\n");
       text.append("}\n");
