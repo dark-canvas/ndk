@@ -64,7 +64,7 @@ ErrorCode mutexUnlock(Mutex *mutex);
  */
 ErrorCode mutexDestroy(Mutex *mutex);
 
-ErrorCode mutexDestroyById(MutexId *mutex);
+//ErrorCode mutexDestroyById(MutexId *mutex);
 
 #endif
 
