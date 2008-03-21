@@ -123,8 +123,23 @@ ErrorCode taskSpecificHandleGetAddr( TaskSpecificHandle tsHandle, Pointer *addr 
    PageArray handles;
    Task task;
    PointerType handleNum = tsHandle - 1;
-   
-   taskGetCurrent( &task );
+   uint32 interrupt;
+
+   /* 
+    * if we're in an interrupt, use the Task handle specified (a fudging, for now, until 
+    * this module properly supports tasks and threads such that same address space tasks 
+    * (such as in the PS2 keyboard driver) can share mapped handles)
+    */
+   if( idtGetCurrentHandler( &interrupt ) == ErrorNoError )
+   {
+      idtGetTaskHandle( interrupt, &task );
+      printf("taskSpecificHandlerGetAddr says in int 0x%x, returning task 0x%08x\n", interrupt, task );
+   }
+   else
+   {
+      taskGetCurrent( &task );
+   }
+
    taskGetOsDependantHandle( task, TaskSpecificHandles, (Pointer*)&handles );
    if( handles == NULL )
    {
