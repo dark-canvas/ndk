@@ -39,6 +39,10 @@ hierarchy:
 			firstKey:uint32	driverKeyboardBufferFirstKey
 			lastKey:uint32		driverKeyboardBufferLastKey
 		}
+		listener
+		{
+			add( new:pointer )							driverKeyboardAddListener /* new should be a MessageQueueId */
+		}
 		typematic
 		{
 			delay:uint32		driverKeyboardTypematicDelay

@@ -8,14 +8,20 @@
  *           www.neuraldk.org
  */
 
-#include "ps2keyboardInterface.h"
-
 #include <klibc/assert.h>
 #include <arch/i386/io.h>
+#include <brink/list.h>
 #include <core/messageQueue.h>
 #include <core/message.h>
 #include <core/driver.h>
 #include <core/pageBasedList.h>
+#include <core/mutex.h>
+// GCC deps here... #include <arch/i386/idt.h>
+
+#include "ps2keyboardInterface.h"
+#include "ps2keyboard.h"
+
+extern ErrorCode idtSetTaskHandle( uint32 interrupt, Task task );
 
 static ErrorCode driverPS2KeyboardInit();
 
@@ -92,17 +98,6 @@ typedef enum _KeyLock
    KeyLockScroll = 4
 } KeyLock;
 
-typedef enum _KeyModifier
-{
-   KeyModifierNone        = 0,
-   KeyModifierShift       = 1,
-   KeyModifierAlt         = 2,
-   KeyModifierControl     = 4,
-   KeyModifierMainMenu    = 8,
-   KeyModifierContextMenu = 16,
-   KeyModifierEscape      = 32,
-} KeyModifier;
-
 typedef struct _KeyMap
 {
    uint32 startingCode, endingCode;
@@ -110,18 +105,16 @@ typedef struct _KeyMap
    uint8 *map;
 } KeyMap;
 
-typedef struct _Key
-{
-   KeyModifier modifiers;
-   Boolean keypress;
-   uint32 keycode;
-} Key;
-
+static MessageQueueId mainQueueId;
+static MessageQueue mainQueue = NULL;
+static MutexId bufferMutexId;
+static Mutex bufferMutex;
 static Key *buffer;
 static uint32 bufferSize = KEYBOARD_DEFAULT_BUFFER_SIZE, bufferStart = 0, bufferPos = 0, bufferUsage = 0;
 static KeyMap keymaps[KeyMapTotal];
 static KeyLock locks = 0;
-static PageList listeners; /* list of message queues for each listener */
+static List listeners; /* list of message queues for each listener */
+static ListIterator listenersIterator;
 
 static uint8 defaultKeyMapMap[] =
 {
@@ -204,13 +197,22 @@ void handleKey(void)
 /** this one should be good for scancode set 2 */
 void handleKey(void)
 {
-   static KeyModifier modifier = KeyModifierNone;
+   static KeyModifier modifiers = KeyModifierNone;
    static KeyMapType keymapType = KeyMapNormal;
    static Boolean keypress;
-    
-   int keycode = inportb( KEYBOARD_PORT_READ );
+   int keycode;
+
+   keycode = inportb( KEYBOARD_PORT_READ );
+
+   printf( "raw key code - 0x%x, break code 0x%x\n", keycode, SCANCODE_BREAKCODE );
+   printf( "next line\n" );
+   //if( keycode != 0xfa )
    switch( keycode )
    {
+      case 0xfa:  // ACK
+         printf("ack");
+         break;
+
       case SCANCODE_ESCAPED:
          keymapType = KeyMapEscaped;
          break;
@@ -226,20 +228,20 @@ void handleKey(void)
          else modifiers ^= KeyModifierAlt;
          break;
       
-      case KEY_LEFT_CONTROL
-      case KEY_RIGHT_CONTROL
+      case KEY_LEFT_CONTROL:
+      case KEY_RIGHT_CONTROL:
          if( keypress) modifiers |= KeyModifierControl;
          else modifiers ^= KeyModifierControl;
          break;
 
-      case KEY_LEFT_SHIFT
-      case KEY_RIGHT_SHIFT
+      case KEY_LEFT_SHIFT:
+      case KEY_RIGHT_SHIFT:
          if( keypress) modifiers |= KeyModifierShift;
          else modifiers ^= KeyModifierShift;
          break;
 
-      case KEY_LEFT_MAIN_MENU
-      case KEY_RIGHT_MAIN_MENU
+      case KEY_LEFT_MAIN_MENU:
+      case KEY_RIGHT_MAIN_MENU:
          if( keypress) modifiers |= KeyModifierMainMenu;
          else modifiers ^= KeyModifierMainMenu;
          break;
@@ -252,32 +254,59 @@ void handleKey(void)
       default:
          keymapType = KeyMapNormal;
          
-         printf("received key %s 0x%2x escaped %d value=%c\n", 
+         printf("received key from h/w %s 0x%2x escaped %d value=%c\n", 
             keypress ? "press" : "release", keycode, keymapType == KeyMapEscaped, 
             defaultKeyMapMap[keycode] );
-            
-         buffer[bufferPos].keycode = keycode;
-         buffer[bufferPos].keypress = keypress;
-         buffer[bufferPos].modifiers = modifiers;
          
-         /* update ring buffer maintenance variables */
-         bufferPos++;
-         if( bufferPos > bufferSize) bufferPos = 0;
+         mutexLock( &bufferMutex, TimeoutInfinite );
+         
+         printf("bufferUsage %d bufferSize %d\n", bufferUsage, bufferSize);
          if( bufferUsage < bufferSize ) 
          {
+            printf("adding key to buffer\n");
+
+            buffer[bufferPos].keycode = keycode;
+            buffer[bufferPos].keypress = keypress;
+            buffer[bufferPos].modifiers = modifiers;
+         
+            // update ring buffer maintenance variables
+            bufferPos++;
+            if( bufferPos >= bufferSize) 
+            {
+               bufferPos = 0;
+            }
+
+            //if( bufferUsage == 0 )
+            {
+               /* 
+                * send a wakeup call to main task as it's got new keys.  I can reuse the 
+                * mainQueue pointer as this thread (even though its not one now, but it will be) 
+                * and the main thread will share the same address space 
+                */
+               if( mainQueue )
+               {
+                  printf("PS2 keyboard driver, sending NULL message to queue\n");
+                  messageQueueSend( &mainQueue, NULL );
+               }
+            }
             bufferUsage++;
          }
          else
          {
-            bufferStart++;
-            if( bufferStart > bufferSize ) bufferStart = 0;
+            printf("PS2 keyboard driver, buffer is full\n");
+            /* buffer is full... should just drop keys, instead, maybe? */
+            //bufferStart++;
+            //if( bufferStart >= bufferSize ) bufferStart = 0;
          }
+
+         mutexUnlock( &bufferMutex );
 
          keypress = True;
          keymapType = KeyMapNormal;
    }
    
    outportb(0x20,0x20);
+   printf("--handleKey\n");
 }
 
 uint32 getKey( uint32 scancode, KeyMap *map )
@@ -302,8 +331,6 @@ uint32 getKey( uint32 scancode, KeyMap *map )
 
 ErrorCode main( /*int argc, char *argv[]*/ void *param )
 {
-   MessageQueueId mainQueueId;
-   MessageQueue mainQueue;
    MessageId messageId;
    Message message;
    ErrorCode ec;
@@ -319,9 +346,10 @@ ErrorCode main( /*int argc, char *argv[]*/ void *param )
    
       taskGetCurrent( &self );
       taskGetMessageQueueId( self, &mainQueueId );
+      idtSetTaskHandle( 0x21, self );
       
       messageQueueMap( mainQueueId, &mainQueue );
-      
+
       /* 
        * this main loop only handles driver messages, as this app does nothing more then 
        * manage serial ports
@@ -329,30 +357,77 @@ ErrorCode main( /*int argc, char *argv[]*/ void *param )
       while( messageQueueReceive( &mainQueue, TimeoutInfinite, (Pointer*)&messageId ) == ErrorNoError )
       {
          uint32 senderId;
+
+         printf("PS2 keyboard driver received message\n");
          
-         ec = messageMap( messageId, &message );
-         assert( ec == ErrorNoError );
-         
-         ec = messageGetSender( message, &senderId );
-         assert( ec == ErrorNoError );
-   
-         switch( senderId )
+         if( messageId )
          {
-            case DRIVER_MESSAGE_SENDER_ID:
-               driverHandleMessage( message );
-               break;
-            default:
-               printf("Unhandled message from 0x%8x\n", senderId);
-               assert(0);
+            ec = messageMap( messageId, &message );
+            assert( ec == ErrorNoError );
+            
+            ec = messageGetSender( message, &senderId );
+            assert( ec == ErrorNoError );
+      
+            switch( senderId )
+            {
+               case DRIVER_MESSAGE_SENDER_ID:
+                  driverHandleMessage( message );
+                  break;
+               default:
+                  printf("Unhandled message from 0x%8x\n", senderId);
+                  assert(0);
+            }
+
+            printf("PS2 keyboard driver, done with message\n");
+      
+            messageDestroy( &message );
          }
-   
-         messageDestroy( &message );
+         else
+         {
+            printf("PS2 driver wakeup message\n");
+            /* it's a wakeup message, dequeue a key and send it */
+            while( bufferUsage )
+            {
+               Key key;
+               MessageId keyMessage;
+               MessageQueue listenerQueue;
+               
+               mutexLock( &bufferMutex, TimeoutInfinite );
+               
+               key = buffer[bufferStart];
+               bufferStart++;
+               if( bufferStart >= bufferSize )
+               {
+                  bufferStart = 0;
+               }
+               bufferUsage--;
+               
+               mutexUnlock( &bufferMutex );
+
+               printf("PS2 keyboard driver task received key %s 0x%2x value=%c\n", 
+                  key.keypress ? "press" : "release", key.keycode,
+                  defaultKeyMapMap[key.keycode] );
+               
+               // this this key to all listeners... only one for now
+               listIteratorReset( listenersIterator );
+               while( listIteratorGetNext( listenersIterator, (Pointer*)&listenerQueue ) == ErrorNoError )
+               {
+                  // create a message for this keypress (one for each listener)
+                  messageCreate( &keyMessage, NULL, NULL, NULL, 0x1234ffee, KeyPress, 1, MessageParamType(key, sizeof(Key)) );
+                  
+                  messageQueueSend( &listenerQueue, (Pointer)keyMessage );
+               }
+            }
+         }
+         printf("PS2 keyboard driver next iter of while loop\n");
       }
    }
    else
    {
       printf("Couldn't initialize/find PS2 keyboard\n");
    }
+
+   printf("PS2 keyboard driver exiting\n");
    
    return ec;
 }
@@ -526,13 +601,19 @@ static ErrorCode driverPS2KeyboardInit(void)
    }
    /* --Chris Giese */
    
-   buffer = malloc( sizeof(Key) * KEYBOARD_DEFAULT_BUFFER_SIZE );
+   buffer = (Key*)malloc( sizeof(Key) * KEYBOARD_DEFAULT_BUFFER_SIZE );
+   mutexCreate( &bufferMutexId, MutexTypePriority | MutexTypeRecursive );
+   mutexMap( bufferMutexId, &bufferMutex );
+   
+   listCreate( &listeners );
+   listIteratorCreate( &listenersIterator, listeners );
 
    /* 
     * be sure to setup the keyboard before enabling IRQ 1, else ACK's will be  
     * swallowed by keyboard ISR
     */
    printf("enable IRQ 1\n");
+   // should, in time, call a picRegisterIRQ( 1, myMessageQueueId );
    picEnableIRQ( 1 );
    
    return ec;   
@@ -634,6 +715,24 @@ DriverVariable driverKeyboardMappingRemove(DriverEvent event, DriverContext dctx
    DriverVariable ret;
    
    ret.errCode = ErrorNoError;
+   
+   return ret;
+}
+
+DriverVariable driverKeyboardAddListener(DriverEvent event, DriverContext dctx, DriverVariable vars[])
+{
+   DriverVariable ret;
+   MessageQueue messageQueue;
+   MessageQueueId queueId = (MessageQueueId)vars[0].pointer;
+   
+   ret.errCode = ErrorNoError;
+   printf("Adding listener for 0x%8x\n", vars[0].integer);
+   
+   /* map into our address space... */
+   messageQueueMap( queueId, &messageQueue );
+
+   /* @TODO need a listeners mutex!  For now, don't type when console comes up! :) */   
+   listAddBack( listeners, (Pointer)messageQueue );
    
    return ret;
 }
