@@ -31,7 +31,7 @@
 #undef USED_STACK
 
 #if Property_trace_pager_verbose == 1
-#define VPRINTF(x) printf(x)
+#define VPRINTF(x) printf x 
 #else
 #define VPRINTF(x)
 #endif
@@ -228,7 +228,7 @@ ErrorCode pagerMapPhysicalToLinear(PhysicalAddress physicalAddr, LinearAddress l
    VPRINTF(("pageMap %x tableNum %d, index %d, value 0x%8x\n", pageMap, pointer / 1024, pointer, value));
    pageMap[pointer] = value;
 
-   //invalidatePage( (uint32)linearAddr & 0xfffff000 );
+   invalidatePage( (uint32)linearAddr & 0xfffff000 );
    //pagerInvalidate();
    
    //printf("read back %x\n", pageMap[pointer]);
@@ -710,13 +710,6 @@ void pagerCreatePageStack(void)
    VPRINTF(("top of kernel, physical: 0x%8x, linear: 0x%8x\n", 
       topOfKernelPhysical, topOfKernelLinear));
 
-   /* The following calculations gave me much grief when
-    * initially developing this code.  I had replaced addr
-    * with dmaStack.base, or appStack.base when calculating
-    * the used base pointer... although the two are exactly
-    * equivalent (printf confirms), the calculation came
-    * out wrong!  Just a word of warning...
-    */
    /** TODO: since the alloc base is at 3gb now, there will be issues when available memory 
     * is > 1GB (overflow).  The kernel needs to be capped off at 1GB memory usage
     */
@@ -742,6 +735,7 @@ void pagerCreatePageStack(void)
    lastPageOfStack = (topOfKernelPhysical / 4096) + pagesPerStack;
    VPRINTF(("lastPageOfStack %x pageStack.total %d\n", lastPageOfStack, pageStack.total));
    for(i = pageStack.total; i > lastPageOfStack; i--)
+   //for(i = lastPageOfStack+1; i <= pageStack.total; i++)
    {
       //if(!pagerPageUsedByKernel(i))
       //printf("pushing page %x onto stack at %d\n", i * PAGE_SIZE, c);
@@ -753,14 +747,14 @@ void pagerCreatePageStack(void)
        * mapped into place in order to fill the entire page stack
        */ 
    }
-   
-   /*
+
+/*
    while(1)
    {
       printf("fault, pausing\n");
       asm("stop: \n hlt \n jmp stop\n");
    }
-   */
+//*/
 }
 
 Boolean pagerTableExists(unsigned long tableNum)
@@ -864,6 +858,7 @@ ErrorCode pagerDumpStats(void)
    uint32 *pgDir = (uint32 *)0xfffff000;
    uint32 i;
    
+#if 0
    printf("Page directory:\n");
    for(i = 0; i < 1024; i++)
    {
@@ -899,6 +894,29 @@ ErrorCode pagerDumpStats(void)
          }
       }
    }
+#endif
+
+   printf("Duplicate page maps:\n");
+   printf("physicalAddr: linearAddr(access) ...\n");
+   for(i = 0; i < 1024; i++)
+   {
+      if( pgDir[i] )
+      {
+         uint32 pagesIndex = i * 1024, c;
+         
+         //printf("0x%8x:\n", pgDir[i]);
+         for( c = 0; c < 1024; c++ )
+         {
+            if( pages[pagesIndex + c] )
+            {
+               printf("0x%8x: ", pages[pagesIndex + c]);
+               _pagerShowMappingsFor( pages[pagesIndex + c] & 0xfffff000 );
+               printf("\n");
+            }
+         }
+      }
+   }
+
    
    /*
    printf("pageStack.total %d\n", pageStack.total);
@@ -919,4 +937,29 @@ ErrorCode pagerDumpStats(void)
    */
    
    return ErrorNoError;
+}
+
+void _pagerShowMappingsFor( uint32 addr )
+{
+   uint32 *pages = (uint32 *)0xffc00000;
+   uint32 *pgDir = (uint32 *)0xfffff000;
+   uint32 i, c;
+
+   for(i = 0; i < 1024; i++)
+   {
+      if( pgDir[i] )
+      {
+         uint32 pagesIndex = i * 1024, c;
+         
+         //printf("0x%8x:\n", pgDir[i]);
+         for( c = 0; c < 1024; c++ )
+         {
+            
+            if( ( pages[pagesIndex + c] & 0xfffff000 ) == addr )
+            {
+               printf( "0x%8x(%x) ", i*4096*1024 + c*4096, (pages[pagesIndex + c] & 0x00000fff) );
+            }
+         }
+      }
+   }
 }
