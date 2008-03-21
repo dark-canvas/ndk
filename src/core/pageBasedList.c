@@ -158,7 +158,8 @@ ErrorCode pageListMap(PageListId id, PageList *handle)
             printf("pageListMap page %d 0x%x -> 0x%x\n",
                totalPages+1, currentPhysicalPage, currentLinearPage );
             
-            currentPhysicalPage = ((PageListOverflow*)currentPhysicalPage)->nextPage;
+            // JJW currentPhysicalPage = ((PageListOverflow*)currentPhysicalPage)->nextPage;
+            currentPhysicalPage = ((PageListOverflow*)currentLinearPage)->nextPage;
             currentLinearPage = (LinearAddress)((uint32)currentLinearPage + PAGE_SIZE);
          }
          *handle = list;
