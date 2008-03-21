@@ -244,6 +244,25 @@
       </cc>
    </target>
    
+   <target name="module.devConsole" depends="init">
+      <taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
+      <taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
+      <taskdef name="ddfc"    classname="org.neuraldk.ant.DCompiler"/>
+      
+      <cc compiler="lcc" output="${path.built}">
+         <fileset dir="${path.src}/" includes="modules/**.c" />
+         <!-- <fileset dir="${path.src}/" includes="modules/arch/${platform.architecture}/**.c" /> -->
+         <!-- include file directories... -->
+         <dirset dir="${path.src}/">
+            <include name="core/"/>
+            <include name="drivers/arch/${platform.architecture}"/>
+            <include name="core/arch/${platform.architecture}"/>
+            <include name="src"/>
+            <include name="klibc"/>
+         </dirset>
+      </cc>
+   </target>
+   
    <target name="link.drivers" depends="compile.drivers,driver.serial,driver.keyboard">
    </target>
    
@@ -270,7 +289,7 @@
          <fileset dir="${path.built}" includes="drivers/arch/i386/ps2keyboardImplementation.o"/>
       </ld>
    </target>
-
+   
    <target name="compile.standalone" depends="init, assemble">
       <taskdef name="cc"      classname="org.neuraldk.ant.CCompiler"/>
       <taskdef name="flag"    classname="org.neuraldk.ant.Flag"/>
@@ -461,6 +480,18 @@
       <mkdir dir="${path.built}/obj/core/arch"/>
       <mkdir dir="${path.built}/obj/core/arch/${platform.architecture}"/>
       <mkdir dir="${path.built}/obj/generated"/>
+      
+      <mkdir dir="${path.built}/lst"/>
+      <mkdir dir="${path.built}/lst/core"/>
+      <mkdir dir="${path.built}/lst/brink"/>
+      <mkdir dir="${path.built}/lst/rZero"/>
+      <mkdir dir="${path.built}/lst/rZero/splash"/>
+      <mkdir dir="${path.built}/lst/klibc"/>
+      <mkdir dir="${path.built}/lst/tests"/>
+      <mkdir dir="${path.built}/lst/core/arch"/>
+      <mkdir dir="${path.built}/lst/core/arch/${platform.architecture}"/>
+      <mkdir dir="${path.built}/lst/generated"/>
+      
       <!--
       <mkdir dir="${path.built}/obj/drivers"/>
       <mkdir dir="${path.built}/obj/drivers/arch"/>
@@ -475,6 +506,8 @@
       <mkdir dir="${path.built}/distrib"/>
       <mkdir dir="${path.built}/distrib/${distrib.name}"/>
       <mkdir dir="${path.built}/generated"/>
+      
+      <mkdir dir="${path.built}/modules"/>
    </target>
 
    <target name="compile.clean" depends="init" description="Wipeout all generated files">
