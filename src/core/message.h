@@ -49,7 +49,7 @@ typedef PointerType MessageId;
 /** @TODO: get rid of MessageReturnPath and support only MessageQueue's? */
 /** @TODO: is a destroy function really useful in separate address space?  Must be implemented in shared mem */ 
 ErrorCode messageCreate(MessageId *msgId, MessageDestroyFunction destroy, 
-                        MessageQueueId responseQueueId,
+                        MessageQueueId responseQueueId, Message inResponseto,
                         uint32 messageSenderId, uint32 code, uint32 numArgs, ...);
 ErrorCode messageCreateSimple( MessageId *msgId, uint32 senderId, uint32 code, uint32 numArgs, ... ); /** @TODO */
 ErrorCode messageMap( MessageId msgId, Message *msg );
@@ -63,7 +63,7 @@ ErrorCode messageGetArgumentPointer(Message msg, uint32 num, Pointer *arg);
 ErrorCode messageGetArgumentCount(Message msg, uint32 *total);
 //ErrorCode messageGetArgumentList(Message msg, Pointer *top, uint32 *total);
 ErrorCode messageGetCode(Message msg, uint32 *code);
-ErrorCode messageRespond(Message source, Pointer response, Boolean isMessage);
+ErrorCode messageRespond(Message source, Pointer response);
 ErrorCode messageDestroy(Message * msg);
 
 #endif

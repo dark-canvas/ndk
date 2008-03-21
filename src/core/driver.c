@@ -13,6 +13,7 @@
 #include <core/driver.h>
 #include <core/messageQueue.h>
 #include <core/message.h>
+#include <core/mutex.h>
 #include <core/task.h>
 
 typedef enum _DriverContextTraversalType
@@ -35,6 +36,9 @@ static DriverContext rootContext;
  */
 static MessageQueueId driverMgrQueueId;
 static MessageQueue driverMgrQueue;
+
+static MutexId driverMgrMutexId;
+static Mutex driverMgrMutex;
 
 static ErrorCode _driverManagerAdd(List children, DriverItem item);
 static ErrorCode _driverManagerEnsure(String loc, DriverItem from, DriverItem *end);
@@ -74,8 +78,9 @@ ErrorCode driverItemCreateFunction(DriverItem *dItem, String name, DriverParamTy
 
       if(item)
       {
-         /* TODO: copy name */
-         item->name = name;
+         item->name = malloc( strlen( name ) );
+         strcpy(item->name, name );
+         
          item->numParams = numParams;
          if(numParams)
          {
@@ -128,8 +133,9 @@ ErrorCode driverItemCreateParameter(DriverItem *dItem, String name, DriverParamT
 
       if(item)
       {
-         /* TODO: copy */
-         item->name = name;
+         item->name = malloc( strlen(name) );
+         strcpy(item->name, name );
+         
          item->numParams = 0;
          item->params = NULL;
          item->returnType = type;
@@ -171,8 +177,9 @@ ErrorCode driverItemCreateNamespace(DriverItem *dItem, String name)
 
       if(item)
       {
-         /* TODO: copy */
-         item->name = name;
+         item->name = malloc( strlen(name) );
+         strcpy( item->name, name );
+         
          item->numParams = 0;
          item->params = NULL;
          item->returnType = DriverParamVoid;
@@ -553,6 +560,9 @@ ErrorCode driverManagerInit(void)
    messageQueueCreate( &driverMgrQueueId, 0 );
    messageQueueMap( driverMgrQueueId, &driverMgrQueue );
 
+   mutexCreate( &driverMgrMutexId, MutexTypeRecursive | MutexTypeFIFO );
+   mutexMap( driverMgrMutexId, &driverMgrMutex );
+
 }
 
 ErrorCode driverManagerFinal(void)
@@ -568,6 +578,8 @@ ErrorCode driverManagerAdd(Driver driver)
    uint32 size;
 
    printf("driverManagerAdd %x %x\n", driver, driver ? driver->rootItem : (DriverItem)-1);
+
+   mutexLock( &driverMgrMutex, TimeoutInfinite );
 
    if(driver && driver->rootItem)
    {
@@ -592,6 +604,8 @@ ErrorCode driverManagerAdd(Driver driver)
    {
       err = ErrorBadObject;
    }
+
+   mutexUnlock( &driverMgrMutex );
 
    return err;
 }
@@ -655,8 +669,9 @@ Boolean _driverManagerListComparator(Pointer key, Pointer data)
    String one = (String)key;
    String two;
 
-   printf("_driverManagerListComparator %x %x\n", key, data);
    two = (String)((DriverItem)data)->name;
+   printf("_driverManagerListComparator %x(%s) %x(%s)\n", key, one, data, two);
+
    return (strcmp(one, two) == 0);
 }
 
@@ -677,7 +692,11 @@ ErrorCode driverManagerShowTree(void)
    DriverItem item;
    ErrorCode ec = ErrorNoError;
 
+   mutexLock( &driverMgrMutex, TimeoutInfinite );
+
    ec = _driverManagerShowTree(driverRoot, 0);
+
+   mutexUnlock( &driverMgrMutex );
 
    return ec;
 }
@@ -689,7 +708,7 @@ ErrorCode _driverManagerShowTree(DriverItem rootItem, uint32 level)
 
    for(i = 0; i < level; i++)
       printf(" ");
-   printf("%s\n", rootItem->name);
+   printf("0x%8x 0x%8x %s\n", rootItem, rootItem->name, rootItem->name);
 
    listIteratorReset(rootItem->subItemsIterator);
    while(listIteratorGetNext(rootItem->subItemsIterator, (Pointer *)&item) == ErrorNoError)
@@ -703,6 +722,13 @@ ErrorCode driverContextCreate(DriverContext *dc, String url)
    DriverContext context;
    ErrorCode err;
 
+   /* remember to remove prepended "driver." if necessary */
+   if(strncmp(url, "driver.", strlen("driver.")) == 0)
+   {
+      /* else if the namespace begins with driver., remove it */
+      url += strlen("driver.");
+   }
+
    err = driverContextTraverse(&context, rootContext, url);
    *dc = context;
 
@@ -715,6 +741,8 @@ ErrorCode driverContextExecute(DriverContext dc, String url)
    struct _DriverContext dcCopy;
    int i;
    static int test = 0;
+
+   mutexLock( &driverMgrMutex, TimeoutInfinite );
 
    /**
    * Note that we've made a copy of dc on the stack due to the fact that 
@@ -747,6 +775,8 @@ ErrorCode driverContextExecute(DriverContext dc, String url)
       err = ErrorBadObject;
    }
 
+   mutexUnlock( &driverMgrMutex );
+
    return err;
 }
 
@@ -755,6 +785,8 @@ ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String ur
    ErrorCode err = ErrorNoError;
    struct _DriverContext dcCopy; // = *from;
    DriverContext context;
+
+   mutexLock( &driverMgrMutex, TimeoutInfinite );
 
    /**
 	* For the same reasons stated in driverContextExecute(), we make a copy of 'from' 
@@ -783,6 +815,8 @@ ErrorCode driverContextTraverse(DriverContext *to, DriverContext from, String ur
       err = ErrorBadObject;
    }
 
+   mutexUnlock( &driverMgrMutex );
+
    return err;
 }
 
@@ -808,7 +842,7 @@ static ErrorCode _driverContextTraverse(DriverContext to, DriverContext from, St
    _driverUrlParseName(itemName, &endLoc);
 
    printf("___traverse %s %x %x\n", itemName, from, from->location);
-   if(listFind
+   if( from->location && listFind
       (from->location->subItems, _driverManagerListComparator, itemName, (Pointer *)&newItem) == 0)
    {
       /* immediatly traverse to this point (ie, simply update the current location */
@@ -828,6 +862,7 @@ static ErrorCode _driverContextTraverse(DriverContext to, DriverContext from, St
          /* this is a function call */
          if(type & DriverContextTraversalExecute)
          {
+            printf("___traverse function call, %d params\n", newItem->numParams);
             if(newItem->numParams)
             {
                vars = (DriverVariable *)malloc(sizeof(DriverVariable) * newItem->numParams);
@@ -1016,6 +1051,8 @@ static ErrorCode _driverUrlParseType(DriverVariable *var, DriverParamType type, 
    while(str[pos] == ' ')
       pos++;
 
+   printf("_driverUrlParseType %d\n", type );
+
    switch (type)
    {
    case DriverParamVoid:
@@ -1080,6 +1117,9 @@ static ErrorCode _driverUrlParseType(DriverVariable *var, DriverParamType type, 
       break;
 
    case DriverParamPointer:
+      isSigned = False;
+      bitLength = sizeof(Pointer)*8;
+      _driverUrlParseInteger( var, isSigned, bitLength, url);
       break;
    }
 
@@ -1095,6 +1135,8 @@ static ErrorCode _driverUrlParseInteger(DriverVariable *var, Boolean isSigned, u
    uint8 digit;
 
    //printf("___parse int\n");
+
+   /* @TODO: parse 0xhex and 16_hex, 8_oct, etc formats */
 
    if(_driverUrlParseCharacter('-', url) == ErrorNoError)
    {
@@ -1186,6 +1228,8 @@ static ErrorCode _driverUrlParseParameterList(DriverVariable *vars, DriverItem i
    {
       param = item->params[i];
 
+      printf("___parse param %d\n", i );
+
       //printf("___param %s type %d\n", param->name, param->type);
       _driverUrlParseType(&vars[i], param->type, url);
 
@@ -1213,7 +1257,7 @@ static ErrorCode _driverPerformFunction(DriverContext ctx, DriverVariable *input
    printf("___function call of %d arguments value=%d\n", ctx->location->numParams, input[0].integer );
    //printf("___func %x str %s\n", ctx->location->handlerFunc, ctx->location->name);
    /* should have to pass in the MessageQueueId!!! */
-   if(messageCreate(&msg, NULL, driverMgrQueueId, DRIVER_MESSAGE_SENDER_ID, 
+   if(messageCreate(&msg, NULL, driverMgrQueueId, NULL, DRIVER_MESSAGE_SENDER_ID, 
                     DriverEventExecuteFunction, 3, MessageParamPointer(ctx), 
                     MessageParamBuffer( &input[0], ctx->location->numParams * sizeof(DriverVariable) ),
                     MessageParamPointer( ctx->location->privateData ) ) == ErrorNoError)
@@ -1245,7 +1289,7 @@ static ErrorCode _driverPerformGet(DriverContext ctx, DriverVariable *output)
 
    //printf("___performing get on %s\n", ctx->location->name);
 
-   if(messageCreate(&msg, NULL, driverMgrQueueId, DRIVER_MESSAGE_SENDER_ID, 
+   if(messageCreate(&msg, NULL, driverMgrQueueId, NULL, DRIVER_MESSAGE_SENDER_ID, 
                      DriverEventQueryParameter, 3, MessageParamPointer(ctx), MessageParamNull, 
                      MessageParamPointer( ctx->location->privateData ) ) == ErrorNoError)
    {
@@ -1273,7 +1317,7 @@ static ErrorCode _driverPerformSet(DriverContext ctx, DriverVariable *input)
 
    //printf("___performing set on %s\n", ctx->location->name);
 
-   if(messageCreate(&msg, NULL, driverMgrQueueId, DRIVER_MESSAGE_SENDER_ID, 
+   if(messageCreate(&msg, NULL, driverMgrQueueId, NULL, DRIVER_MESSAGE_SENDER_ID, 
                      DriverEventSetParameter, 3, MessageParamPointer(ctx), 
                      MessageParamTypePtr( input, DriverVariable ),
                      MessageParamPointer( ctx->location->privateData )) == ErrorNoError)

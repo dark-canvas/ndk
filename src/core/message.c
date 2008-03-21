@@ -50,7 +50,7 @@ struct _Message
    ((id) & PAGE_SIZE_MASK)
 
 ErrorCode messageCreate(MessageId *msgId, MessageDestroyFunction destroy, 
-                        MessageQueueId responseQueueId,
+                        MessageQueueId responseQueueId, Message inResponseTo,
                         uint32 senderId, uint32 code, uint32 numArgs, ...)
 {
    ErrorCode err = ErrorNoError;
@@ -64,12 +64,13 @@ ErrorCode messageCreate(MessageId *msgId, MessageDestroyFunction destroy,
    /* first query how much space we'll need to account for the parameters */
    va_start(ap, numArgs);
    
+   printf("num params %d\n", numArgs);
    for(i = 0; i < numArgs; i++)
    {
       Pointer *arg = va_arg(ap, Pointer);
       PointerType length = va_arg(ap, PointerType);
       
-      //printf("param %d 0x%8x %d bytes\n", i, arg, length );
+      printf("param %d 0x%8x %d bytes\n", i, arg, length );
       
       assert( length < MESSAGE_MAX_SIZE );
       
@@ -114,6 +115,12 @@ ErrorCode messageCreate(MessageId *msgId, MessageDestroyFunction destroy,
          m->responseQueueId = responseQueueId;
          m->responseFrom = NULL;
          m->numPages = messageSizeInPages;
+
+         if( inResponseTo )
+         {
+            m->responseFrom = inResponseTo;
+         }
+
          
          /* save off all the physical addresses for future mapping */
          linPointer = (PointerType)m;
@@ -183,7 +190,7 @@ ErrorCode messageCreate(MessageId *msgId, MessageDestroyFunction destroy,
 ErrorCode messageCreateSimple( MessageId *msgId, uint32 senderId, uint32 code, uint32 numArgs, ... )
 {
    /* for all arguments, push? */
-   return messageCreate( msgId, NULL, NULL,
+   return messageCreate( msgId, NULL, NULL, NULL,
                           senderId, code, numArgs /* how to handle the ... */ );
    /* for all arguments, pop? */
 }
@@ -437,18 +444,15 @@ ErrorCode messageGetCode(Message msg, uint32 *code)
    return err;
 }
 
-ErrorCode messageRespond(Message source, Pointer response, Boolean isMessage)
+ErrorCode messageRespond(Message source, Pointer response)
 {
    ErrorCode err = ErrorNoError;
    MessageQueue queue;
 
+   printf("messageRespond(0x%08x, 0x%08x)\n",
+          source, response );
    if(source && source->responseQueueId)
    {
-      if( isMessage )
-      {
-         ((Message)response)->responseFrom = source;
-      }
-      
       printf("responding to message 0x%8x with 0x%8x through queueId 0x%8x\n", 
          source, response, source->responseQueueId );
          
