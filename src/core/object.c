@@ -100,9 +100,12 @@ ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection *secti
    ObjectSection asection;
 
    listIteratorReset(obj->sectionsIterator);
+   
+   printf("objectParserGetSectionById %d\n", id);
 
    while(listIteratorGetNext(obj->sectionsIterator, (void **)&asection) == ErrorNoError)
    {
+      printf("___compare %d %d\n", asection->id, id);
       if(asection->id == id)
       {
          *section = asection;
@@ -111,6 +114,7 @@ ErrorCode objectParserGetSectionById(Object obj, uint32 id, ObjectSection *secti
       }
    }
 
+   printf("___returning ec == 0x%8x\n", err);
    return err;
 }
 
@@ -344,30 +348,32 @@ ErrorCode _objectLink(Object obj1, Object obj2)
       switch (reloc->length)
       {
       case 1:
-         printf("1 byte reloc at 0x%8x\n", &segmentBase[offset]); 
+         printf("    1 byte reloc at 0x%8x\n", &segmentBase[offset]); 
          segmentBase[offset] += (char)relocation;
          break;
       case 2:
-         printf("2 byte reloc at 0x%8x\n", (long *)(segmentBase + offset));
+         printf("    2 byte reloc at 0x%8x\n", (long *)(segmentBase + offset));
          *(short *)(segmentBase + offset) += (short)relocation;
          break;
       case 4:
-         printf("4 byte reloc at 0x%8x\n", (long *)(segmentBase + offset));
+         printf("    4 byte reloc at 0x%8x of %d\n", (long *)(segmentBase + offset), relocation);
          if(segmentBase[offset] == relocation)
          {
-            printf("New relocation == old %x\n", relocation);
+            printf("    New relocation == old %x\n", relocation);
             assert(0);
          }
          if(import == NULL)
-            printf("previous (%x %d) ", segmentBase[offset], segmentBase[offset]);
+            printf("    previous (%x %d) ", *(long *)(segmentBase + offset), *(long *)(segmentBase + offset) );
+            //printf("    previous (%x %d) ", segmentBase[offset], segmentBase[offset]);
          *(long *)(segmentBase + offset) += (long)relocation;
          if(import == NULL)
-            printf("current (%x %d)\n", segmentBase[offset], segmentBase[offset]);
+            printf("    current  (%x %d)\n", *(long *)(segmentBase + offset), *(long *)(segmentBase + offset) );
+            //printf("    current (%x %d)\n", segmentBase[offset], segmentBase[offset]);
          break;
       case 8:
-         printf("  8 byte relocation not yet supported");
+         printf("    8 byte relocation not yet supported");
       default:
-         printf("  unknown relocation size");
+         printf("    unknown relocation size");
          assert(0);
       }
 
@@ -430,6 +436,7 @@ ErrorCode objectParserCreateSymbol(ObjectSymbol *symbol, String name, uint32 id,
 {
    ObjectSymbol sym = (ObjectSymbol)malloc(sizeof(struct _ObjectSymbol));
 
+   printf("objectParseCreateSymbol %s %d 0x%8x\n", name, id, location);
    sym->symbolName = name;
    sym->symbolId = id;
    sym->symbolLocation = location;
@@ -446,6 +453,9 @@ ErrorCode objectParserAddImport(Object obj, ObjectSymbol import)
 
 ErrorCode objectParserAddExport(Object obj, ObjectSymbol export, ObjectSection section)
 {
+   printf("objectParserAddExport 0x%8x 0x%8x 0x%8x\n",
+      obj, export, section);
+      
    export->section = section;
    listAddBack(obj->exports, export);
 }
