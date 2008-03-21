@@ -1,3 +1,4 @@
+
 /* ndk - [ objectRDOFF2.h ]
  *
  * Object Parser for RDOFF2 objects
@@ -63,6 +64,8 @@ static ErrorCode rdoff2Create(Object obj, void *buffer, uint32 length)
 {
    ObjectRDOFF2 rdoff2;
    uint8 *data = (uint8 *)buffer;
+
+   printf("rdoff2Create data=0x%08x\n", data );
 
    // Does the module have the rdoff signature?
    if(strncmp(data, "RDOFF", 5))
@@ -279,6 +282,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
       case 2:                  /* import record */
       case 7:                  /* import far symbol */
          VPRINTF(("import: "));   // import from perspect of object -- get symbol from kernel
+         flags = readByte(rdoff2);
          // get the referenced segment
          refSegment = readShort(rdoff2);
          labelLength = 0;
@@ -295,7 +299,7 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
          }
          else
          {                      // record length delimited (65536 - 4, max?)
-            for(; labelLength < recordLength - 2; labelLength++)
+            for(; labelLength < recordLength - 3; labelLength++)
                buf[labelLength] = readByte(rdoff2);
          }
          VPRINTF(("%s %d\n", buf, refSegment));
@@ -356,7 +360,8 @@ static void rdoff2ParseHeader(Object obj, ObjectRDOFF2 rdoff2)
          strcpy(symbolName, buf);
 
          objectParserCreateSymbol(&symbol, symbolName, RDOFF2_SYMBOL_ID + segment, offset);
-         objectParserGetSectionById(obj, segment, &section);
+         /* @TODO: check if this +1 is correct, and why it was working before!???!?!? */
+         objectParserGetSectionById(obj, segment + 1, &section);
          objectParserAddExport(obj, symbol, section);
 
          /* what type of export?
