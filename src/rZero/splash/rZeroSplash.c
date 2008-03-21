@@ -94,6 +94,7 @@ void splashScreen(void *arg) {
 
 void openWindow(void) {
   int i = 0;
+  int bufferSize;
 
   /* define our window size */
   xRes = 80;
@@ -113,20 +114,22 @@ void openWindow(void) {
   halfYRes = yRes / 2;
   halfXResF = intToFixed(halfXRes) - one;
   halfYResF = intToFixed(halfYRes) - one;
+  bufferSize = x2Res * y2Res * 2;
 
   /* get memory for the plasma images (these should really be allocated!) */
   // TODO: check these sizes of allocations!  They shouldn't need to be this 
   // large (buffer overrun, probably).
-  plasma1    = malloc(4000);  /* 80 * 25 * 2 */
-  plasma2    = malloc(4000);  /* 80 * 25 * 2 */
+  // OORRRR not... x2Res * y2Res * 2
+  plasma1    = malloc(bufferSize);  /* 80 * 25 * 2 */
+  plasma2    = malloc(bufferSize);  /* 80 * 25 * 2 */
   //plasma1    = (char *)0x00080000;
   //plasma2    = (char *)0x00085000;
-  printf("plasma1 0x%8x plasma2 0x%8x\n", plasma1, plasma2);
+  printf("plasma1 0x%8x plasma2 0x%8x bufferSize %d\n", plasma1, plasma2, bufferSize);
   /* the physical screen */
   textScreen = (char *)0x000b8000;
   
-  memset( plasma1, 0, 4000 );
-  memset( plasma2, 0, 4000 );
+  memset( plasma1, 0, bufferSize );
+  memset( plasma2, 0, bufferSize );
 
 #ifdef SMALL_BAND
   /* clear the top line */
