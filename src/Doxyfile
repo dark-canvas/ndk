@@ -4,8 +4,8 @@
 # General configuration options
 #---------------------------------------------------------------------------
 PROJECT_NAME           = ndk
-PROJECT_NUMBER         = 1
-OUTPUT_DIRECTORY       = /home/dcipher/osDev/ndk/docs/doxygen/
+PROJECT_NUMBER         = 0.11
+OUTPUT_DIRECTORY       = /home/dcipher/osDev/ndk/trunk/docs/doxygen/
 OUTPUT_LANGUAGE        = English
 USE_WINDOWS_ENCODING   = NO
 EXTRACT_ALL            = YES
@@ -57,9 +57,13 @@ WARN_LOGFILE           =
 #---------------------------------------------------------------------------
 # configuration options related to the input files
 #---------------------------------------------------------------------------
-INPUT                  = /home/dcipher/osDev/ndk/src/ \
-                         /home/dcipher/osDev/ndk/src/klibc/ \
-                         /home/dcipher/osDev/ndk/src/arch/i386/
+INPUT                  = /home/dcipher/osDev/ndk/trunk/src/core/ \
+                         /home/dcipher/osDev/ndk/trunk/src/core/arch/i386/ \
+                         /home/dcipher/osDev/ndk/trunk/src/brink/ \
+                         /home/dcipher/osDev/ndk/trunk/src/drivers/ \
+                         /home/dcipher/osDev/ndk/trunk/src/drivers/arch/i386/ \
+                         /home/dcipher/osDev/ndk/trunk/src/modules/ \
+                         /home/dcipher/osDev/ndk/trunk/src/klibc/
 FILE_PATTERNS          = *.h
 RECURSIVE              = NO
 EXCLUDE                = 
