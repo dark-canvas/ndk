@@ -20,12 +20,15 @@
 #include <klibc/printf.h>
 #include <klibc/assert.h>
 #include <klibc/malloc.h>
+#include <klibc/sprintf.h>
 #include <core/messageQueue.h>
 #include <core/message.h>
+#include <core/mutex.h>
 #include <core/task.h>
 #include <core/propDb.h>
 // TODO: remove i386 dep!!!
 #include <arch/i386/io.h>
+#include <arch/i386/idt.h>
 #include <arch/i386/memory.h>
 #include <arch/i386/pic.h>
 
@@ -81,6 +84,14 @@ static const SymbolMapping symExports[] = {
    addExport(driverReserveIrqRange),
    addExport(driverReservePortRange),
    addExport(driverReserveMemoryRange),
+   
+   addExport(driverContextCreate),
+   addExport(driverContextExecute),
+   addExport(driverContextTraverse),
+   addExport(driverContextDestroy),
+
+   /* temporary... */
+   addExport(idtSetTaskHandle),
 
    addExport(printf),
    addExport(inportb),
@@ -113,6 +124,29 @@ static const SymbolMapping symExports[] = {
    addExport(messageQueueReceive),
    addExport(messageQueueSend),
    addExport(messageQueueUnmap),
+   
+   addExport(mutexCreate),
+   addExport(mutexMap),
+   addExport(mutexUnmap),
+   addExport(mutexLock),
+   addExport(mutexUnlock),
+   addExport(mutexDestroy),
+   
+   addExport(listCreate),
+   addExport(listDestroy),
+   addExport(listAddFront),
+   addExport(listAddBack),
+   addExport(listRemove),
+   addExport(listGetLength),
+   addExport(listGetFirst),
+   addExport(listGetLast),
+   addExport(listFind),
+   addExport(listIteratorCreate),
+   addExport(listIteratorReset),
+   addExport(listIteratorGetNext),
+   addExport(listIteratorGetPrevious),
+   addExport(listIteratorDestroy),
+   
    addExport(localMessageQueueCreate),
    addExport(localMessageQueueDestroy),
    addExport(localMessageQueuePeek),
@@ -127,6 +161,7 @@ static const SymbolMapping symExports[] = {
    addExport(printf),
    //{ "multibootInfo"  , (long)multibootInfo  , 0 },
    addExport(strcmp),
+   addExport(sprintf),
    addExport(strncmp),
    addExport(taskGetCurrent),
    addExport(taskGetMessageQueueId),
